@@ -28,8 +28,8 @@ A TypeScript library on top of DataTables 3 that adds row editing. No jQuery. Pu
 
 - Don't read big files whole. `src/table/tadabut.ts` is about 1,700 lines: find the place with `grep -n`, then read only those lines.
 - Don't read a file again that you already have, unless it changed.
-- While working, run only the test files you touched: `pnpm exec vitest run tests/editors/money.test.ts`. Use `pnpm typecheck` for types.
-- Run `pnpm check` once, at the end. If some tests fail, re-run only those until they pass.
+- Never run the whole test suite or `pnpm check`. Run only the test files you changed: `pnpm exec vitest run tests/editors/money.test.ts`. CI runs everything on the PR.
+- Check types with `pnpm typecheck`, and lint only the files you changed: `pnpm exec biome check <files>`.
 - Read `CONTRIBUTING.md` and the guides only when the task needs them.
 - Keep answers short. Don't repeat what the maintainer already knows.
 
@@ -37,7 +37,7 @@ A TypeScript library on top of DataTables 3 that adds row editing. No jQuery. Pu
 
 ```sh
 pnpm install
-pnpm check       # what CI runs: Biome, Prettier on the guides, tsc, tests, build
+pnpm check       # what CI runs: Biome, Prettier on the guides, tsc, tests, build (CI only)
 pnpm typecheck
 pnpm test        # Vitest in jsdom
 pnpm dev         # the playground
@@ -60,7 +60,7 @@ pnpm docs:dev    # the website
 2. Show that the new tests fail without the fix, and pass with it.
 3. New public types get type tests with `// @ts-expect-error`.
 4. Update the guide in `docs/src/content/docs/` if users would notice the change. Update the README only for installation, the quick start, or a new guide.
-5. Run `pnpm check` and say whether it passed.
+5. Run the changed test files, `pnpm typecheck`, and Biome on the changed files. Say whether they passed.
 6. End with: the branch name, the PR title (Conventional Commits: `fix: …`, `feat: …`, `feat!: …` when breaking), the version bump (patch or minor), and whether the README changes.
 
 ## Code review findings
