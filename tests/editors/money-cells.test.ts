@@ -119,6 +119,16 @@ describe('saving a money field', () => {
     expect(container.querySelector('.tdb-error')?.textContent).toBe('Must be 1000 or more.');
   });
 
+  it.each([-1, 1.5, 21, Number.NaN])('refuses decimals: %s', (decimals: number) => {
+    expect(() => setup({ ...salary, editor: { type: 'money', decimals } })).toThrow(
+      `Tadabut: the "salary" column's money decimals must be a whole number from 0 to 20, not ${decimals}.`,
+    );
+  });
+
+  it.each([0, 20])('accepts decimals: %s', (decimals: number) => {
+    expect(() => setup({ ...salary, editor: { type: 'money', decimals } })).not.toThrow();
+  });
+
   it("refuses a separator that's also the point", () => {
     expect(() =>
       setup({ ...salary, editor: { type: 'money', separator: ',', point: ',' } } as Column<Row>),

@@ -27,7 +27,7 @@ export type MoneyEditor = BaseEditor & {
   readonly min?: number;
   /** Largest value allowed. */
   readonly max?: number;
-  /** Digits after the point. Defaults to `2`. */
+  /** Digits after the point, a whole number from 0 to 20. Defaults to `2`. */
   readonly decimals?: number;
   /** Between thousands. Defaults to a space. */
   readonly separator?: string;
@@ -95,7 +95,6 @@ export function createMoneyEditor(
     const kept = countKept(input.value, caret, format);
     const next = formatTyping(input.value, format);
 
-    // Setting the value moves the cursor to the end, so only when it changed.
     if (next !== input.value) {
       input.value = next;
       const position = caretAt(next, kept, format);
