@@ -104,6 +104,7 @@ const columns: Column<Employee>[] = [
 
 - While typing, the thousands are grouped as you go, and the cursor stays where you're typing. The decimals are filled in when you leave the field: `12500` becomes `12 500.00`.
 - Both `.` and `,` work as the decimal point. Letters are ignored, and a decimal too many is refused.
+- Pasted text can hold group marks: `1,234.56` and `1.234,56` both give `1 234.56`. With two different marks, the last one is the point. The same mark more than once (`1,234,567`) is only group marks, and so is any mark when `decimals` is `0`. A single mark stays the point, so a pasted `1,234` gives `1.23`.
 - The saved number is rounded to `decimals`, so `12.345` saves as `12.35`, never `12.345000001`.
 - Empty gives `null`. `min`, `max` and `required` work like on `number`.
 - A row with no value opens empty. A number sent as text, like `'12500.50'`, opens as that number, and saving turns it into a real number. Anything else opens empty.
@@ -347,6 +348,7 @@ How it works:
 - When a row opens, every `options` function runs with the row's values. The current value is kept while it loads, and picked once the options arrive.
 - While loading, the select is disabled and shows "Loading…". A function that returns the list right away (no promise) skips that step. That's useful for filtering a list you already have.
 - When a field changes, everything below it in the chain is cleared, then reloads. With Country → Region → City, changing the country clears both the region and the city.
+- A `readOnly` select in the chain is never cleared: the user can't change it, so it keeps its value, and the selects below it keep theirs. If Region is read-only, changing the country leaves the region and the city as they were. Check on your server, or in `validate`, that they still go with the new country.
 - A cleared field is `null`, and the functions below it still run. That's why the example checks `row.countryId === null`. Returning `[]` right away costs nothing.
 - If the user changes the country again before the cities come back, the old request is cancelled through `signal`. Pass it to `fetch` so the request really stops. Even if you don't, a late answer is thrown away.
 - Cancelling or saving the row, `setData` and `destroy` cancel every request still running.
