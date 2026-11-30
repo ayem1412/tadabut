@@ -32,7 +32,8 @@ const countries: SelectOption<number>[] = [
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function setup() {
+/** Builds the Country → Region → City chain. `readOnly` locks those selects. */
+function setup(readOnly: readonly ('regionId' | 'cityId')[] = []) {
   const regions = manualLoader();
   const cities = manualLoader();
 
@@ -42,12 +43,22 @@ function setup() {
     {
       title: 'Region',
       prop: 'regionId',
-      editor: { type: 'select', dependsOn: 'countryId', options: regions.options },
+      editor: {
+        type: 'select',
+        dependsOn: 'countryId',
+        options: regions.options,
+        readOnly: readOnly.includes('regionId'),
+      },
     },
     {
       title: 'City',
       prop: 'cityId',
-      editor: { type: 'select', dependsOn: 'regionId', options: cities.options },
+      editor: {
+        type: 'select',
+        dependsOn: 'regionId',
+        options: cities.options,
+        readOnly: readOnly.includes('cityId'),
+      },
     },
   ];
 
@@ -118,6 +129,38 @@ describe('chained selects', () => {
     expect(session.getRow()).toEqual({ id: 1, countryId: 1, regionId: 11, cityId: null });
     expect(regions.calls).toHaveLength(1);
     expect(cities.calls[1]?.row.regionId).toBe(11);
+  });
+
+  it('leaves a read-only select and the selects below it alone when its parent changes', async () => {
+    const { session, regions, cities, country, region, city } = setup(['regionId']);
+    regions.calls[0]?.resolve([{ value: 10, label: 'Rabat-Salé' }]);
+    cities.calls[0]?.resolve([{ value: 100, label: 'Rabat' }]);
+    await flush();
+
+    choose(country, 1);
+    await flush();
+
+    // The screen and the saved row agree: the region and city the row had.
+    expect(region.selectedOptions[0]?.textContent).toBe('Rabat-Salé');
+    expect(city.selectedOptions[0]?.textContent).toBe('Rabat');
+    expect(session.getRow()).toEqual({ id: 1, countryId: 2, regionId: 10, cityId: 100 });
+    expect(regions.calls).toHaveLength(1);
+    expect(cities.calls).toHaveLength(1);
+  });
+
+  it('clears the editable selects above a read-only one, and keeps the read-only one', async () => {
+    const { session, regions, cities, country, city } = setup(['cityId']);
+    regions.calls[0]?.resolve([{ value: 10, label: 'Rabat-Salé' }]);
+    cities.calls[0]?.resolve([{ value: 100, label: 'Rabat' }]);
+    await flush();
+
+    choose(country, 1);
+    await flush();
+
+    expect(city.selectedOptions[0]?.textContent).toBe('Rabat');
+    expect(session.getRow()).toEqual({ id: 1, countryId: 2, regionId: null, cityId: 100 });
+    expect(regions.calls).toHaveLength(2);
+    expect(cities.calls).toHaveLength(1);
   });
 
   it('stops the old load when the field changes again', async () => {

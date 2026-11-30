@@ -242,7 +242,7 @@ export class EditSession<Row extends object> {
    */
   private clearBelow(prop: string, cleared: Set<keyof Row & string>): void {
     for (const dependent of this.dependents.get(prop) ?? []) {
-      if (cleared.has(dependent)) {
+      if (cleared.has(dependent) || this.fields.get(dependent)?.config.readOnly) {
         continue;
       }
 
