@@ -1494,6 +1494,11 @@ export class Tadabut<Row extends object> {
       return;
     }
 
+    // NOTE: 229: Safari (pain in the ass), after the typing ended.
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
+
     // Enter on a button already clicks it (and Cancel must not save).
     if (!(event.target instanceof Element) || event.target.closest('button')) {
       return;

@@ -248,8 +248,13 @@ describe('the keyboard', () => {
     document.body.innerHTML = '';
   });
 
-  function press(target: Element, key: string, handled = false, repeat = false): KeyboardEvent {
-    const event = new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true });
+  function press(
+    target: Element,
+    key: string,
+    handled = false,
+    init: KeyboardEventInit = {},
+  ): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
 
     if (handled) {
       event.preventDefault();
@@ -281,12 +286,53 @@ describe('the keyboard', () => {
     nameInput(container).value = 'Nadia';
 
     // The keys the browser repeats while Enter is held down.
-    const event = press(nameInput(container), 'Enter', false, true);
+    const event = press(nameInput(container), 'Enter', false, { repeat: true });
     await settle();
 
     expect(table.isEditing(1)).toBe(true);
     // Still stops a surrounding <form> from being sent.
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  // Chinese, Japanese or Korean typing: Enter picks the characters, Escape drops them.
+  it.each<[string, KeyboardEventInit]>([
+    ['while the typing is not finished', { isComposing: true }],
+    // Safari sends the Enter that ends the typing after it ended, with only this left.
+    ['with keyCode 229, as Safari sends it', { keyCode: 229 }],
+  ])('leaves Enter and Escape to the IME %s', async (_name: string, init: KeyboardEventInit) => {
+    const { table, container } = setup();
+    table.edit(1);
+    nameInput(container).value = 'Nadia';
+
+    const enterKey = press(nameInput(container), 'Enter', false, init);
+    const escapeKey = press(nameInput(container), 'Escape', false, init);
+    await settle();
+
+    expect(table.isEditing(1)).toBe(true);
+    expect(enterKey.defaultPrevented).toBe(false);
+    expect(escapeKey.defaultPrevented).toBe(false);
+  });
+
+  it('leaves Enter to the IME in the new row too', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const onAdd = vi.fn();
+    const table = new Tadabut<Row>(container, {
+      data: rows,
+      rowId: 'id',
+      columns: editable,
+      onAdd,
+    });
+    table.add();
+    const input = container.querySelector('.tdb-row-new input') as HTMLInputElement;
+    input.value = '名前';
+
+    press(input, 'Enter', false, { isComposing: true });
+    press(input, 'Escape', false, { keyCode: 229 });
+    await settle();
+
+    expect(onAdd).not.toHaveBeenCalled();
+    expect(table.isAdding()).toBe(true);
   });
 
   it('Escape in an input cancels the row', () => {
