@@ -17,7 +17,7 @@ export function validateValue(
   texts: Texts = en,
 ): string | undefined {
   if (value === null || value === undefined || value === '') {
-    return config.required ? texts.required : undefined;
+    return config.required && config.type !== 'checkbox' ? texts.required : undefined;
   }
 
   return builtInError(config, value, texts) ?? config.validate?.(value, row);

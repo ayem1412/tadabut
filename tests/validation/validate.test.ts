@@ -16,8 +16,8 @@ describe('validateValue', () => {
       expect(validateValue({ type: 'text', required: true }, 'Amina', row)).toBeUndefined();
     });
 
-    it('does nothing on a checkbox, which is never empty', () => {
-      expect(validateValue({ type: 'checkbox', required: true }, false, row)).toBeUndefined();
+    it.each([false, null])('does nothing on a checkbox, which is never empty: %j', (value) => {
+      expect(validateValue({ type: 'checkbox', required: true }, value, row)).toBeUndefined();
     });
   });
 

@@ -50,5 +50,6 @@ Next, roughly in this order:
 - [ ] Keyboard navigation and theming
 - [ ] A message under the new row when the id the user typed is already in the table, instead of only an error in the console
 - [ ] Custom editors that can report their own error before saving (a `getError` method), like the number input does for text it can't read
+- [ ] `required` on a checkbox meaning "must be ticked", like in HTML (for "I accept the terms"). Today it does nothing on a checkbox.
 
 Later: popup editing, changing many rows in one go, a jQuery adapter.
