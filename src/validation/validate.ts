@@ -75,12 +75,16 @@ function textError(
   return undefined;
 }
 
-/** `min` and `max` for numbers. */
+/** `min` and `max` for numbers, and `NaN` for text the number input couldn't read. */
 function rangeError(
   config: Extract<AnyEditor, { type: 'number' | 'money' }>,
   value: number,
   texts: Texts,
 ): string | undefined {
+  if (Number.isNaN(value)) {
+    return texts.NaN;
+  }
+
   if (config.min !== undefined && value < config.min) {
     return texts.tooSmall(config.min);
   }

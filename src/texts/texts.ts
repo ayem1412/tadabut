@@ -50,6 +50,8 @@ export type Texts = {
   readonly detailLoading: string;
   /** Shown when `detail` throws something that isn't an `Error`. */
   readonly detailFailed: string;
+  /** Text in a number input that the browser can't read as a number, like `12,5` in Firefox. */
+  readonly NaN: string;
   /** A text shorter than `minLength`. */
   readonly tooShort: (min: number) => string;
   /** A text longer than `maxLength`. */

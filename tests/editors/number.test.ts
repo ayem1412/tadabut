@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createNumberEditor, type NumberEditor } from '../../src/editors/number';
+import { fr, Tadabut } from '../../src/index';
+import { mountPoint } from '../helpers';
 
 function setup(config: Omit<NumberEditor, 'type'> = {}, value: number | null = 42) {
   const { className, ...options } = config;
@@ -15,6 +17,15 @@ function setup(config: Omit<NumberEditor, 'type'> = {}, value: number | null = 4
 function type(input: HTMLInputElement, text: string): void {
   input.value = text;
   input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/**
+ * Acts like Firefox after typing `12,5`: the browser can't read the text, so
+ * `value` is `''` and `validity.badInput` is true. jsdom never sets badInput.
+ */
+function typeUnreadable(input: HTMLInputElement): void {
+  Object.defineProperty(input, 'validity', { value: { badInput: true }, configurable: true });
+  type(input, '');
 }
 
 describe('number editor', () => {
@@ -89,6 +100,15 @@ describe('number editor', () => {
     expect(onChange).toHaveBeenCalledWith(null);
   });
 
+  it('reports NaN, not null, for text the browser cannot read', () => {
+    const { editor, input, onChange } = setup();
+
+    typeUnreadable(input);
+
+    expect(editor.getValue()).toBeNaN();
+    expect(onChange).toHaveBeenCalledWith(Number.NaN);
+  });
+
   it('shows a value set from code without calling onChange', () => {
     const { editor, input, onChange } = setup();
 
@@ -107,5 +127,45 @@ describe('number editor', () => {
     editor.destroy();
 
     expect(document.body.contains(input)).toBe(false);
+  });
+});
+
+describe('number editor in a table, with text the browser cannot read', () => {
+  type Row = { id: number; age: number | null };
+
+  /** A table with one open row, whose age input holds text the browser can't read. */
+  function setup(required: boolean, texts = {}) {
+    const container = mountPoint();
+    const onSave = vi.fn((row: Row) => row);
+    const table = new Tadabut<Row>(container, {
+      data: [{ id: 1, age: 30 }],
+      rowId: 'id',
+      columns: [{ title: 'Age', prop: 'age', editor: { type: 'number', required } }],
+      onSave,
+      texts,
+    });
+
+    table.edit(1);
+    typeUnreadable(container.querySelector('.tdb-input-number') as HTMLInputElement);
+
+    const error = () => container.querySelector('.tdb-error')?.textContent;
+
+    return { table, onSave, error };
+  }
+
+  it.each([false, true])('refuses to save, with required: %s', async (required: boolean) => {
+    const { table, onSave, error } = setup(required);
+
+    expect(await table.save(1)).toBe(false);
+    expect(error()).toBe('Enter a valid number.');
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('says it in French with texts: fr', async () => {
+    const { table, error } = setup(false, fr);
+
+    await table.save(1);
+
+    expect(error()).toBe('Saisissez un nombre valide.');
   });
 });

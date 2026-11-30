@@ -89,6 +89,7 @@ texts: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' }
 | `loadFailed`                  | Could not load the options.                                                       |
 | `required`                    | This field is required.                                                           |
 | `patternMismatch`             | Wrong format.                                                                     |
+| `NaN`                         | Enter a valid number. (text a number input can't read)                            |
 | `tooShort`, `tooLong`         | Must be at least 2 characters.                                                    |
 | `tooSmall`, `tooLarge`        | Must be 18 or more.                                                               |
 | `tooEarly`, `tooLate`         | Must be on or after 2020-01-01.                                                   |

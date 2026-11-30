@@ -52,6 +52,7 @@ Every editor also takes `className`, for your own CSS classes, and `readOnly`. S
 A few things to know:
 
 - An empty number, date or time gives `null`, not `0` or `NaN`. A select with nothing picked gives `null` too.
+- Some browsers let you type text a number input can't read, like `12,5` or `abc` in Firefox, or `-` alone in Chrome. That isn't empty: the row can't be saved, and "Enter a valid number." shows under the field.
 - A checkbox shows `null` as unchecked, but keeps it: an untouched `null` is still `null` after saving. It only becomes `true` or `false` once the user clicks it.
 - A `string | null` column gets the same editors as a `string` column. `null` shows as an empty input.
 - Date columns hold `'YYYY-MM-DD'` unless you give a `format`. See [Dates](#dates).
