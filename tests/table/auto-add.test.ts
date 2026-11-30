@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type Column, Tadabut, type TadabutOptions } from '../../src/index';
-import { mountPoint, type, waiting } from '../helpers';
+import { mountPoint, settle, type, waiting } from '../helpers';
 
 type Row = { id: number; name: string; country: string };
 
@@ -89,6 +89,35 @@ describe('when it opens again', () => {
     expect(table.isAdding()).toBe(true);
     expect(newInputs()[0]?.value).toBe('');
     expect(document.activeElement).toBe(newInputs()[0]);
+  });
+
+  it('adds one row, not blank ones, when Enter is held down', async () => {
+    const onAdd = vi.fn((row: Partial<Row>) => ({ ...row, id: nextId++ }) as Row);
+    const { container, newInputs } = setup({ onAdd });
+    const input = newInputs()[0] as HTMLInputElement;
+    type(input, 'B');
+
+    /** A keydown on the input that has the cursor, like the keyboard sends. */
+    const pressEnter = (repeat: boolean) => {
+      const target = document.activeElement ?? input;
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true }),
+      );
+    };
+
+    input.focus();
+    pressEnter(false);
+    await settle();
+
+    // The browser repeats the key while it is held. The cursor is in the fresh new row by now.
+    for (let i = 0; i < 5; i++) {
+      pressEnter(true);
+      await settle();
+    }
+
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ name: 'B' }));
+    expect(container.querySelectorAll('tbody tr:not(.tdb-row-new)')).toHaveLength(3);
   });
 
   it('is already open again inside onAdded', async () => {

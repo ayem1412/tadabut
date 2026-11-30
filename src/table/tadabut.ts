@@ -1503,7 +1503,10 @@ export class Tadabut<Row extends object> {
       if (event.key === 'Enter') {
         // Don't submit a surrounding <form>.
         event.preventDefault();
-        void this.saveNew();
+
+        if (!event.repeat) {
+          void this.saveNew();
+        }
       } else if (event.key === 'Escape') {
         event.preventDefault();
         this.cancelNew();
@@ -1522,7 +1525,10 @@ export class Tadabut<Row extends object> {
       case 'Enter':
         // Don't submit a surrounding <form>.
         event.preventDefault();
-        void this.save(id);
+
+        if (!event.repeat) {
+          void this.save(id);
+        }
         break;
       case 'Escape':
         event.preventDefault();
