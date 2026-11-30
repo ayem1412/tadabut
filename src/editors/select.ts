@@ -74,8 +74,11 @@ export type SelectEditor<Value, Row> = BaseEditor & {
       }
   );
 
-/** `'cancelled'`: a newer load started (or the editor was destroyed) first. */
-export type LoadResult = 'loaded' | 'failed' | 'cancelled';
+/**
+ * `'dropped'`: loaded, but the value wasn't in the list, so it became `null`.
+ * `'cancelled'`: a newer load started (or the editor was destroyed) first.
+ */
+export type LoadResult = 'loaded' | 'dropped' | 'failed' | 'cancelled';
 
 /** A live select: an editor, plus `load` and `getLabel`. */
 export type SelectInstance<Value, Row> = EditorInstance<Value | null> & {
@@ -114,17 +117,28 @@ export function createSelectEditor<Value, Row>(
   /** Whether "Loading…" or an empty line shows instead of the options. */
   let waiting = false;
 
-  /** Selects `current`. A value that isn't in the list becomes `null`. */
-  const pickCurrent = (): void => {
+  /**
+   * Selects `current`. A value that isn't in the list becomes `null`.
+   *
+   * @returns Whether a value was dropped that way.
+   */
+  const pickCurrent = (): boolean => {
     select.selectedIndex = options.findIndex((option) => option.value === current);
 
-    if (select.selectedIndex === -1) {
+    if (select.selectedIndex === -1 && current !== null) {
       current = null;
+      return true;
     }
+
+    return false;
   };
 
-  /** Shows `list`, unlocks the select unless it's read-only, and picks `current`. */
-  const fill = (list: readonly SelectOption<Value>[]): void => {
+  /**
+   * Shows `list`, unlocks the select unless it's read-only, and picks `current`.
+   *
+   * @returns Whether `current` wasn't in the list, and became `null`.
+   */
+  const fill = (list: readonly SelectOption<Value>[]): boolean => {
     options = list;
     select.replaceChildren(
       ...list.map((option) => {
@@ -135,7 +149,8 @@ export function createSelectEditor<Value, Row>(
     );
     waiting = false;
     select.disabled = readOnly;
-    pickCurrent();
+
+    return pickCurrent();
   };
 
   /** Shows a single disabled line, like "Loading…". */
@@ -161,22 +176,18 @@ export function createSelectEditor<Value, Row>(
     try {
       const result = config.options(row, { signal: own.signal });
 
-      // Sync loaders skip the "Loading…" flash.
       if (!(result instanceof Promise)) {
-        fill(result);
-        return 'loaded';
+        return fill(result) ? 'dropped' : 'loaded';
       }
 
       showOnly(texts.loading);
       const list = await result;
 
-      // Ignore late answers even if the loader didn't use the signal.
       if (own.signal.aborted) {
         return 'cancelled';
       }
 
-      fill(list);
-      return 'loaded';
+      return fill(list) ? 'dropped' : 'loaded';
     } catch {
       if (own.signal.aborted) {
         return 'cancelled';
@@ -198,7 +209,6 @@ export function createSelectEditor<Value, Row>(
   const setValue = (value: Value | null): void => {
     current = value;
 
-    // Not `select.disabled`: a read-only select is disabled too.
     if (!waiting) {
       pickCurrent();
     }

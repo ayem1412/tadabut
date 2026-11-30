@@ -88,7 +88,6 @@ export class EditSession<Row extends object> {
       this.fields.set(column.prop, { editor, config });
     }
 
-    // Only once all fields exist, since loaders get the whole row.
     for (const prop of this.fields.keys()) {
       void this.loadField(prop);
     }
@@ -102,15 +101,12 @@ export class EditSession<Row extends object> {
     const row = { ...this.originalData } as Record<string, unknown>;
 
     for (const [prop, { editor, config }] of this.fields) {
-      // Locked, so it keeps the value it had, even one the input can't show.
       if (config.readOnly) {
         continue;
       }
 
       row[prop] = editor.getValue();
 
-      // `undefined` means the options are still loading. The value hasn't
-      // changed then, so the old label is still correct.
       if (config.type === 'select' && config.labelProp !== undefined) {
         const label = editor.getLabel?.();
 
@@ -129,12 +125,10 @@ export class EditSession<Row extends object> {
     const errors = new Map<keyof Row & string, string>();
 
     for (const [prop, { editor, config }] of this.fields) {
-      // Locked: the user couldn't fix it anyway.
       if (config.readOnly) {
         continue;
       }
 
-      // If the options didn't load, there was nothing to pick from.
       const message = this.loadErrors.has(prop)
         ? this.texts.loadFailed
         : validateValue(config, editor.getValue(), row, this.texts);
@@ -223,14 +217,10 @@ export class EditSession<Row extends object> {
 
   /** Country changed: clear region and city, then reload both. */
   private changed(prop: keyof Row & string): void {
-    // Starting with `prop` in the set means a dependency loop can't clear
-    // what the user just picked.
     const cleared = new Set<keyof Row & string>([prop]);
     this.clearBelow(prop, cleared);
     cleared.delete(prop);
 
-    // Reload only after the whole chain is cleared, so no loader sees a
-    // stale value further down.
     for (const field of cleared) {
       void this.loadField(field);
     }
@@ -277,5 +267,9 @@ export class EditSession<Row extends object> {
     }
 
     this.onOptions?.(prop, field.editor.getOptions?.() ?? []);
+
+    if (result === 'dropped' && !field.config.readOnly) {
+      this.changed(prop);
+    }
   }
 }
