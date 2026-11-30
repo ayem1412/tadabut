@@ -18,7 +18,7 @@ A TypeScript library on top of DataTables 3 that adds row editing. No jQuery. Pu
 ## Code style, in short
 
 - Every property and function gets a short, human JSDoc, private ones too: "The rows the totals count", not "Gets the counted rows".
-- Inline comments only say why, never what the next line does.
+- Almost no inline comments. Add one only when the code would really confuse a reader without it, and then only say why. JSDoc is still required everywhere.
 - If the maintainer removed a comment, don't add it back.
 - Single quotes. No `any`, no enums, few `as` (each with a reason).
 - Visible text goes in `src/texts/texts.ts` and every language file.
@@ -46,7 +46,7 @@ pnpm docs:dev    # the website
 
 ## How to work with the maintainer
 
-- English is his 3rd language. Use simple English and short sentences. Explain jargon in a few words. Explain in detail: what breaks, why, and what each change does.
+- Use simple English and short sentences. Explain jargon in a few words. Explain in detail: what breaks, why, and what each change does.
 - Be direct and honest. No preamble, no praise.
 - When a choice changes behaviour or the public API, ask numbered design questions first, each with a recommended option, and wait for the answer.
 - Usually he writes the core fix. You give numbered steps with file names and line numbers, and you write the tests, adapters (React, Vue), playground and docs. When he says "write it", you write the code too.

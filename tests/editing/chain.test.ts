@@ -163,6 +163,29 @@ describe('chained selects', () => {
     expect(cities.calls).toHaveLength(1);
   });
 
+  it('clears and reloads the selects below one whose value is no longer in its list', async () => {
+    const { session, regions, cities } = setup();
+
+    // Region 10 was removed, so the region becomes null when its list arrives.
+    regions.calls[0]?.resolve([{ value: 11, label: 'Casablanca-Settat' }]);
+    await flush();
+
+    expect(session.getRow()).toEqual({ id: 1, countryId: 1, regionId: null, cityId: null });
+    expect(cities.calls[0]?.signal.aborted).toBe(true);
+    expect(cities.calls[1]?.row).toEqual({ id: 1, countryId: 1, regionId: null, cityId: null });
+  });
+
+  it('leaves the selects below a read-only one alone when its value is not in its list', async () => {
+    const { session, regions, cities } = setup(['regionId']);
+
+    regions.calls[0]?.resolve([{ value: 11, label: 'Casablanca-Settat' }]);
+    await flush();
+
+    // A read-only field keeps its saved value, so the city still goes with it.
+    expect(session.getRow()).toEqual({ id: 1, countryId: 1, regionId: 10, cityId: 100 });
+    expect(cities.calls).toHaveLength(1);
+  });
+
   it('stops the old load when the field changes again', async () => {
     const { regions, country } = setup();
 

@@ -188,6 +188,29 @@ describe('select editor with an options function', () => {
     expect(await loading).toBe('loaded');
   });
 
+  it('says when the value is not in the loaded list and became null', async () => {
+    const { options, calls } = manualLoader();
+    const { editor } = setupLoader(options);
+
+    const loading = editor.load({ countryId: 1 });
+    calls[0]?.resolve([{ value: 1, label: 'Morocco' }]);
+
+    expect(await loading).toBe('dropped');
+    expect(editor.getValue()).toBeNull();
+
+    // Nothing left to drop the second time.
+    const again = editor.load({ countryId: 1 });
+    calls[1]?.resolve([{ value: 1, label: 'Morocco' }]);
+
+    expect(await again).toBe('loaded');
+  });
+
+  it('says it for a list given right away too', async () => {
+    const { editor } = setupLoader(() => [{ value: 1, label: 'Morocco' }]);
+
+    expect(await editor.load({ countryId: 1 })).toBe('dropped');
+  });
+
   it('keeps a value set while loading', async () => {
     const { options, calls } = manualLoader();
     const { editor, select } = setupLoader(options);
