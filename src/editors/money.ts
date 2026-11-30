@@ -9,6 +9,7 @@ import {
   formatTyping,
   type MoneyFormat,
   parseMoney,
+  ungroup,
 } from './money-format';
 
 /**
@@ -43,6 +44,9 @@ export function moneyFormat(config: MoneyEditor): MoneyFormat {
   };
 }
 
+/** The input types of a paste or a drop, where text may come with group marks. */
+const pastes: readonly string[] = ['insertFromPaste', 'insertFromDrop'];
+
 /**
  * The row's value as a number the input can show. A number written as text is
  * read like typed text. Anything else, `undefined` included, is `null`.
@@ -63,7 +67,6 @@ export function createMoneyEditor(
 ): EditorInstance<number | null> {
   const format = moneyFormat(config);
 
-  // Not type="number": it can't show spaces, and drops what it can't read.
   const input = document.createElement('input');
   input.type = 'text';
   input.inputMode = 'decimal';
@@ -81,7 +84,13 @@ export function createMoneyEditor(
 
   setValue(startValue(context.value, format));
 
-  input.addEventListener('input', () => {
+  input.addEventListener('input', (event) => {
+    if (event instanceof InputEvent && pastes.includes(event.inputType)) {
+      const caret = input.selectionStart ?? input.value.length;
+      input.value = ungroup(input.value, format);
+      input.setSelectionRange(caret, caret);
+    }
+
     const caret = input.selectionStart ?? input.value.length;
     const kept = countKept(input.value, caret, format);
     const next = formatTyping(input.value, format);
