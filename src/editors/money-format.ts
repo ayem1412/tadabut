@@ -31,7 +31,7 @@ export function formatMoney(value: number | null, format: MoneyFormat): string {
 
 /** `'12 500,5'` → `12500.5`, rounded to `decimals`. Empty or not a number → `null`. */
 export function parseMoney(text: string, format: MoneyFormat): number | null {
-  let cleaned = text.replaceAll(format.separator, '').replace(/\s/g, '');
+  let cleaned = ungroup(text, format).replaceAll(format.separator, '').replace(/\s/g, '');
 
   for (const mark of decimalMarks(format)) {
     cleaned = cleaned.replaceAll(mark, '.');
@@ -79,6 +79,29 @@ export function formatTyping(text: string, format: MoneyFormat): string {
   const grouped = sign + groupThousands(whole, format.separator);
 
   return hasPoint ? grouped + format.point + decimals : grouped;
+}
+
+/**
+ * Pasted text with group marks, like `'1,234.56'`, with those marks turned into
+ * spaces: `'1 234.56'`. With two different marks, the last one is the point.
+ * The same mark more than once, or any mark with no decimals, is only group
+ * marks. A single mark stays the point.
+ */
+export function ungroup(text: string, format: MoneyFormat): string {
+  const marks = decimalMarks(format);
+  const chars = [...text];
+  const found = chars.filter((char) => marks.includes(char));
+  const point = found.at(-1);
+
+  if (point === undefined || (format.decimals > 0 && found.length === 1)) {
+    return text;
+  }
+
+  const keepAt = format.decimals > 0 && new Set(found).size > 1 ? chars.lastIndexOf(point) : -1;
+
+  return chars
+    .map((char, index) => (marks.includes(char) && index !== keepAt ? ' ' : char))
+    .join('');
 }
 
 /**

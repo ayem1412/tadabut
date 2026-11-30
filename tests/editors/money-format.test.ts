@@ -7,6 +7,7 @@ import {
   formatTyping,
   parseMoney,
   defaultMoneyFormat as plain,
+  ungroup,
 } from '../../src/editors/money-format';
 
 /** `12.500,00` */
@@ -43,7 +44,7 @@ describe('parseMoney', () => {
   it('rounds to the decimals, 1.005 included', () => {
     expect(parseMoney('1 234,567', plain)).toBe(1234.57);
     expect(parseMoney('1.005', plain)).toBe(1.01);
-    expect(parseMoney('12.6', { ...plain, decimals: 0 })).toBe(13);
+    expect(parseMoney('12.66', { ...plain, decimals: 1 })).toBe(12.7);
   });
 
   it('gives null for nothing or junk', () => {
@@ -55,6 +56,41 @@ describe('parseMoney', () => {
 
   it('only takes a comma as the point when the separator is a dot', () => {
     expect(parseMoney('12.500,5', german)).toBe(12500.5);
+  });
+
+  it('reads group marks', () => {
+    expect(parseMoney('1,234.56', plain)).toBe(1234.56);
+    expect(parseMoney('1.234,56', plain)).toBe(1234.56);
+    expect(parseMoney('1,234,567', plain)).toBe(1234567);
+    expect(parseMoney('1,000', { ...plain, decimals: 0 })).toBe(1000);
+  });
+});
+
+describe('ungroup', () => {
+  it('turns group marks into spaces and keeps the last different mark as the point', () => {
+    expect(ungroup('1,234.56', plain)).toBe('1 234.56');
+    expect(ungroup('1.234,56', plain)).toBe('1 234,56');
+    expect(ungroup('1,234,567.8', plain)).toBe('1 234 567.8');
+  });
+
+  it('reads the same mark more than once as group marks', () => {
+    expect(ungroup('1,234,567', plain)).toBe('1 234 567');
+    expect(ungroup('1.234.567', plain)).toBe('1 234 567');
+  });
+
+  it('keeps a single mark as the point', () => {
+    expect(ungroup('1,234', plain)).toBe('1,234');
+    expect(ungroup('12.5', plain)).toBe('12.5');
+    expect(ungroup('125', plain)).toBe('125');
+  });
+
+  it('reads every mark as a group mark with no decimals', () => {
+    expect(ungroup('1,000', { ...plain, decimals: 0 })).toBe('1 000');
+    expect(ungroup('12.5', { ...plain, decimals: 0 })).toBe('12 5');
+  });
+
+  it('leaves the separator alone', () => {
+    expect(ungroup('1.234,56', german)).toBe('1.234,56');
   });
 });
 
