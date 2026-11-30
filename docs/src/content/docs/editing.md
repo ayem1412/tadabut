@@ -106,6 +106,7 @@ const columns: Column<Employee>[] = [
 - Both `.` and `,` work as the decimal point. Letters are ignored, and a decimal too many is refused.
 - The saved number is rounded to `decimals`, so `12.345` saves as `12.35`, never `12.345000001`.
 - Empty gives `null`. `min`, `max` and `required` work like on `number`.
+- A row with no value opens empty. A number sent as text, like `'12500.50'`, opens as that number, and saving turns it into a real number. Anything else opens empty.
 - The format is yours: `decimals` (default `2`), `separator` (default a space) and `point` (default `.`). For `12.500,00`, use `{ separator: '.', point: ',' }`. The separator and the point can't be the same: Tadabut throws an error if they are.
 - The cells use the same format, without `render`. A `render` you write still wins, for a currency like `12 500.00 MAD`.
 

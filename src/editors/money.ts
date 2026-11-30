@@ -44,6 +44,16 @@ export function moneyFormat(config: MoneyEditor): MoneyFormat {
 }
 
 /**
+ * The row's value as a number the input can show. A number written as text is
+ * read like typed text. Anything else, `undefined` included, is `null`.
+ */
+function startValue(value: unknown, format: MoneyFormat): number | null {
+  const number = typeof value === 'string' ? parseMoney(value, format) : value;
+
+  return typeof number === 'number' && Number.isFinite(number) ? number : null;
+}
+
+/**
  * Builds the money input. It regroups while typing, keeps the cursor in place,
  * and fills in the decimals on blur.
  */
@@ -69,7 +79,7 @@ export function createMoneyEditor(
     input.value = formatMoney(value, format);
   };
 
-  setValue(context.value);
+  setValue(startValue(context.value, format));
 
   input.addEventListener('input', () => {
     const caret = input.selectionStart ?? input.value.length;
