@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type Column, type EditingOptions, Tadabut } from '../../src/index';
+import { settle } from '../helpers';
 
 type Row = { id: number; name: string };
 
@@ -247,8 +248,8 @@ describe('the keyboard', () => {
     document.body.innerHTML = '';
   });
 
-  function press(target: Element, key: string, handled = false): KeyboardEvent {
-    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  function press(target: Element, key: string, handled = false, repeat = false): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true });
 
     if (handled) {
       event.preventDefault();
@@ -272,6 +273,20 @@ describe('the keyboard', () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(container.querySelector('tbody td:nth-child(2)')?.textContent).toBe('Nadia');
+  });
+
+  it('a held Enter only saves on the first press', async () => {
+    const { table, container } = setup();
+    table.edit(1);
+    nameInput(container).value = 'Nadia';
+
+    // The keys the browser repeats while Enter is held down.
+    const event = press(nameInput(container), 'Enter', false, true);
+    await settle();
+
+    expect(table.isEditing(1)).toBe(true);
+    // Still stops a surrounding <form> from being sent.
+    expect(event.defaultPrevented).toBe(true);
   });
 
   it('Escape in an input cancels the row', () => {
