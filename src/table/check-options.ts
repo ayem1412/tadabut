@@ -18,6 +18,7 @@ import type { TadabutOptions } from './options';
  * @throws If a hidden column (`visible: false`) has an `editor`.
  * @throws If a select's `labelProp` is its own column.
  * @throws If a money editor's `separator` and `point` are the same.
+ * @throws If a money editor's `decimals` isn't a whole number from 0 to 20.
  * @throws If a date editor's `min` or `max` isn't a real date in its `format`.
  * @throws If a time editor's `min` or `max` isn't a real time.
  * @throws If a datetime editor's `min` or `max` isn't a real date and time in its `format`.
@@ -57,7 +58,6 @@ export function checkOptions<Row extends object>(options: TadabutOptions<Row>): 
     throw new Error("Tadabut: totalRows: 'selected' needs selection.");
   }
 
-  // Not `!column.visible`: undefined means visible.
   const hiddenEditable = options.columns.find(
     (column) => column.editor !== undefined && column.visible === false,
   );
@@ -83,8 +83,13 @@ export function checkOptions<Row extends object>(options: TadabutOptions<Row>): 
       continue;
     }
 
-    // With the defaults filled in, so `point: ' '` alone is caught too.
-    const { separator, point } = moneyFormat(column.editor);
+    const { separator, point, decimals } = moneyFormat(column.editor);
+
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 20) {
+      throw new Error(
+        `Tadabut: the "${column.prop}" column's money decimals must be a whole number from 0 to 20, not ${decimals}.`,
+      );
+    }
 
     if (separator === point) {
       throw new Error(
