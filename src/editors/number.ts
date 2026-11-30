@@ -43,7 +43,13 @@ export function createNumberEditor(
   }
 
   /** Empty gives `null`, not `0`. */
-  const getValue = (): number | null => (input.value === '' ? null : input.valueAsNumber);
+  const getValue = (): number | null => {
+    if (input.value !== '') {
+      return input.valueAsNumber;
+    }
+
+    return input.validity.badInput ? Number.NaN : null;
+  };
 
   /** `null` shows as empty. */
   const setValue = (value: number | null): void => {

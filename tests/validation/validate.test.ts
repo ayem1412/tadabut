@@ -85,6 +85,15 @@ describe('validateValue', () => {
       expect(validateValue(config, 65, row)).toBeUndefined();
     });
 
+    it('refuses NaN, the text the browser could not read, before required and validate', () => {
+      const validate = vi.fn(() => 'Too old');
+
+      expect(validateValue({ type: 'number', required: true, validate }, Number.NaN, row)).toBe(
+        'Enter a valid number.',
+      );
+      expect(validate).not.toHaveBeenCalled();
+    });
+
     it('treats 0 as a value, not as empty', () => {
       expect(validateValue({ type: 'number', required: true, min: 1 }, 0, row)).toBe(
         'Must be 1 or more.',
