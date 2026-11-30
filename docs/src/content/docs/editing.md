@@ -301,7 +301,7 @@ The checks run in this order, and the first error wins:
 2. The built-in rules.
 3. Your `validate`. It only runs if the built-in rules passed.
 
-`pattern` has to match the whole value, like the HTML attribute. A checkbox is never empty, so `required` does nothing on it.
+`pattern` has to match the whole value, like the HTML attribute. A checkbox is never empty, so `required` does nothing on it, even on a box nobody clicked, whose value is still `null`.
 
 Errors show under their input when the user saves, and a row can't be saved until every field is valid. To change the messages, see [Texts and translations](styling.md#texts-and-translations).
 

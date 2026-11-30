@@ -221,3 +221,53 @@ describe('checkbox with values in a table', () => {
     expect(onAdd).toHaveBeenCalledWith({ active: null });
   });
 });
+
+describe('required on a checkbox in a table', () => {
+  type Row = { id: number; active: boolean | null };
+
+  const columns: Column<Row>[] = [
+    { title: 'ID', prop: 'id' },
+    { title: 'Active', prop: 'active', editor: { type: 'checkbox', required: true } },
+  ];
+
+  function table(rows: Row[]) {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const onSave = vi.fn();
+    const onAdd = vi.fn((row: Partial<Row>) => ({ ...row, id: 2 }) as Row);
+    const created = new Tadabut<Row>(container, {
+      data: rows,
+      rowId: 'id',
+      columns,
+      onSave,
+      onAdd,
+    });
+    const error = () => container.querySelector('.tdb-error');
+
+    return { table: created, onSave, onAdd, error };
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('lets an untouched box in the new row save, as null', async () => {
+    const { table: t, onAdd, error } = table([]);
+
+    t.add();
+
+    expect(await t.saveNew()).toBe(true);
+    expect(error()).toBeNull();
+    expect(onAdd).toHaveBeenCalledWith({ active: null });
+  });
+
+  it('lets a row whose value is null save', async () => {
+    const { table: t, onSave, error } = table([{ id: 1, active: null }]);
+
+    t.edit(1);
+
+    expect(await t.save(1)).toBe(true);
+    expect(error()).toBeNull();
+    expect(onSave).toHaveBeenCalledWith({ id: 1, active: null }, expect.anything());
+  });
+});
