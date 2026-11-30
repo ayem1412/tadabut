@@ -292,3 +292,63 @@ describe("editing in 'multiple' mode", () => {
     expect(inputsIn(container)).toHaveLength(0);
   });
 });
+
+describe('an editor that throws while the row opens', () => {
+  function setupThrowing() {
+    const destroy = vi.fn();
+    const { container, table } = setup([
+      { title: 'ID', prop: 'id' },
+      { title: 'Name', prop: 'name', editor: { type: 'text' } },
+      {
+        title: 'Age',
+        prop: 'age',
+        editor: {
+          type: 'custom',
+          create: (): EditorInstance<number> => ({
+            element: document.createElement('span'),
+            getValue: () => 0,
+            setValue: () => {},
+            focus: () => {},
+            destroy,
+          }),
+        },
+      },
+      {
+        title: 'City',
+        prop: 'city',
+        editor: {
+          type: 'custom',
+          create: () => {
+            throw new Error('No city editor');
+          },
+        },
+      },
+    ]);
+
+    return { container, table, destroy };
+  }
+
+  it('leaves the row as it was, with no inputs', () => {
+    const { container, table } = setupThrowing();
+
+    expect(() => table.edit(1)).toThrow('No city editor');
+
+    expect(table.isEditing(1)).toBe(false);
+    expect(container.querySelector('tbody input')).toBeNull();
+    expect(rowCells(container, 1).map((cell) => cell.textContent)).toEqual([
+      '1',
+      'Name 1',
+      '20',
+      'Rabat',
+      'Edit',
+    ]);
+  });
+
+  it('destroys the editors it already made', () => {
+    const { table, destroy } = setupThrowing();
+
+    expect(() => table.edit(1)).toThrow('No city editor');
+
+    expect(destroy).toHaveBeenCalledOnce();
+  });
+});
