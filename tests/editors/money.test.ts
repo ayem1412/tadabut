@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createMoneyEditor, type MoneyEditor } from '../../src/editors/money';
+import { Tadabut } from '../../src/index';
+import { mountPoint, settle } from '../helpers';
 
 function setup(config: Omit<MoneyEditor, 'type'> = {}, value: number | null = 12500) {
   const onChange = vi.fn();
@@ -130,5 +132,63 @@ describe('money editor', () => {
     editor.destroy();
 
     expect(document.body.contains(input)).toBe(false);
+  });
+});
+
+describe('money editor with a value that is not a number', () => {
+  type Row = { id: number; amount: number | null };
+
+  /** A table with one row, which plain JavaScript or a server filled with `amount`. */
+  function table(amount: unknown) {
+    const container = mountPoint();
+    const onSave = vi.fn((row: Row) => row);
+    // A server or plain JavaScript can send any value, whatever Row says.
+    const data = [{ id: 1, amount } as Row];
+    const table = new Tadabut(container, {
+      data,
+      rowId: 'id',
+      columns: [{ title: 'Amount', prop: 'amount', editor: { type: 'money' } }],
+      onSave,
+    });
+
+    const input = () => container.querySelector<HTMLInputElement>('.tdb-input-money');
+
+    return { container, table, onSave, input };
+  }
+
+  it('opens empty when the row has no value, and saves null', async () => {
+    const { table: t, onSave, input } = table(undefined);
+
+    expect(t.edit(1)).toBe(true);
+    expect(input()?.value).toBe('');
+
+    await t.save(1);
+    await settle();
+
+    expect(onSave).toHaveBeenCalledWith({ id: 1, amount: null }, expect.anything());
+  });
+
+  it('reads a number written as text', async () => {
+    const { table: t, onSave, input } = table('12500.5');
+
+    expect(t.edit(1)).toBe(true);
+    expect(input()?.value).toBe('12 500.50');
+
+    await t.save(1);
+    await settle();
+
+    expect(onSave).toHaveBeenCalledWith({ id: 1, amount: 12500.5 }, expect.anything());
+  });
+
+  it.each<[string, unknown]>([
+    ['text that is not a number', 'abc'],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+    ['an object', { value: 5 }],
+  ])('opens empty for %s', (_name: string, amount: unknown) => {
+    const { table: t, input } = table(amount);
+
+    expect(t.edit(1)).toBe(true);
+    expect(input()?.value).toBe('');
   });
 });
