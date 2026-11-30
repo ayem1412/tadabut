@@ -54,7 +54,10 @@ export class EditSession<Row extends object> {
   /** Told each time a select's options load, so the table can remember them. */
   private readonly onOptions: OptionsListener<Row> | undefined;
 
-  /** Puts an editor in each cell and starts loading select options. */
+  /**
+   * Puts an editor in each cell and starts loading select options. If an
+   * editor throws, the cells are left as they were.
+   */
   public constructor(
     row: Row,
     cells: readonly EditableCell<Row>[],
@@ -65,29 +68,44 @@ export class EditSession<Row extends object> {
     this.texts = texts;
     this.onOptions = onOptions;
 
-    for (const { column, cell } of cells) {
-      if (column.editor === undefined) {
-        continue;
+    const created: { cell: HTMLTableCellElement; prop: keyof Row & string; field: Field }[] = [];
+
+    try {
+      for (const { column, cell } of cells) {
+        if (column.editor === undefined) {
+          continue;
+        }
+
+        const config = column.editor as AnyValidatedEditor;
+
+        if (config.type === 'select' && config.dependsOn !== undefined) {
+          const list = this.dependents.get(config.dependsOn) ?? [];
+          list.push(column.prop);
+          this.dependents.set(config.dependsOn, list);
+        }
+
+        const editor = createEditor(
+          config,
+          { value: this.originalData[column.prop], onChange: () => this.changed(column.prop) },
+          texts,
+        );
+
+        created.push({ cell, prop: column.prop, field: { editor, config } });
+      }
+    } catch (error) {
+      for (const { field } of created) {
+        field.editor.destroy();
       }
 
-      const config = column.editor as AnyValidatedEditor;
-
-      if (config.type === 'select' && config.dependsOn !== undefined) {
-        const list = this.dependents.get(config.dependsOn) ?? [];
-        list.push(column.prop);
-        this.dependents.set(config.dependsOn, list);
-      }
-
-      const editor = createEditor(
-        config,
-        { value: this.originalData[column.prop], onChange: () => this.changed(column.prop) },
-        texts,
-      );
-
-      cell.replaceChildren(editor.element);
-      this.fields.set(column.prop, { editor, config });
+      throw error;
     }
 
+    for (const { cell, prop, field } of created) {
+      cell.replaceChildren(field.editor.element);
+      this.fields.set(prop, field);
+    }
+
+    // Only once all fields exist, since loaders get the whole row.
     for (const prop of this.fields.keys()) {
       void this.loadField(prop);
     }
@@ -101,12 +119,15 @@ export class EditSession<Row extends object> {
     const row = { ...this.originalData } as Record<string, unknown>;
 
     for (const [prop, { editor, config }] of this.fields) {
+      // Locked, so it keeps the value it had, even one the input can't show.
       if (config.readOnly) {
         continue;
       }
 
       row[prop] = editor.getValue();
 
+      // `undefined` means the options are still loading. The value hasn't
+      // changed then, so the old label is still correct.
       if (config.type === 'select' && config.labelProp !== undefined) {
         const label = editor.getLabel?.();
 
@@ -125,10 +146,12 @@ export class EditSession<Row extends object> {
     const errors = new Map<keyof Row & string, string>();
 
     for (const [prop, { editor, config }] of this.fields) {
+      // Locked: the user couldn't fix it anyway.
       if (config.readOnly) {
         continue;
       }
 
+      // If the options didn't load, there was nothing to pick from.
       const message = this.loadErrors.has(prop)
         ? this.texts.loadFailed
         : validateValue(config, editor.getValue(), row, this.texts);
@@ -217,10 +240,14 @@ export class EditSession<Row extends object> {
 
   /** Country changed: clear region and city, then reload both. */
   private changed(prop: keyof Row & string): void {
+    // Starting with `prop` in the set means a dependency loop can't clear
+    // what the user just picked.
     const cleared = new Set<keyof Row & string>([prop]);
     this.clearBelow(prop, cleared);
     cleared.delete(prop);
 
+    // Reload only after the whole chain is cleared, so no loader sees a
+    // stale value further down.
     for (const field of cleared) {
       void this.loadField(field);
     }
@@ -232,6 +259,7 @@ export class EditSession<Row extends object> {
    */
   private clearBelow(prop: string, cleared: Set<keyof Row & string>): void {
     for (const dependent of this.dependents.get(prop) ?? []) {
+      // A read-only select keeps its value, so the selects below it keep theirs.
       if (cleared.has(dependent) || this.fields.get(dependent)?.config.readOnly) {
         continue;
       }

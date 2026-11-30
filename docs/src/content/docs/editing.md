@@ -200,7 +200,7 @@ parseDateTime('05/01/2024 14:30', 'dd/mm/yyyy'); // '2024-01-05T14:30:00'
 
 If the built-in inputs aren't enough, write your own. Select2, a date picker library, an input for a column that holds an object: anything works, on any column.
 
-`create` runs every time a row starts being edited. It gets the starting value, the `className`, and an `onChange` function. It returns the editor.
+`create` runs every time a row starts being edited. It gets the starting value, the `className`, and an `onChange` function. It returns the editor. If it throws, `edit()` throws the same error, and the row stays closed, as it was.
 
 Here is Select2:
 
