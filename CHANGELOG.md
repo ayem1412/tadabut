@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.4](https://github.com/ayem1412/tadabut/compare/v1.1.3...v1.1.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* accept promise-like answers from a select's options function ([#123](https://github.com/ayem1412/tadabut/issues/123)) ([dcc0a87](https://github.com/ayem1412/tadabut/commit/dcc0a8762902585923d848d3b9631243eb3be614))
+* clear the selects below one whose value is not in its list ([#117](https://github.com/ayem1412/tadabut/issues/117)) ([a06eda8](https://github.com/ayem1412/tadabut/commit/a06eda82114bb9f1fc3fab6a39bca99f2528a9b6))
+* ignore the seconds of time limits when seconds is off ([#120](https://github.com/ayem1412/tadabut/issues/120)) ([c99c8b2](https://github.com/ayem1412/tadabut/commit/c99c8b2f0073b1590e345ade78aadc2bbd38d284))
+* keep a read-only select when the select it depends on changes ([#111](https://github.com/ayem1412/tadabut/issues/111)) ([d0b9062](https://github.com/ayem1412/tadabut/commit/d0b9062092c5bfabb76cfa7c510030211abd9b04))
+* keep the money cursor in place when a typed minus or point is dropped ([#124](https://github.com/ayem1412/tadabut/issues/124)) ([69b2c5c](https://github.com/ayem1412/tadabut/commit/69b2c5c995923bc3f35d2d0e066873f475a950a8))
+* leave the row closed when an editor throws while it opens ([#118](https://github.com/ayem1412/tadabut/issues/118)) ([ffed096](https://github.com/ayem1412/tadabut/commit/ffed096f8ec28a8ae7805a7de2e6fdae4842bda5))
+* let Enter confirm Chinese, Japanese and Korean typing without sa… ([#114](https://github.com/ayem1412/tadabut/issues/114)) ([63418cd](https://github.com/ayem1412/tadabut/commit/63418cd3e68f03808b8701723cb6e67eb8955de5))
+* let Enter type a new line in a textarea or editable element ([#125](https://github.com/ayem1412/tadabut/issues/125)) ([67b2733](https://github.com/ayem1412/tadabut/commit/67b2733b7a8b90d31c8e4ee8d03ddc07db696d77))
+* make required do nothing on a checkbox, as documented ([#115](https://github.com/ayem1412/tadabut/issues/115)) ([b0acd1e](https://github.com/ayem1412/tadabut/commit/b0acd1e2e0b06864e1e1b17955930cc4e7dc681d))
+* open the money editor when the value is missing or text. ([#108](https://github.com/ayem1412/tadabut/issues/108)) ([466639b](https://github.com/ayem1412/tadabut/commit/466639bb99c08f1d24a406dea6d89b28f2c5749c))
+* read group marks in a pasted money amount ([#110](https://github.com/ayem1412/tadabut/issues/110)) ([9c4a194](https://github.com/ayem1412/tadabut/commit/9c4a194bb77c97e6f3e2e5647c1893f8b20fb765))
+* refuse a number between two steps when step is set ([#121](https://github.com/ayem1412/tadabut/issues/121)) ([b337e39](https://github.com/ayem1412/tadabut/commit/b337e39ffb2b988349075b4f9e3bd0035fc70fbb))
+* save once when Enter is held down ([#113](https://github.com/ayem1412/tadabut/issues/113)) ([edd8e69](https://github.com/ayem1412/tadabut/commit/edd8e694bb3d67a79e21d6185e91fc895cbf48f0))
+* show an error for text a number input can't read ([#112](https://github.com/ayem1412/tadabut/issues/112)) ([d3cba40](https://github.com/ayem1412/tadabut/commit/d3cba409c7b2710ed809ff0a4d01a31b86ffeefe))
+* show money limits in error messages in the column's money format ([#122](https://github.com/ayem1412/tadabut/issues/122)) ([5ace8e0](https://github.com/ayem1412/tadabut/commit/5ace8e048e6ba8f690e91414397cb12675875e38))
+* throw a clear error for a money decimals out of range ([#119](https://github.com/ayem1412/tadabut/issues/119)) ([cf4ea35](https://github.com/ayem1412/tadabut/commit/cf4ea35df8b87ab48d3a4e4d060a7b20e7dd74cd))
+
 ## [1.1.3](https://github.com/ayem1412/tadabut/compare/v1.1.2...v1.1.3) (2026-11-27)
 
 
