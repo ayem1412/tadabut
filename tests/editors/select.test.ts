@@ -188,6 +188,20 @@ describe('select editor with an options function', () => {
     expect(await loading).toBe('loaded');
   });
 
+  it('waits for a promise-like answer that is not a real Promise', async () => {
+    const { editor, select } = setupLoader(
+      () =>
+        ({
+          // biome-ignore lint/suspicious/noThenProperty: this test needs a promise-like object.
+          then: (resolve: (list: SelectOption<number>[]) => void) => resolve(countries),
+        }) as unknown as Promise<SelectOption<number>[]>,
+    );
+
+    expect(await editor.load({ countryId: 1 })).toBe('loaded');
+    expect(labels(select)).toEqual(['Morocco', 'France', 'Spain']);
+    expect(select.selectedIndex).toBe(1);
+  });
+
   it('says when the value is not in the loaded list and became null', async () => {
     const { options, calls } = manualLoader();
     const { editor } = setupLoader(options);
@@ -198,7 +212,6 @@ describe('select editor with an options function', () => {
     expect(await loading).toBe('dropped');
     expect(editor.getValue()).toBeNull();
 
-    // Nothing left to drop the second time.
     const again = editor.load({ countryId: 1 });
     calls[1]?.resolve([{ value: 1, label: 'Morocco' }]);
 
