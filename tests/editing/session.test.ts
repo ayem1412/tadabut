@@ -149,3 +149,114 @@ describe('EditSession labelProp', () => {
     expect(session.getRow()).toEqual({ id: 1, cityId: 2, cityName: 'Rabat' });
   });
 });
+
+describe('EditSession field names', () => {
+  type Person = { id: number; name: string; age: number | null; note: string };
+
+  const person: Person = { id: 1, name: 'Amina', age: 30, note: '' };
+
+  function open(columns: Column<Person>[]) {
+    const cells = columns.map((column) => ({ column, cell: document.createElement('td') }));
+    new EditSession(person, cells);
+
+    return cells.map(({ cell }) => cell.firstElementChild);
+  }
+
+  it('names each built-in field after its column', () => {
+    const [name, age] = open([
+      { title: 'Name', prop: 'name', editor: { type: 'text' } },
+      { title: 'Age', prop: 'age', editor: { type: 'number' } },
+    ]);
+
+    expect(name?.getAttribute('aria-label')).toBe('Name');
+    expect(age?.getAttribute('aria-label')).toBe('Age');
+  });
+
+  it('puts the title in as text, not HTML', () => {
+    const [name] = open([{ title: '<b>Name</b>', prop: 'name', editor: { type: 'text' } }]);
+
+    expect(name?.getAttribute('aria-label')).toBe('<b>Name</b>');
+  });
+
+  it('gives a custom editor the title, and names its element when it is an input', () => {
+    const create = vi.fn(() => {
+      const element = document.createElement('input');
+      return {
+        element,
+        getValue: () => '',
+        setValue: () => {},
+        focus: () => {},
+        destroy: () => {},
+      };
+    });
+    const [note] = open([{ title: 'Note', prop: 'note', editor: { type: 'custom', create } }]);
+
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ label: 'Note' }));
+    expect(note?.getAttribute('aria-label')).toBe('Note');
+  });
+
+  it('leaves a wrapper element unnamed', () => {
+    const [note] = open([
+      {
+        title: 'Note',
+        prop: 'note',
+        editor: {
+          type: 'custom',
+          create: () => ({
+            element: document.createElement('div'),
+            getValue: () => '',
+            setValue: () => {},
+            focus: () => {},
+            destroy: () => {},
+          }),
+        },
+      },
+    ]);
+
+    expect(note?.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it.each(['aria-label', 'aria-labelledby'])('keeps the %s a custom editor set', (attribute) => {
+    const [note] = open([
+      {
+        title: 'Note',
+        prop: 'note',
+        editor: {
+          type: 'custom',
+          create: () => {
+            const element = document.createElement('input');
+            element.setAttribute(attribute, 'own');
+            return {
+              element,
+              getValue: () => '',
+              setValue: () => {},
+              focus: () => {},
+              destroy: () => {},
+            };
+          },
+        },
+      },
+    ]);
+
+    expect(note?.getAttribute(attribute)).toBe('own');
+    expect(note?.hasAttribute('aria-label')).toBe(attribute === 'aria-label');
+  });
+
+  it('sets no name when the title is empty', () => {
+    const create = vi.fn(() => ({
+      element: document.createElement('input'),
+      getValue: () => '',
+      setValue: () => {},
+      focus: () => {},
+      destroy: () => {},
+    }));
+    const [name, note] = open([
+      { title: ' ', prop: 'name', editor: { type: 'text' } },
+      { title: '', prop: 'note', editor: { type: 'custom', create } },
+    ]);
+
+    expect(name?.hasAttribute('aria-label')).toBe(false);
+    expect(note?.hasAttribute('aria-label')).toBe(false);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ label: undefined }));
+  });
+});
