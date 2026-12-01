@@ -6,6 +6,13 @@ export type EditorContext<Value> = {
   readonly className?: string;
   /** Whether the field is locked. With `true`, disable your input. */
   readonly readOnly?: boolean;
+  /**
+   * The column's title, for screen readers. Tadabut puts it in `aria-label`
+   * when your element is an input, a select or a textarea. If your element
+   * wraps the real input, put it there yourself. `undefined` when the title is
+   * empty.
+   */
+  readonly label?: string;
   /** Call it when the user changes the value. */
   readonly onChange: (value: Value) => void;
 };
