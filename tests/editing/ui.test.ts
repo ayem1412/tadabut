@@ -335,6 +335,70 @@ describe('the keyboard', () => {
     expect(table.isAdding()).toBe(true);
   });
 
+  const notes = (field: () => HTMLElement): Column<Row>[] => [
+    { title: 'ID', prop: 'id' },
+    {
+      title: 'Name',
+      prop: 'name',
+      editor: {
+        type: 'custom',
+        create: () => {
+          const element = field();
+          return {
+            element,
+            getValue: () => element.textContent ?? '',
+            setValue: () => {},
+            focus: () => element.focus(),
+            destroy: () => element.remove(),
+          };
+        },
+      },
+    },
+  ];
+
+  const editableDiv = () => {
+    const element = document.createElement('div');
+    element.setAttribute('contenteditable', 'true');
+    return element;
+  };
+
+  it.each([
+    ['a textarea', () => document.createElement('textarea')],
+    ['an editable element', editableDiv],
+  ])('lets Enter type a new line in %s', async (_name: string, field: () => HTMLElement) => {
+    const { table, container } = setup(notes(field));
+    table.edit(1);
+    const target = container.querySelector('tbody textarea, tbody [contenteditable]') as Element;
+
+    const enterKey = press(target, 'Enter');
+    await settle();
+
+    expect(table.isEditing(1)).toBe(true);
+    expect(enterKey.defaultPrevented).toBe(false);
+  });
+
+  it.each([
+    ['Ctrl+Enter', { ctrlKey: true }],
+    ['Cmd+Enter', { metaKey: true }],
+  ])('saves with %s in a textarea', async (_name: string, init: KeyboardEventInit) => {
+    const { table, container } = setup(notes(() => document.createElement('textarea')));
+    table.edit(1);
+
+    press(container.querySelector('tbody textarea') as Element, 'Enter', false, init);
+    await settle();
+
+    expect(table.isEditing(1)).toBe(false);
+  });
+
+  it('still cancels with Escape in a textarea', () => {
+    const { table, container } = setup(notes(() => document.createElement('textarea')));
+    table.edit(1);
+
+    press(container.querySelector('tbody textarea') as Element, 'Escape');
+
+    expect(table.isEditing(1)).toBe(false);
+  });
+
   it('Escape in an input cancels the row', () => {
     const { table, container } = setup();
     table.edit(1);
