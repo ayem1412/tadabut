@@ -26,7 +26,6 @@ function setup(options: Partial<TadabutOptions<Row>> = {}) {
     rowId: 'id',
     columns,
     detail: (row) => `About ${row.name}`,
-    // Keep the rows in data order.
     dataTables: { order: [] },
     ...options,
   });
@@ -107,7 +106,6 @@ describe('the ▸ column', () => {
     const { container } = setup({ dataTables: { order: [[1, 'desc']] } });
 
     expect(container.querySelector('tbody td:nth-child(2)')?.textContent).toBe('N12');
-    // Empty under ▸, then the label, then the total.
     expect([...container.querySelectorAll('tfoot th')].map((th) => th.textContent)).toEqual([
       '',
       'Total',
@@ -172,7 +170,6 @@ describe('opening and closing', () => {
     button().click();
     await settle();
 
-    // ▸, Name, Total and the buttons.
     expect(container.querySelector<HTMLTableCellElement>('tr.tdb-row-detail td')?.colSpan).toBe(4);
   });
 
@@ -263,11 +260,14 @@ describe('what it shows', () => {
 
   it('shows Loading… until an async detail returns', async () => {
     const load = slowDetail();
-    const { button, lines } = setup({ detail: load.detail });
+    const { button, lines, container } = setup({ detail: load.detail });
 
     button().click();
 
     expect(lines()).toEqual(['tdb-row-detail: Loading…']);
+    expect(container.querySelector('tr.tdb-row-detail [role="status"]')?.textContent).toBe(
+      'Loading…',
+    );
 
     load.resolve('Loaded');
     await settle();
@@ -285,9 +285,9 @@ describe('what it shows', () => {
     button().click();
     await settle();
 
-    expect(container.querySelector('tr.tdb-row-detail .tdb-row-error-message')?.textContent).toBe(
-      'No details',
-    );
+    const message = container.querySelector('tr.tdb-row-detail .tdb-row-error-message');
+    expect(message?.textContent).toBe('No details');
+    expect(message?.getAttribute('role')).toBe('alert');
   });
 
   it('shows detailFailed when it throws something else', async () => {

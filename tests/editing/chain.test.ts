@@ -8,7 +8,6 @@ type Row = { id: number; countryId: number | null; regionId: number | null; city
 
 const row: Row = { id: 1, countryId: 1, regionId: 10, cityId: 100 };
 
-// Resolved by hand. Each call keeps the row it was given.
 function manualLoader() {
   const calls: {
     row: Row;
@@ -140,7 +139,6 @@ describe('chained selects', () => {
     choose(country, 1);
     await flush();
 
-    // The screen and the saved row agree: the region and city the row had.
     expect(region.selectedOptions[0]?.textContent).toBe('Rabat-Salé');
     expect(city.selectedOptions[0]?.textContent).toBe('Rabat');
     expect(session.getRow()).toEqual({ id: 1, countryId: 2, regionId: 10, cityId: 100 });
@@ -166,7 +164,6 @@ describe('chained selects', () => {
   it('clears and reloads the selects below one whose value is no longer in its list', async () => {
     const { session, regions, cities } = setup();
 
-    // Region 10 was removed, so the region becomes null when its list arrives.
     regions.calls[0]?.resolve([{ value: 11, label: 'Casablanca-Settat' }]);
     await flush();
 
@@ -181,7 +178,6 @@ describe('chained selects', () => {
     regions.calls[0]?.resolve([{ value: 11, label: 'Casablanca-Settat' }]);
     await flush();
 
-    // A read-only field keeps its saved value, so the city still goes with it.
     expect(session.getRow()).toEqual({ id: 1, countryId: 1, regionId: 10, cityId: 100 });
     expect(cities.calls).toHaveLength(1);
   });
@@ -203,6 +199,7 @@ describe('chained selects', () => {
 
     const regionCell = cells[2]?.cell as HTMLTableCellElement;
     expect(regionCell.querySelector('.tdb-error')?.textContent).toBe('Could not load the options.');
+    expect(regionCell.querySelector('.tdb-error')?.getAttribute('role')).toBe('alert');
     expect(session.validate().get('regionId')).toBe('Could not load the options.');
 
     session.showErrors(session.validate());

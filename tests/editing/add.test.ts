@@ -335,6 +335,9 @@ describe('saveNew()', () => {
     expect(await table.saveNew()).toBe(false);
 
     expect(newError()).toBe('Server says no');
+    expect(
+      container.querySelector('.tdb-new-rows .tdb-row-error-message')?.getAttribute('role'),
+    ).toBe('alert');
     expect(table.isAdding()).toBe(true);
     expect(newTr()?.inert).toBe(false);
     const errorCell = container.querySelector<HTMLTableCellElement>(
@@ -552,7 +555,6 @@ describe('chained selects in the new row', () => {
     const [country, city] = [
       ...container.querySelectorAll('.tdb-row-new select'),
     ] as HTMLSelectElement[];
-    // The select maps its options by position.
     (country as HTMLSelectElement).selectedIndex = 0;
     country?.dispatchEvent(new Event('change', { bubbles: true }));
     await settle();

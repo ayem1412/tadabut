@@ -82,6 +82,7 @@ describe('saving a row', () => {
 
     expect(onSave).not.toHaveBeenCalled();
     expect(container.querySelector('.tdb-error')?.textContent).toBe('This field is required.');
+    expect(container.querySelector('.tdb-error')?.hasAttribute('role')).toBe(false);
     expect(nameInput().getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(nameInput());
     expect(table.isEditing(1)).toBe(true);

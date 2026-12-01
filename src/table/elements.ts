@@ -113,13 +113,15 @@ export function deleteQuestion(
 }
 
 /**
- * The message of a save, delete or add error. It gets its own class because
- * Bootstrap colors every cell, which hides a color on the row. Set as text:
- * it often comes from a server.
+ * The message of a save, delete, add or detail error. It gets its own class
+ * because Bootstrap colors every cell, which hides a color on the row. Set as
+ * text: it often comes from a server. `role="alert"` makes screen readers read
+ * it out as soon as it shows.
  */
 export function rowErrorMessage(message: string): HTMLDivElement {
   const error = document.createElement('div');
   error.className = 'tdb-row-error-message';
+  error.setAttribute('role', 'alert');
   error.textContent = message;
 
   return error;
@@ -194,7 +196,6 @@ export function fillButton(button: HTMLButtonElement, label: string, icon?: stri
 
   const i = document.createElement('i');
   i.classList.add(...splitClasses(icon));
-  // Attributes, not `ariaHidden`/`ariaLabel`: older browsers and jsdom lack those.
   i.setAttribute('aria-hidden', 'true');
 
   button.replaceChildren(i);
