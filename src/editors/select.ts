@@ -21,11 +21,11 @@ export type OptionsContext = {
   readonly signal: AbortSignal;
 };
 
-/** Can return the list directly or a promise of it. */
+/** Can return the list directly, or a promise of it. Any promise-like works, like a jQuery `$.getJSON`. */
 export type SelectOptionsLoader<Value, Row> = (
   row: Row,
   context: OptionsContext,
-) => readonly SelectOption<Value>[] | Promise<readonly SelectOption<Value>[]>;
+) => readonly SelectOption<Value>[] | PromiseLike<readonly SelectOption<Value>[]>;
 
 /** Fields that hold a string, so they can store a label. */
 type TextKeys<Row> = {
@@ -176,7 +176,7 @@ export function createSelectEditor<Value, Row>(
     try {
       const result = config.options(row, { signal: own.signal });
 
-      if (!(result instanceof Promise)) {
+      if (Array.isArray(result)) {
         return fill(result) ? 'dropped' : 'loaded';
       }
 
@@ -209,6 +209,7 @@ export function createSelectEditor<Value, Row>(
   const setValue = (value: Value | null): void => {
     current = value;
 
+    // Not `select.disabled`: a read-only select is disabled too.
     if (!waiting) {
       pickCurrent();
     }

@@ -163,7 +163,7 @@ A column you can't edit has no date editor, so for now, show its dates with `ren
 - It reads `'9:05'`, `'09:05'` and `'09:05:00'`. What comes after the seconds is ignored, like `.000` from some servers.
 - It saves `'hh:mm'`. With `seconds: true`, the picker shows the seconds and it saves `'hh:mm:ss'`.
 - The cells show `hh:mm` (or `hh:mm:ss`), and sorting uses the real time: `9:05` comes before `14:30`.
-- `min` and `max` are times too. Tadabut throws an error if they aren't real times.
+- `min` and `max` are times too. Tadabut throws an error if they aren't real times. Without `seconds`, their seconds are ignored, like in the picker: `min: '08:00:30'` lets 08:00 through. This works the same on `datetime`.
 - A value that isn't a time, like `'25:00'`, shows as it is in the cell, and as empty in the input.
 
 ### Dates with a time
@@ -288,7 +288,7 @@ Built-in rules:
 | Editor   | Rules                               |
 | -------- | ----------------------------------- |
 | text     | `minLength`, `maxLength`, `pattern` |
-| number   | `min`, `max`                        |
+| number   | `min`, `max`, `step`                |
 | money    | `min`, `max`                        |
 | date     | `min`, `max`                        |
 | checkbox | none                                |
@@ -301,7 +301,7 @@ The checks run in this order, and the first error wins:
 2. The built-in rules.
 3. Your `validate`. It only runs if the built-in rules passed.
 
-`pattern` has to match the whole value, like the HTML attribute. A checkbox is never empty, so `required` does nothing on it, even on a box nobody clicked, whose value is still `null`.
+`pattern` has to match the whole value, like the HTML attribute. `step` is only checked when you set it, and the steps count from `min` (or 0): with `min: 1, step: 2`, 1, 3 and 5 are fine. A checkbox is never empty, so `required` does nothing on it, even on a box nobody clicked, whose value is still `null`.
 
 Errors show under their input when the user saves, and a row can't be saved until every field is valid. To change the messages, see [Texts and translations](styling.md#texts-and-translations).
 
@@ -347,7 +347,7 @@ const columns: Column<Employee>[] = [
 How it works:
 
 - When a row opens, every `options` function runs with the row's values. The current value is kept while it loads, and picked once the options arrive.
-- While loading, the select is disabled and shows "Loading…". A function that returns the list right away (no promise) skips that step. That's useful for filtering a list you already have.
+- While loading, the select is disabled and shows "Loading…". A function that returns the list right away (no promise) skips that step. That's useful for filtering a list you already have. Any promise-like answer works, not only a real `Promise`: a jQuery `$.getJSON(url)` is fine.
 - When a field changes, everything below it in the chain is cleared, then reloads. With Country → Region → City, changing the country clears both the region and the city.
 - A `readOnly` select in the chain is never cleared: the user can't change it, so it keeps its value, and the selects below it keep theirs. If Region is read-only, changing the country leaves the region and the city as they were. Check on your server, or in `validate`, that they still go with the new country.
 - If a select's value isn't in the list its function returns (say the region was removed), it becomes `null`, and everything below it is cleared and loads again, as if the user had changed it.
