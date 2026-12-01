@@ -51,5 +51,8 @@ Next, roughly in this order:
 - [ ] A message under the new row when the id the user typed is already in the table, instead of only an error in the console
 - [ ] Custom editors that can report their own error before saving (a `getError` method), like the number input does for text it can't read
 - [ ] `required` on a checkbox meaning "must be ticked", like in HTML (for "I accept the terms"). Today it does nothing on a checkbox.
+- [ ] Clearing an optional select back to empty (an empty choice at the top of the list)
+- [ ] Next major version: `tooSmall` and `tooLarge` get only the limit as text, written like the input shows it, instead of the number and the text
+- [ ] Next major version: check a number's `step` even when it isn't set, with `1` as the default, like the browser. Today only a `step` you set is checked.
 
 Later: popup editing, changing many rows in one go, a jQuery adapter.

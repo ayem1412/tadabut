@@ -92,6 +92,7 @@ texts: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' }
 | `NaN`                         | Enter a valid number. (text a number input can't read)                            |
 | `tooShort`, `tooLong`         | Must be at least 2 characters.                                                    |
 | `tooSmall`, `tooLarge`        | Must be 18 or more.                                                               |
+| `stepMismatch`                | Must be a multiple of 0.01.                                                       |
 | `tooEarly`, `tooLate`         | Must be on or after 2020-01-01.                                                   |
 | `timeTooEarly`, `timeTooLate` | Must be at or after 08:00.                                                        |
 
@@ -99,9 +100,11 @@ The messages with a number or a date are functions, so you can put the value whe
 
 ```ts
 texts: {
-  tooSmall: (min) => `Mindestens ${min}.`;
+  tooSmall: (min, text) => `Mindestens ${text}.`;
 }
 ```
+
+`tooSmall` and `tooLarge` get the limit twice: as a number, and as `text`, written like the input shows it. On a money column, `text` is in the column's money format, so `min: 1000` with `point: ','` gives `1 000,00`. Use `text` to show the limit, and the number if you need to compute with it.
 
 `saveFailed`, `addFailed` and `deleteFailed` only show when `onSave`, `onAdd` or `onDelete` throws something that isn't an `Error`. When it throws an `Error`, its own message is shown.
 

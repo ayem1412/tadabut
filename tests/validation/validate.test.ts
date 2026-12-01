@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { en } from '../../src/texts/en';
+import { fr } from '../../src/texts/fr';
 import { validateValue } from '../../src/validation/validate';
 
 const row = { id: 1, active: true };
@@ -94,9 +96,58 @@ describe('validateValue', () => {
       expect(validate).not.toHaveBeenCalled();
     });
 
+    it('checks step when it is set', () => {
+      const config = { type: 'number', step: 0.01 } as const;
+
+      expect(validateValue(config, 1.234, row)).toBe('Must be a multiple of 0.01.');
+      expect(validateValue(config, 1.23, row)).toBeUndefined();
+      expect(validateValue(config, 0.3, row)).toBeUndefined();
+    });
+
+    it('counts the steps from min', () => {
+      const config = { type: 'number', min: 1, step: 2 } as const;
+
+      expect(validateValue(config, 3, row)).toBeUndefined();
+      expect(validateValue(config, 4, row)).toBe('Must be a multiple of 2.');
+    });
+
+    it('checks no step without step, or with any', () => {
+      expect(validateValue({ type: 'number' }, 1.5, row)).toBeUndefined();
+      expect(validateValue({ type: 'number', step: 'any' }, 1.234, row)).toBeUndefined();
+    });
+
     it('treats 0 as a value, not as empty', () => {
       expect(validateValue({ type: 'number', required: true, min: 1 }, 0, row)).toBe(
         'Must be 1 or more.',
+      );
+    });
+  });
+
+  describe('money', () => {
+    it('writes min and max in the money format', () => {
+      const config = {
+        type: 'money',
+        min: 0.5,
+        max: 1000000,
+        separator: '.',
+        point: ',',
+      } as const;
+
+      expect(validateValue(config, 0.1, row, fr)).toBe('Doit être supérieur ou égal à 0,50.');
+      expect(validateValue(config, 2000000, row, fr)).toBe(
+        'Doit être inférieur ou égal à 1.000.000,00.',
+      );
+    });
+
+    it('uses the default money format', () => {
+      expect(validateValue({ type: 'money', min: 1000 }, 5, row)).toBe('Must be 1 000.00 or more.');
+    });
+
+    it('still gives the number to texts that only read it', () => {
+      const texts = { ...en, tooSmall: (min: number) => `Min ${min}` };
+
+      expect(validateValue({ type: 'money', min: 0.5, point: ',' }, 0.1, row, texts)).toBe(
+        'Min 0.5',
       );
     });
   });

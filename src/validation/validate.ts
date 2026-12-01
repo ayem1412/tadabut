@@ -1,6 +1,8 @@
 import { defaultDateFormat, formatDate, parseDate } from '../editors/date-format';
 import { formatDateTime, parseDateTime } from '../editors/datetime-format';
 import type { AnyEditor } from '../editors/editor';
+import { moneyFormat } from '../editors/money';
+import { formatMoney } from '../editors/money-format';
 import { formatTime, parseTime } from '../editors/time-format';
 import { en } from '../texts/en';
 import type { Texts } from '../texts/texts';
@@ -90,11 +92,11 @@ function rangeError(
   }
 
   if (config.min !== undefined && value < config.min) {
-    return texts.tooSmall(config.min);
+    return texts.tooSmall(config.min, limitText(config, config.min));
   }
 
   if (config.max !== undefined && value > config.max) {
-    return texts.tooLarge(config.max);
+    return texts.tooLarge(config.max, limitText(config, config.max));
   }
 
   if (
@@ -107,6 +109,14 @@ function rangeError(
   }
 
   return undefined;
+}
+
+/** A `min` or `max` written like the input shows it: in the money format on a money column. */
+function limitText(
+  config: Extract<AnyEditor, { type: 'number' | 'money' }>,
+  limit: number,
+): string {
+  return config.type === 'money' ? formatMoney(limit, moneyFormat(config)) : String(limit);
 }
 
 /**
