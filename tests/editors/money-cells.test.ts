@@ -109,14 +109,14 @@ describe('saving a money field', () => {
     expect(cells()[0]).toBe('14 250.50');
   });
 
-  it('checks min like a number', async () => {
+  it('checks min and shows it in the money format', async () => {
     const { table, container, typeSalary } = setup();
 
     table.edit(1);
     typeSalary('500');
 
     expect(await table.save(1)).toBe(false);
-    expect(container.querySelector('.tdb-error')?.textContent).toBe('Must be 1000 or more.');
+    expect(container.querySelector('.tdb-error')?.textContent).toBe('Must be 1 000.00 or more.');
   });
 
   it.each([-1, 1.5, 21, Number.NaN])('refuses decimals: %s', (decimals: number) => {

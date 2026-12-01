@@ -56,10 +56,10 @@ export type Texts = {
   readonly tooShort: (min: number) => string;
   /** A text longer than `maxLength`. */
   readonly tooLong: (max: number) => string;
-  /** A number below `min`. */
-  readonly tooSmall: (min: number) => string;
-  /** A number above `max`. */
-  readonly tooLarge: (max: number) => string;
+  /** A number below `min`. `text` is `min` written like the input shows it, in the money format on a money column. */
+  readonly tooSmall: (min: number, text: string) => string;
+  /** A number above `max`. `text` is `max` written like the input shows it, in the money format on a money column. */
+  readonly tooLarge: (max: number, text: string) => string;
   /** A number between two steps of `step`. */
   readonly stepMismatch: (step: number) => string;
   /** A date before `min`, given as the column shows dates (its `display`). */

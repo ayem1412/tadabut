@@ -136,8 +136,9 @@ describe('built-in languages', () => {
     for (const texts of [en, fr]) {
       expect(texts.tooShort(3)).toContain('3');
       expect(texts.tooLong(9)).toContain('9');
-      expect(texts.tooSmall(18)).toContain('18');
-      expect(texts.tooLarge(99)).toContain('99');
+      expect(texts.tooSmall(1000, '1 000.00')).toContain('1 000.00');
+      expect(texts.tooLarge(99, '99')).toContain('99');
+      expect(texts.stepMismatch(0.01)).toContain('0.01');
       expect(texts.tooEarly('2020-01-01')).toContain('2020-01-01');
       expect(texts.tooLate('2030-12-31')).toContain('2030-12-31');
     }
