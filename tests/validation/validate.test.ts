@@ -117,6 +117,25 @@ describe('validateValue', () => {
     });
   });
 
+  describe.each<[string, 'time' | 'datetime', string, string]>([
+    ['time', 'time', '08:00', '07:59'],
+    ['datetime', 'datetime', '2024-01-05 08:00', '2024-01-05 07:59'],
+  ])('%s min with seconds', (_name: string, type, sameMinute: string, before: string) => {
+    const min = type === 'time' ? '08:00:30' : '2024-01-05 08:00:30';
+    const format = 'yyyy-mm-dd' as const;
+
+    it('accepts the minute the input allows, when seconds is off', () => {
+      expect(validateValue({ type, min, format }, sameMinute, row)).toBeUndefined();
+      expect(validateValue({ type, min, format }, before, row)).toMatch(/08:00\.$/);
+    });
+
+    it('still counts the seconds when seconds is on', () => {
+      expect(validateValue({ type, min, format, seconds: true }, sameMinute, row)).toMatch(
+        /08:00:30\.$/,
+      );
+    });
+  });
+
   describe('validate', () => {
     it('gets the value and the row, and its message comes back', () => {
       const validate = vi.fn(() => 'Too old');
