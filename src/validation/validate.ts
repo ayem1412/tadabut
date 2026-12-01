@@ -76,7 +76,10 @@ function textError(
   return undefined;
 }
 
-/** `min` and `max` for numbers, and `NaN` for text the number input couldn't read. */
+/**
+ * `min`, `max` and a `step` that was set, for numbers, and `NaN` for text the
+ * number input couldn't read.
+ */
 function rangeError(
   config: Extract<AnyEditor, { type: 'number' | 'money' }>,
   value: number,
@@ -94,7 +97,26 @@ function rangeError(
     return texts.tooLarge(config.max);
   }
 
+  if (
+    config.type === 'number' &&
+    typeof config.step === 'number' &&
+    config.step > 0 &&
+    !isOnStep(value, config.step, config.min ?? 0)
+  ) {
+    return texts.stepMismatch(config.step);
+  }
+
   return undefined;
+}
+
+/**
+ * Whether `value` is `base` plus a whole number of steps, like HTML counts
+ * them. Close enough counts, since `0.3 / 0.1` is `2.9999999999999996`.
+ */
+function isOnStep(value: number, step: number, base: number): boolean {
+  const steps = (value - base) / step;
+
+  return Math.abs(steps - Math.round(steps)) < 1e-9;
 }
 
 /**

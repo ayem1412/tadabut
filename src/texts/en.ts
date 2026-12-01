@@ -29,6 +29,7 @@ export const en: Texts = {
   tooLong: (max) => `Must be at most ${max} characters.`,
   tooSmall: (min) => `Must be ${min} or more.`,
   tooLarge: (max) => `Must be ${max} or less.`,
+  stepMismatch: (step) => `Must be a multiple of ${step}.`,
   tooEarly: (min) => `Must be on or after ${min}.`,
   tooLate: (max) => `Must be on or before ${max}.`,
   timeTooEarly: (min) => `Must be at or after ${min}.`,
