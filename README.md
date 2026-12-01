@@ -55,20 +55,7 @@ The core has no framework in it. Each framework gets a small adapter on top.
 Install Tadabut with DataTables. `datatables.net-dt` is DataTables with its default look:
 
 ```sh
-# npm
 npm install tadabut datatables.net-dt
-
-# pnpm
-pnpm add tadabut datatables.net-dt
-
-# Yarn
-yarn add tadabut datatables.net-dt
-
-# Bun
-bun add tadabut datatables.net-dt
-
-# Deno
-deno add npm:tadabut npm:datatables.net-dt
 ```
 
 For the React adapter, you also need React 19 and `react-dom`, which your app most likely has already.
