@@ -60,6 +60,8 @@ export type Texts = {
   readonly tooSmall: (min: number) => string;
   /** A number above `max`. */
   readonly tooLarge: (max: number) => string;
+  /** A number between two steps of `step`. */
+  readonly stepMismatch: (step: number) => string;
   /** A date before `min`, given as the column shows dates (its `display`). */
   readonly tooEarly: (min: string) => string;
   /** A date after `max`, given as the column shows dates (its `display`). */

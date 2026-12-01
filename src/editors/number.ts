@@ -16,7 +16,10 @@ export type NumberEditor = BaseEditor & {
   readonly min?: number;
   /** Largest value allowed. */
   readonly max?: number;
-  /** Defaults to `1`. Use `0.01` for cents, or `'any'`. */
+  /**
+   * Use `0.01` for cents, or `'any'`. When set, a value between two steps
+   * can't be saved. Steps count from `min`, or from 0.
+   */
   readonly step?: number | 'any';
 };
 
