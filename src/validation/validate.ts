@@ -17,6 +17,7 @@ export function validateValue(
   texts: Texts = en,
 ): string | undefined {
   if (value === null || value === undefined || value === '') {
+    // An untouched checkbox is `null`, but it looks unticked, which is an answer too.
     return config.required && config.type !== 'checkbox' ? texts.required : undefined;
   }
 
@@ -146,8 +147,8 @@ function timeError(
   }
 
   // checkOptions already threw if min or max aren't real times.
-  const min = config.min === undefined ? null : parseTime(config.min);
-  const max = config.max === undefined ? null : parseTime(config.max);
+  const min = toMinute(config.min === undefined ? null : parseTime(config.min), seconds);
+  const max = toMinute(config.max === undefined ? null : parseTime(config.max), seconds);
 
   if (min !== null && time < min) {
     return texts.timeTooEarly(formatTime(min, seconds));
@@ -179,8 +180,14 @@ function dateTimeError(
   }
 
   // checkOptions already threw if min or max aren't real.
-  const min = config.min === undefined ? null : parseDateTime(config.min, format);
-  const max = config.max === undefined ? null : parseDateTime(config.max, format);
+  const min = toMinute(
+    config.min === undefined ? null : parseDateTime(config.min, format),
+    seconds,
+  );
+  const max = toMinute(
+    config.max === undefined ? null : parseDateTime(config.max, format),
+    seconds,
+  );
 
   if (min !== null && dateTime < min) {
     return texts.tooEarly(formatDateTime(min, display, seconds, ' '));
@@ -191,6 +198,11 @@ function dateTimeError(
   }
 
   return undefined;
+}
+
+/** Without `seconds`, the input works to the minute, so a limit's seconds don't count. */
+function toMinute(time: string | null, seconds: boolean): string | null {
+  return time === null || seconds ? time : `${time.slice(0, -2)}00`;
 }
 
 /**

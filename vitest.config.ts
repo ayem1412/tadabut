@@ -12,6 +12,6 @@ export default defineConfig({
     // Files share globals as a result: tests/setup.ts cleans the page, the
     // rest is up to each test.
     isolate: false,
-    maxWorkers: process.env.CI ? 4 : 2,
+    maxWorkers: 4,
   },
 });
