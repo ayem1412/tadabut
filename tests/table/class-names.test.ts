@@ -190,5 +190,6 @@ describe('styling hooks', () => {
 
     const message = container.querySelector('tr.tdb-row-error .tdb-row-error-message');
     expect(message?.textContent).toBe('Refused');
+    expect(message?.getAttribute('role')).toBe('alert');
   });
 });

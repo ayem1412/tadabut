@@ -97,7 +97,7 @@ const table = new Tadabut(container, {
 ```
 
 - It returns an element, or a string. A string is shown as plain text, never as HTML, so text from a server can't break the page. To show HTML, build the elements yourself.
-- It can be async. "Loading…" shows while it waits. If it throws, the error message shows in the line.
+- It can be async. "Loading…" shows while it waits, and screen readers say it too. If it throws, the error message shows in the line, and screen readers read it out.
 - Pass `signal` to `fetch`. It's aborted when the detail closes before it finished loading, so a slow request stops instead of showing up late.
 - Several details can be open at once.
 - The ▸ button comes after the selection checkboxes and before your columns. Your `order` in `dataTables` still counts from your first column.

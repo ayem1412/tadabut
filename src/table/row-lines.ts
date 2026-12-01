@@ -63,7 +63,10 @@ export class RowLines<Row extends object> {
     }
 
     const cell = document.createElement('div');
-    cell.textContent = this.parts.texts.detailLoading;
+    const loading = document.createElement('span');
+    loading.setAttribute('role', 'status');
+    loading.textContent = this.parts.texts.detailLoading;
+    cell.append(loading);
 
     const controller = new AbortController();
     this.details.set(id, { line: this.line('tdb-row-detail', cell), controller });
@@ -130,7 +133,6 @@ export class RowLines<Row extends object> {
     const rows = this.parts.dataTable.rows({ page: 'current' });
     const data = rows.data().toArray();
 
-    // Same order as `data`, so `nodes[i]` is the `<tr>` of `data[i]`.
     rows
       .nodes()
       .toArray()
@@ -218,7 +220,6 @@ export class RowLines<Row extends object> {
     try {
       const content = await detail(row, { signal: controller.signal });
 
-      // Closed, reloaded or destroyed while it loaded.
       if (controller.signal.aborted) {
         return;
       }
@@ -229,7 +230,6 @@ export class RowLines<Row extends object> {
         cell.replaceChildren(content);
       }
     } catch (error) {
-      // An aborted fetch throws too.
       if (controller.signal.aborted) {
         return;
       }
@@ -271,7 +271,6 @@ export class RowLines<Row extends object> {
     if (lines.length === 0) {
       row.child.remove();
     } else {
-      // DataTables takes an array of `<tr>`s, but its types forgot elements in arrays.
       row.child(lines as unknown as Node).show();
     }
 

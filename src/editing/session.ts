@@ -199,8 +199,12 @@ export class EditSession<Row extends object> {
     this.loadErrors.clear();
   }
 
-  /** Shows one message under a field, linked with `aria-describedby`. */
-  private showError(prop: keyof Row & string, message: string): void {
+  /**
+   * Shows one message under a field, linked with `aria-describedby`. With
+   * `alert`, screen readers also read it out right away, for an error the user
+   * didn't cause, like options that failed to load.
+   */
+  private showError(prop: keyof Row & string, message: string, alert = false): void {
     const field = this.fields.get(prop);
 
     if (field === undefined) {
@@ -214,6 +218,10 @@ export class EditSession<Row extends object> {
     error.id = `tdb-error-${errorCount}`;
     error.className = 'tdb-error';
     error.textContent = message;
+
+    if (alert) {
+      error.setAttribute('role', 'alert');
+    }
 
     field.editor.element.after(error);
     field.editor.element.setAttribute('aria-invalid', 'true');
@@ -281,7 +289,7 @@ export class EditSession<Row extends object> {
 
     if (result === 'failed') {
       this.loadErrors.add(prop);
-      this.showError(prop, this.texts.loadFailed);
+      this.showError(prop, this.texts.loadFailed, true);
       return;
     }
 
