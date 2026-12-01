@@ -144,14 +144,13 @@ export class Tadabut<Row extends object> {
    * @throws If a hidden column (`visible: false`) has an `editor`.
    * @throws If a select's `labelProp` is its own column.
    * @throws If a money editor's `separator` and `point` are the same.
+   * @throws If a money editor's `decimals` isn't a whole number from 0 to 20.
    * @throws If a date editor's `min` or `max` isn't a real date in its `format`.
    * @throws If a time editor's `min` or `max` isn't a real time.
    * @throws If a datetime editor's `min` or `max` isn't a real date and time in its `format`.
    * @throws If both `data` and `server` are given.
    */
   public constructor(container: HTMLElement, given: TadabutOptions<Row>) {
-    // new.target: the class the page used, so AppTable's defaults are read here.
-    // Before checkOptions, so it checks what the table really gets.
     const options = mergeOptions((new.target as typeof Tadabut).defaults, given);
 
     checkOptions(options);
@@ -229,14 +228,10 @@ export class Tadabut<Row extends object> {
     addClasses(this.tableEl, [], this.classNames.table);
     container.appendChild(this.tableEl);
 
-    // Before DataTables starts, or it won't manage the footer.
     if (this.hasTotals) {
       this.tableEl.append(footerFor(this.offset + this.columns.length + (this.hasActions ? 1 : 0)));
     }
 
-    // DataTables asks for the first page inside `new DataTable()`, but the
-    // callbacks only run after an await, even when `server` throws right away:
-    // by then the constructor has finished, so rowLines and the rest exist.
     if (options.server !== undefined) {
       this.server = new ServerSource({
         server: options.server,
@@ -274,7 +269,6 @@ export class Tadabut<Row extends object> {
       icons: this.icons,
     });
 
-    // Redrawing a row (save, cancel, paging) brings back a closed ▸.
     if (options.detail !== undefined) {
       this.dataTable.on('draw', () => this.rowLines.sync());
     }
@@ -291,7 +285,6 @@ export class Tadabut<Row extends object> {
               ? (options.selection.checkAll ?? 'searched')
               : 'searched',
         onSelect: (rows) => {
-          // Ticking doesn't redraw, so the totals wouldn't follow by themselves.
           if (this.hasTotals && this.totalRows === 'selected') {
             this.updateTotals();
           }
@@ -313,8 +306,6 @@ export class Tadabut<Row extends object> {
       this.dataTable.on('draw', () => this.currentRow?.sync());
     }
 
-    // The first draw already happened inside `new DataTable`. Not with server:
-    // no reply yet, so there are no totals to show.
     if (this.hasTotals) {
       this.dataTable.on('draw', this.updateTotals);
 
@@ -334,8 +325,6 @@ export class Tadabut<Row extends object> {
     this.tableEl.addEventListener('click', this.onRowEvent);
     this.tableEl.addEventListener('dblclick', this.onRowEvent);
 
-    // Last, so the listeners above have synced. With server there are no
-    // rows yet: the first reply opens the auto row.
     if (this.server !== undefined) {
       this.dataTable.on('draw', this.afterServerDraw);
     } else {
@@ -448,11 +437,9 @@ export class Tadabut<Row extends object> {
       throw new Error('Tadabut: rowId is required with insertRow.');
     }
 
-    // `Array.isArray` doesn't narrow readonly arrays, hence the cast.
     const list = (Array.isArray(rows) ? rows : [rows]) as readonly Row[];
     const seen = new Set<string | number>();
 
-    // Every row is checked before any goes in.
     for (const row of list) {
       const id = row[rowId];
 
@@ -487,7 +474,6 @@ export class Tadabut<Row extends object> {
     const id = row[this.rowId] as string | number;
     const found = this.findRow(id);
 
-    // Changing a row under the user's fingers would lose what they typed.
     if (found === undefined || this.sessions.has(id) || this.deleting.has(id)) {
       return false;
     }
@@ -582,7 +568,6 @@ export class Tadabut<Row extends object> {
     const options =
       typeof editor.options === 'function' ? this.loadedOptions.get(prop) : editor.options;
 
-    // `Column<Row>` loses the exact value type of each field here.
     return options as readonly SelectOption<NonNullable<Row[Key]>>[] | undefined;
   }
 
@@ -596,7 +581,6 @@ export class Tadabut<Row extends object> {
    *   hasn't been displayed yet, or `onEditStart` returned `false`.
    */
   public edit(id: string | number): boolean {
-    // With `autoAdd` in 'single' mode, the auto row would block every Edit.
     const autoMakesWay =
       this.editing.mode === 'single' &&
       this.sessions.size === 0 &&
@@ -616,7 +600,6 @@ export class Tadabut<Row extends object> {
 
     const row = this.findRow(id);
 
-    // With deferred rendering, rows on pages never shown have no cells yet.
     if (row === undefined || row.node() === null) {
       return false;
     }
@@ -625,7 +608,6 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
-    // Only now, so a refused Edit keeps the auto row and what was typed in it.
     if (autoMakesWay) {
       this.cancelNew();
       this.autoMadeWay = true;
@@ -644,7 +626,6 @@ export class Tadabut<Row extends object> {
     this.sessions.set(id, new EditSession(row.data(), cells, this.texts, this.rememberOptions));
     row.node()?.classList.add('tdb-row-editing');
 
-    // Redrawing the row on save/cancel brings Edit and Delete back.
     if (this.hasActions) {
       this.actionsCell(row).replaceChildren(
         ...saveCancelButtons(this.texts, this.classNames, this.icons),
@@ -709,7 +690,6 @@ export class Tadabut<Row extends object> {
     }
 
     this.newRow = newRow;
-    // add() is the normal case: autoOpen sets it back right after.
     this.newRowIsAuto = false;
 
     return true;
@@ -865,7 +845,6 @@ export class Tadabut<Row extends object> {
 
       newRow.setSaving(false);
 
-      // Editing was turned off while it saved: no Save or Cancel to come back to.
       if (!this.editable) {
         this.cancelNew();
         return false;
@@ -875,14 +854,12 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
-    // setData or destroy may have run while we were waiting.
     if (this.newRow !== newRow) {
       return false;
     }
 
     const id = this.rowId === undefined ? undefined : saved[this.rowId];
 
-    // The developer's mistake, not the user's, so it goes to the console.
     if (typeof id !== 'string' && typeof id !== 'number') {
       newRow.setSaving(false);
 
@@ -891,7 +868,6 @@ export class Tadabut<Row extends object> {
       );
     }
 
-    // Only the current page is here with server, and the server decides anyway.
     if (this.server === undefined && this.findRow(id) !== undefined) {
       newRow.setSaving(false);
 
@@ -901,7 +877,6 @@ export class Tadabut<Row extends object> {
     newRow.destroy();
     this.newRow = undefined;
 
-    // The server decides where the row goes, so the page reloads. The reply opens the next new row.
     if (this.server !== undefined) {
       this.focusNewRow = true;
       this.dataTable.draw(false);
@@ -913,7 +888,6 @@ export class Tadabut<Row extends object> {
     const added = this.dataTable.row.add({ ...saved });
     this.dataTable.draw(false);
 
-    // Its place among the rows as shown (sorted and searched) gives its page.
     const position = this.dataTable
       .rows({ order: 'applied', search: 'applied' })
       .indexes()
@@ -922,12 +896,10 @@ export class Tadabut<Row extends object> {
 
     const length = this.dataTable.page.len();
 
-    // -1: hidden by the search, or "Show all".
     if (position >= 0 && length > 0) {
       this.dataTable.page(Math.floor(position / length)).draw(false);
     }
 
-    // Before onAdded: if it throws, the next row is open anyway.
     this.autoOpen(true);
     this.listeners.emit('added', added.data());
 
@@ -1013,8 +985,6 @@ export class Tadabut<Row extends object> {
 
       this.setSaving(id, false);
 
-      // Editing was turned off while it saved, so its Save and Cancel are hidden. Or the
-      // page reloaded while it saved, so its inputs are gone.
       if (!this.editable || session.closed) {
         this.cancel(id);
       }
@@ -1023,13 +993,10 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
-    // setData or destroy may have run while we were waiting.
     if (this.sessions.get(id) !== session) {
       return false;
     }
 
-    // The developer's mistake, not the user's, so it goes to the console. The
-    // selection, details and highlight all follow the id, so it can't change here.
     if (this.rowId !== undefined && saved[this.rowId] !== id) {
       this.setSaving(id, false);
 
@@ -1082,8 +1049,6 @@ export class Tadabut<Row extends object> {
     try {
       await this.onDelete?.(data);
     } catch (error) {
-      // setData or destroy may have run while we were waiting, and a new delete of
-      // the same row may have started. Only this call's token means it's still ours.
       if (this.deleting.get(id) !== token) {
         return false;
       }
@@ -1102,7 +1067,6 @@ export class Tadabut<Row extends object> {
 
     this.deleting.delete(id);
 
-    // The next row of the next page moves up, so the server has to send the page again.
     if (this.server !== undefined) {
       this.selection?.forget(id);
       this.dataTable.draw(false);
@@ -1228,7 +1192,6 @@ export class Tadabut<Row extends object> {
     this.destroySessions();
     this.autoMadeWay = false;
     this.deleting.clear();
-    // Before the draw, so the new rows draw with a closed ▸.
     this.rowLines.destroy();
   }
 
@@ -1247,15 +1210,12 @@ export class Tadabut<Row extends object> {
       }
     }
 
-    // It has its own <tbody>, so the new page doesn't touch it.
     if (this.newRow?.saving === false) {
       this.newRow.destroy();
       this.newRow = undefined;
     }
 
-    // A saving row that Edit opened still gives the auto row back once it's done.
     this.autoMadeWay = this.autoMadeWay && this.sessions.size > 0;
-    // Before the draw, so the new rows draw with a closed ▸.
     this.rowLines.destroy();
   }
 
@@ -1283,8 +1243,6 @@ export class Tadabut<Row extends object> {
       return;
     }
 
-    // What the draw listeners would do. Totals the server counts don't change, but
-    // ticked rows are counted here.
     this.rowLines.sync();
     this.selection?.sync();
     this.currentRow?.sync();
@@ -1303,7 +1261,6 @@ export class Tadabut<Row extends object> {
       this.tableEl.before(this.loadError);
     }
 
-    // The message may come from the server: text only.
     this.loadError.textContent = message;
   }
 
@@ -1392,7 +1349,6 @@ export class Tadabut<Row extends object> {
     const { parts, keep } = deleteQuestion(this.texts, this.classNames, this.icons);
     this.actionsCell(row).replaceChildren(...parts);
 
-    // Focus was on the Delete button, which is gone. No is the safe default.
     keep.focus();
   }
 
@@ -1487,26 +1443,31 @@ export class Tadabut<Row extends object> {
     }
   };
 
-  /** Enter saves, Escape cancels, in edited rows and the new row. */
+  /**
+   * Enter saves, Escape cancels, in edited rows and the new row. In a textarea
+   * or an editable element, Enter types a new line, and Ctrl+Enter or
+   * Cmd+Enter saves.
+   */
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    // e.g. Select2 using Enter to pick an option
     if (event.defaultPrevented) {
       return;
     }
 
-    // NOTE: 229: Safari (pain in the ass), after the typing ended.
+    // NOTE: `keyCode` Safari just being a pain in the ass as always
     if (event.isComposing || event.keyCode === 229) {
       return;
     }
 
-    // Enter on a button already clicks it (and Cancel must not save).
     if (!(event.target instanceof Element) || event.target.closest('button')) {
+      return;
+    }
+
+    if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && typesNewLines(event.target)) {
       return;
     }
 
     if (this.isInNewRow(event.target)) {
       if (event.key === 'Enter') {
-        // Don't submit a surrounding <form>.
         event.preventDefault();
 
         if (!event.repeat) {
@@ -1528,7 +1489,6 @@ export class Tadabut<Row extends object> {
 
     switch (event.key) {
       case 'Enter':
-        // Don't submit a surrounding <form>.
         event.preventDefault();
 
         if (!event.repeat) {
@@ -1602,7 +1562,6 @@ export class Tadabut<Row extends object> {
       return;
     }
 
-    // Every page: paging doesn't redraw a row's cells, so the question stays.
     for (const node of this.dataTable.rows().nodes().toArray()) {
       const id = node === null ? undefined : this.rowIdOf(node);
 
@@ -1628,12 +1587,10 @@ export class Tadabut<Row extends object> {
       return undefined;
     }
 
-    // closest, so an icon inside a button counts as the button.
     if (target.closest('button, input, select, textarea, label, a') !== null) {
       return undefined;
     }
 
-    // A click that just missed the checkbox or a button.
     if (target.closest('td.tdb-select, td.tdb-detail, td.tdb-actions') !== null) {
       return undefined;
     }
@@ -1644,15 +1601,12 @@ export class Tadabut<Row extends object> {
 
     const tr = target.closest('tr');
 
-    // The class, not the sessions, so it works without rowId.
     if (tr === null || tr.classList.contains('tdb-row-editing')) {
       return undefined;
     }
 
     const row = this.dataTable.row(tr);
 
-    // The header and footer aren't rows. A detail or error line is a child row,
-    // which DataTables maps back to its parent row, so its `<tr>` isn't the row's.
     return row.any() && row.node() === tr ? row : undefined;
   }
 
@@ -1677,8 +1631,6 @@ export class Tadabut<Row extends object> {
     }
 
     if (event.type === 'click') {
-      // `detail` is 2 on the second click of a double click, which would undo the first.
-      // Before onRowClick, so isCurrent is already right in it.
       if (this.currentRow !== undefined && event.detail < 2) {
         this.currentRow.toggle(row.data()[this.rowId as keyof Row] as string | number);
       }
@@ -1687,7 +1639,6 @@ export class Tadabut<Row extends object> {
       return;
     }
 
-    // First, so isEditing is already true in onRowDoubleClick.
     if (this.editing.doubleClick && this.rowId !== undefined) {
       this.edit(row.data()[this.rowId] as string | number);
     }
@@ -1746,4 +1697,11 @@ function shiftOrder(
   return order.map((entry) =>
     Array.isArray(entry) && typeof entry[0] === 'number' ? [entry[0] + offset, entry[1]] : entry,
   ) as DataTablesSettings['order'];
+}
+
+/** A textarea or an editable element, where Enter types a new line. */
+function typesNewLines(target: Element): boolean {
+  const field = target.closest('textarea, [contenteditable]');
+
+  return field !== null && field.getAttribute('contenteditable') !== 'false';
 }

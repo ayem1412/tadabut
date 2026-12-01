@@ -258,6 +258,7 @@ Rules for any custom editor:
 - `setValue` changes what's shown, without calling `onChange`.
 - `destroy` cleans up everything, including the widget's own cleanup, then removes the element.
 - On a nullable column, `context.value` can be `null`.
+- In a `<textarea>` or an element with `contenteditable`, <kbd>Enter</kbd> types a new line and doesn't save. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or <kbd>Cmd</kbd>+<kbd>Enter</kbd> saves. If your widget uses <kbd>Enter</kbd> itself, call `event.preventDefault()` and Tadabut leaves the key alone.
 
 Select2 needs jQuery. Tadabut doesn't, so install jQuery yourself if you use Select2.
 
