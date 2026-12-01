@@ -105,13 +105,33 @@ export function ungroup(text: string, format: MoneyFormat): string {
 }
 
 /**
- * Counts the characters before `end` that survive formatting: digits,
- * decimal marks and the minus. Formatting adds and removes separators, which
- * would move the cursor. Counting only what stays, before and after, puts it
- * back in the same place.
+ * Counts the characters before `end` that survive `formatTyping`: the digits,
+ * the first decimal mark, a minus at the start, and no more decimals than
+ * `decimals`. Formatting adds and removes characters, which would move the
+ * cursor. Counting only what stays, before and after, puts it back in the
+ * same place.
  */
 export function countKept(text: string, end: number, format: MoneyFormat): number {
-  return [...text.slice(0, end)].filter((char) => isKept(char, format)).length;
+  const marks = decimalMarks(format);
+  const chars = [...text];
+  const signAt = chars.findIndex((char) => !/\s/.test(char));
+  const markAt = chars.findIndex((char) => marks.includes(char));
+  let kept = 0;
+  let decimals = 0;
+
+  for (const [index, char] of chars.slice(0, end).entries()) {
+    if (/\d/.test(char)) {
+      const isDecimal = markAt !== -1 && index > markAt;
+      decimals += isDecimal ? 1 : 0;
+      kept += isDecimal && decimals > format.decimals ? 0 : 1;
+    } else if (char === '-' && index === signAt) {
+      kept += 1;
+    } else if (index === markAt && format.decimals > 0) {
+      kept += 1;
+    }
+  }
+
+  return kept;
 }
 
 /** The position right after the `kept`-th kept character. See `countKept`. */

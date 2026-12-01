@@ -139,6 +139,15 @@ describe('the cursor helpers', () => {
     expect(countKept('12 500.5', 8, plain)).toBe(7);
   });
 
+  it('do not count what formatting drops', () => {
+    expect(countKept('1-2', 2, plain)).toBe(1);
+    expect(countKept(' -12', 3, plain)).toBe(2);
+    expect(countKept('1.5.', 4, plain)).toBe(3);
+    expect(countKept('1..5', 3, plain)).toBe(2);
+    expect(countKept('12.345', 6, plain)).toBe(5);
+    expect(countKept('12.5', 4, { ...plain, decimals: 0 })).toBe(2);
+  });
+
   it('put the cursor after the same number of kept characters', () => {
     expect(caretAt('125 500', 3, plain)).toBe(3);
     expect(caretAt('1 234', 2, plain)).toBe(3);

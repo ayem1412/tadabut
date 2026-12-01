@@ -21,6 +21,13 @@ function setup(config: Omit<MoneyEditor, 'type'> = {}, value: number | null = 12
   return { editor, input, onChange, type };
 }
 
+/** Puts `text` in the input as a paste (or a drop) would, the cursor at the end. */
+function paste(input: HTMLInputElement, text: string, inputType = 'insertFromPaste') {
+  input.value = text;
+  input.setSelectionRange(text.length, text.length);
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }));
+}
+
 describe('money editor', () => {
   afterEach(() => {
     document.body.innerHTML = '';
@@ -65,6 +72,22 @@ describe('money editor', () => {
     expect(input.selectionStart).toBe(3);
   });
 
+  it('keeps the cursor in place when a typed minus or point is dropped', () => {
+    const { input, type } = setup({}, null);
+    type('12');
+
+    type('1-2', 2);
+
+    expect(input.value).toBe('12');
+    expect(input.selectionStart).toBe(1);
+
+    type('1.5');
+    type('1..5', 3);
+
+    expect(input.value).toBe('1.5');
+    expect(input.selectionStart).toBe(2);
+  });
+
   it('leaves the cursor alone when nothing needs regrouping', () => {
     const { input, type } = setup({}, null);
 
@@ -103,6 +126,69 @@ describe('money editor', () => {
 
     type('1234,56');
     expect(input.value).toBe('1.234,5');
+  });
+
+  it('reads group marks in pasted text', () => {
+    const { input, onChange } = setup({}, null);
+
+    paste(input, '1,234.56');
+    expect(input.value).toBe('1 234.56');
+    expect(onChange).toHaveBeenLastCalledWith(1234.56);
+
+    paste(input, '1.234,56');
+    expect(input.value).toBe('1 234.56');
+
+    paste(input, '1,234,567');
+    expect(input.value).toBe('1 234 567');
+    expect(onChange).toHaveBeenLastCalledWith(1234567);
+  });
+
+  it('reads group marks in dropped text', () => {
+    const { input, onChange } = setup({}, null);
+
+    paste(input, '1,234.56', 'insertFromDrop');
+
+    expect(onChange).toHaveBeenLastCalledWith(1234.56);
+  });
+
+  it('keeps a single pasted mark as the point', () => {
+    const { input, onChange } = setup({}, null);
+
+    paste(input, '1,234');
+
+    expect(input.value).toBe('1.23');
+    expect(onChange).toHaveBeenLastCalledWith(1.23);
+  });
+
+  it('reads every pasted mark as a group mark with no decimals', () => {
+    const { input, onChange } = setup({ decimals: 0 }, null);
+
+    paste(input, '1,000');
+
+    expect(input.value).toBe('1 000');
+    expect(onChange).toHaveBeenLastCalledWith(1000);
+  });
+
+  it('keeps the cursor after the pasted text', () => {
+    const { input } = setup({}, null);
+
+    // "1,234" pasted in front of ".5": the browser leaves the cursor after the 4.
+    input.value = '1,234.5';
+    input.setSelectionRange(5, 5);
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+
+    expect(input.value).toBe('1 234.5');
+    expect(input.selectionStart).toBe(5);
+  });
+
+  it('drops a second mark that is typed, rather than reading the first as a group mark', () => {
+    const { input, onChange, type } = setup({}, null);
+
+    type('12.34');
+    type('12.34,');
+
+    expect(input.value).toBe('12.34');
+    expect(onChange).toHaveBeenLastCalledWith(12.34);
   });
 
   it('shows a value set from code', () => {
@@ -166,6 +252,13 @@ describe('money editor with a value that is not a number', () => {
     await settle();
 
     expect(onSave).toHaveBeenCalledWith({ id: 1, amount: null }, expect.anything());
+  });
+
+  it('reads a number written as text with group marks', async () => {
+    const { table: t, input } = table('1,234.56');
+
+    expect(t.edit(1)).toBe(true);
+    expect(input()?.value).toBe('1 234.56');
   });
 
   it('reads a number written as text', async () => {
