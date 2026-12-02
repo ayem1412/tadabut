@@ -9,7 +9,13 @@ import type { Texts } from '../texts/texts';
 import { checkOptions } from './check-options';
 import { CurrentRow } from './current-row';
 import { type DefaultOptions, mergeOptions } from './defaults';
-import { type Action, deleteQuestion, isButtonAction, saveCancelButtons } from './elements';
+import {
+  type Action,
+  deleteQuestion,
+  isButtonAction,
+  nameRowControls,
+  saveCancelButtons,
+} from './elements';
 import { Listeners, type TadabutEventName, type TadabutListener } from './events';
 import { NewRow } from './new-row';
 import type {
@@ -304,6 +310,12 @@ export class Tadabut<Row extends object> {
         onChange: (row) => this.listeners.emit('currentChange', row),
       });
       this.dataTable.on('draw', () => this.currentRow?.sync());
+    }
+
+    if (this.hasActions || options.selection || options.detail !== undefined) {
+      this.dataTable.on('draw', this.nameRows);
+      this.dataTable.on('column-visibility', this.nameRows);
+      this.nameRows();
     }
 
     if (this.hasTotals) {
@@ -631,6 +643,7 @@ export class Tadabut<Row extends object> {
       this.actionsCell(row).replaceChildren(
         ...saveCancelButtons(this.texts, this.classNames, this.icons),
       );
+      this.nameRow(rowIndex);
     }
 
     const first = cells.find(({ column }) => !column.editor?.readOnly);
@@ -1263,6 +1276,7 @@ export class Tadabut<Row extends object> {
       return;
     }
 
+    this.nameRow(row.index());
     this.rowLines.sync();
     this.selection?.sync();
     this.currentRow?.sync();
@@ -1368,8 +1382,36 @@ export class Tadabut<Row extends object> {
 
     const { parts, keep } = deleteQuestion(this.texts, this.classNames, this.icons);
     this.actionsCell(row).replaceChildren(...parts);
+    this.nameRow(row.index());
 
     keep.focus();
+  }
+
+  /** Names the controls of every shown row after the row. See `nameRow`. */
+  private readonly nameRows = (): void => {
+    for (const index of this.dataTable.rows({ page: 'current' }).indexes().toArray()) {
+      this.nameRow(index);
+    }
+  };
+
+  /**
+   * Names a row's checkbox and buttons after its first visible column, for
+   * screen readers. Does nothing when no column of yours is visible.
+   */
+  private nameRow(index: number): void {
+    const column = this.columns.findIndex((_, i) =>
+      this.dataTable.column(this.dtIndex(i)).visible(),
+    );
+    const row = this.dataTable.row(index).node();
+
+    if (column === -1 || row === null) {
+      return;
+    }
+
+    nameRowControls(
+      row as HTMLTableRowElement,
+      this.dataTable.cell(index, this.dtIndex(column)).node() as HTMLTableCellElement,
+    );
   }
 
   /** Puts Edit and Delete back after No. */

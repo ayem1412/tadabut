@@ -144,6 +144,32 @@ function checkboxHtml(kind: string, label: string, classNames: TableClassNames):
   return `<input type="checkbox" class="${escapeHtml(classes)}" aria-label="${escapeHtml(label)}">`;
 }
 
+/** Gives an id to each cell and control that `nameRowControls` links. */
+let nameCount = 0;
+
+/** A row's checkbox, its ▸ button and the buttons of its actions column. */
+const rowControls = '.tdb-select-row, .tdb-detail-toggle, .tdb-actions button[data-tdb-action]';
+
+/**
+ * Adds the text of `cell` to the name of each control in `row`, so a screen
+ * reader says "Delete Alice", not "Delete" on every row. Each control points
+ * `aria-labelledby` at itself and the cell, so it keeps its own label too.
+ */
+export function nameRowControls(row: HTMLTableRowElement, cell: HTMLTableCellElement): void {
+  const controls = row.querySelectorAll<HTMLElement>(rowControls);
+
+  if (controls.length === 0) {
+    return;
+  }
+
+  cell.id ||= `tdb-row-name-${++nameCount}`;
+
+  for (const control of controls) {
+    control.id ||= `tdb-control-${++nameCount}`;
+    control.setAttribute('aria-labelledby', `${control.id} ${cell.id}`);
+  }
+}
+
 /** The ▸ button that opens a row's detail, as HTML for `defaultContent`. Starts closed. */
 export function detailToggleHtml(
   texts: Texts,
