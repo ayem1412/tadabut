@@ -109,7 +109,6 @@ describe('when it opens again', () => {
     pressEnter(false);
     await settle();
 
-    // The browser repeats the key while it is held. The cursor is in the fresh new row by now.
     for (let i = 0; i < 5; i++) {
       pressEnter(true);
       await settle();
@@ -194,14 +193,15 @@ describe("in 'single' mode", () => {
     expect(table.isAdding()).toBe(true);
   });
 
-  it('comes back after Cancel, without moving the cursor', () => {
-    const { table } = setup();
+  it('comes back after Cancel, without taking the cursor from the Edit button', () => {
+    const { table, container } = setup();
     table.edit(1);
 
     table.cancel(1);
 
     expect(table.isAdding()).toBe(true);
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement?.getAttribute('data-tdb-action')).toBe('edit');
+    expect(container.querySelector('.tdb-new-rows')?.contains(document.activeElement)).toBe(false);
   });
 
   it('stays when Edit is refused', () => {
