@@ -9,7 +9,7 @@
   <body>
     <h1>Tadabut · Playground</h1>
 
-    <p>Every page uses the code in <code>src/</code> directly.</p>
+    <p>Every page uses the code in <code>src/</code> directly, except the last one.</p>
 
     <ul>
       <li>
@@ -19,6 +19,10 @@
       <li><a href="./react/">React</a>: the React component, with its ref and state</li>
       <li><a href="./vue/">Vue</a>: the Vue component, with a slot, events and its template ref</li>
       <li><a href="./server/">Server-side</a>: 208 users from DummyJSON, one page at a time</li>
+      <li>
+        <a href="./no-bundler/">No bundler</a>: one HTML file with an import map, loading
+        <code>dist/</code> like a browser would from a CDN (run <code>pnpm build</code> first)
+      </li>
     </ul>
   </body>
 </html>

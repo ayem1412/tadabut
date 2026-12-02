@@ -2,7 +2,7 @@
 
 Thanks for wanting to help with Tadabut.
 
-The project is still early and the API changes a lot. So if you want to do something bigger than a small fix, open an issue first and tell me what you have in mind. That way you don't spend time on something I can't merge.
+If you want to do something bigger than a small fix, open an issue first and tell me what you have in mind. That way you don't spend time on something I can't merge.
 
 ## Getting started
 
@@ -15,7 +15,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` opens the playground. It has two pages, Bootstrap and React, and both use the code in `src/` directly. The Bootstrap page has a switch for every option and logs every event. Use them to try your change.
+`pnpm dev` opens the playground. It has five pages, Bootstrap, React, server, Vue and no-bundler, and all of them use the code in `src/` directly, except no-bundler, which loads `dist/` the way a browser would from a CDN. Run `pnpm build` before that one. The Bootstrap page has a switch for every option and logs every event. Use them to try your change.
 
 ```
 playground/
@@ -28,6 +28,7 @@ playground/
   react/          index.html, react.tsx
   server/         index.html, server.ts: server-side mode, on DummyJSON
   vue/            index.html, main.ts, App.vue: on DummyJSON
+  no-bundler/     index.html: an import map, no build step, served as it is
 ```
 
 The Bootstrap and React pages share the same rows and columns, from `makeColumns()` in `shared/data.ts`, so a new column is added once. The Bootstrap page passes its input classes to it. The server and Vue pages load real-looking users from [DummyJSON](https://dummyjson.com/docs/users), which answers saves and deletes but doesn't keep them.
@@ -98,7 +99,7 @@ The public API:
 
 - `src/index.ts` is the only place things are exported from.
 - Export as little as you can. Every export is something users will depend on.
-- Every export has a `/** */` comment. Users see it when they hover, and `pnpm run docs` turns these comments into the [API reference](https://ayem1412.github.io/tadabut/). Write them for someone who has never seen the code.
+- Every export has a `/** */` comment. Users see it when they hover, and `pnpm run docs` turns these comments into the [API reference](https://ayem1412.github.io/tadabut/api/). Write them for someone who has never seen the code.
 
 TypeScript:
 
@@ -178,9 +179,9 @@ Say what you changed and why. Link the issue if there is one. CI has to pass bef
 
 ## Versions
 
-Tadabut follows [semver](https://semver.org). Before 1.0, `0.x.0` is for new features and breaking changes, and `0.0.x` is for fixes.
+Tadabut follows [semver](https://semver.org): a breaking change gives a new major version (`2.0.0`), a new feature a new minor version (`1.2.0`), and a fix a new patch (`1.1.6`).
 
-Versions are picked from the commits on `master` by [release-please](https://github.com/googleapis/release-please): `feat` gives a new `0.x.0`, `fix` gives a new `0.0.x`. It keeps a release pull request open with the next version and the changelog. Merging it tags the release and sends it to npm, where it waits until a maintainer approves it.
+Versions are picked from the commits on `master` by [release-please](https://github.com/googleapis/release-please): `feat!` (or a `BREAKING CHANGE:` footer) gives a major version, `feat` a minor one, and `fix` a patch. `docs`, `test` and `chore` don't make a release. It keeps a release pull request open with the next version and the changelog. Merging it tags the release and sends it to npm, where it waits until a maintainer approves it.
 
 Don't change the version or `CHANGELOG.md` in your pull request.
 
