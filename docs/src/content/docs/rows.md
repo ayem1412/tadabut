@@ -172,6 +172,8 @@ See [Reading and changing rows](#reading-and-changing-rows) for `getData`, `inse
 
 <kbd>Enter</kbd> saves the row you're in. <kbd>Escape</kbd> cancels it, even when the cursor is on a button, like Save. In a textarea or an editable element, like one in your own editor, <kbd>Enter</kbd> types a new line, and <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> on a Mac) saves. Holding <kbd>Enter</kbd> down saves once, not once for each repeat, so it can't add a blank new row. While someone types Chinese, Japanese or Korean, <kbd>Enter</kbd> and <kbd>Escape</kbd> belong to the input method: <kbd>Enter</kbd> picks the characters, and doesn't save. If something else already used the key, like Select2 picking an option with <kbd>Enter</kbd>, Tadabut leaves it alone.
 
+The cursor follows along, for keyboard and screen reader users. Edit, a double click or `edit()` puts it in the row's first field that isn't read-only. After Save, Cancel or <kbd>Escape</kbd>, it goes back to the row's Edit button, and after No to its Delete button. When a save fails, it goes back where it was. Tadabut only moves it when it was in that row, so it never takes it away from somewhere else on the page.
+
 ## Reading and changing rows
 
 ```ts

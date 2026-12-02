@@ -623,13 +623,20 @@ export class Tadabut<Row extends object> {
       }
     });
 
-    this.sessions.set(id, new EditSession(row.data(), cells, this.texts, this.rememberOptions));
+    const session = new EditSession(row.data(), cells, this.texts, this.rememberOptions);
+    this.sessions.set(id, session);
     row.node()?.classList.add('tdb-row-editing');
 
     if (this.hasActions) {
       this.actionsCell(row).replaceChildren(
         ...saveCancelButtons(this.texts, this.classNames, this.icons),
       );
+    }
+
+    const first = cells.find(({ column }) => !column.editor?.readOnly);
+
+    if (first !== undefined) {
+      session.focus(first.column.prop);
     }
 
     return true;
@@ -827,6 +834,7 @@ export class Tadabut<Row extends object> {
     }
 
     const row = newRow.getRow();
+    const focused = document.activeElement;
     newRow.setSaving(true);
 
     let saved = row;
@@ -850,6 +858,7 @@ export class Tadabut<Row extends object> {
       }
 
       newRow.showError(error instanceof Error ? error.message : this.texts.addFailed);
+      this.focusBack(focused);
       return false;
     }
 
@@ -920,6 +929,7 @@ export class Tadabut<Row extends object> {
       return;
     }
 
+    const regain = this.focusIsIn(this.findRow(id)?.node());
     session.destroy();
     this.sessions.delete(id);
 
@@ -927,6 +937,11 @@ export class Tadabut<Row extends object> {
     this.findRow(id)?.node()?.classList.remove('tdb-row-editing');
 
     this.redrawRow(id);
+
+    if (regain) {
+      this.focusAction(id, 'edit');
+    }
+
     this.giveBackAutoRow();
   }
 
@@ -965,6 +980,7 @@ export class Tadabut<Row extends object> {
     }
 
     const row = session.getRow();
+    const focused = document.activeElement;
     this.setSaving(id, true);
 
     let saved = row;
@@ -989,6 +1005,7 @@ export class Tadabut<Row extends object> {
       }
 
       this.rowLines.showError(id, error instanceof Error ? error.message : this.texts.saveFailed);
+      this.focusBack(focused);
       return false;
     }
 
@@ -1004,12 +1021,17 @@ export class Tadabut<Row extends object> {
       );
     }
 
+    const regain = this.focusIsIn(this.findRow(id)?.node());
     session.destroy();
     this.sessions.delete(id);
 
     this.redrawRow(id, saved);
     this.findRow(id)?.node()?.classList.remove('tdb-row-editing');
     this.setSaving(id, false);
+
+    if (regain) {
+      this.focusAction(id, 'edit');
+    }
 
     this.rowLines.reload(id);
     this.giveBackAutoRow();
@@ -1054,7 +1076,7 @@ export class Tadabut<Row extends object> {
 
       this.deleting.delete(id);
       this.setSaving(id, false);
-      this.keepRow(id);
+      this.answerNo(id);
       this.rowLines.showError(id, error instanceof Error ? error.message : this.texts.deleteFailed);
 
       return false;
@@ -1355,6 +1377,41 @@ export class Tadabut<Row extends object> {
     this.redrawRow(id);
   }
 
+  /** No, Escape or a failed delete: Edit and Delete come back, with the focus on Delete. */
+  private answerNo(id: string | number): void {
+    const regain = this.focusIsIn(this.findRow(id)?.node());
+    this.keepRow(id);
+
+    if (regain) {
+      this.focusAction(id, 'delete');
+    }
+  }
+
+  /**
+   * Whether the focus is in `element`, or was lost to the page. Only then
+   * Tadabut moves it, so it never takes the focus from somewhere else.
+   */
+  private focusIsIn(element: Element | null | undefined): boolean {
+    const active = document.activeElement;
+
+    return active === null || active === document.body || (element?.contains(active) ?? false);
+  }
+
+  /** Puts the focus on a row's button, like its Edit button after Save. */
+  private focusAction(id: string | number, action: 'edit' | 'delete'): void {
+    this.findRow(id)?.node()?.querySelector<HTMLElement>(`[data-tdb-action="${action}"]`)?.focus();
+  }
+
+  /**
+   * After a failed save, puts the focus back where it was before the save,
+   * if that element is still there and the focus wasn't moved elsewhere.
+   */
+  private focusBack(focused: Element | null): void {
+    if (focused instanceof HTMLElement && focused.isConnected && this.focusIsIn(null)) {
+      focused.focus();
+    }
+  }
+
   /** Whether an element is the Yes or No of a "Delete this row?" that is still waiting for an answer. */
   private isInDeleteQuestion(element: Element, id: string | number): boolean {
     return (
@@ -1437,7 +1494,7 @@ export class Tadabut<Row extends object> {
         void this.askDelete(id);
         break;
       case 'keep':
-        this.keepRow(id);
+        this.answerNo(id);
         break;
       case 'confirm':
         void this.delete(id);
@@ -1500,7 +1557,7 @@ export class Tadabut<Row extends object> {
     if (!this.sessions.has(id)) {
       if (event.key === 'Escape' && this.isInDeleteQuestion(event.target, id)) {
         event.preventDefault();
-        this.keepRow(id);
+        this.answerNo(id);
       }
 
       return;
