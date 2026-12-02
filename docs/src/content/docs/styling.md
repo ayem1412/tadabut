@@ -45,9 +45,9 @@ Five settings aren't allowed, because Tadabut controls them:
 
 - `data` and `columns`: Tadabut makes them from its own `data` and `columns`.
 - `columnDefs`: use the [column options](columns.md#column-options) instead.
-- `ajax` and `serverSide`: DataTables would load and replace rows behind Tadabut's back. Load the rows yourself and call `setData`.
+- `ajax` and `serverSide`: DataTables would load and replace rows behind Tadabut's back. Use the [`server` option](server.md) instead.
 
-These are type errors, and Tadabut's own values win even in plain JavaScript.
+These are type errors in TypeScript, and they aren't supported. In plain JavaScript, Tadabut's own `data` and `columns` always win. But `columnDefs` is passed to DataTables as it is, and so are `ajax` and `serverSide` when you don't use `server`. Then the table won't work as these guides say.
 
 `language` only changes DataTables' texts. For Tadabut's own texts, see [Texts and translations](#texts-and-translations).
 
@@ -62,6 +62,8 @@ import { Tadabut, fr } from 'tadabut';
 
 const table = new Tadabut(container, { data, columns, rowId: 'id', texts: fr });
 ```
+
+<div data-demo="french"></div>
 
 Change only some of them, or write your own language. Whatever you leave out stays in English:
 
@@ -81,6 +83,7 @@ texts: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' }
 | `saveFailed`                  | Could not save.                                                                   |
 | `addFailed`                   | Could not add.                                                                    |
 | `deleteFailed`                | Could not delete.                                                                 |
+| `rowsFailed`                  | Could not load the rows. (with `server`)                                          |
 | `total`                       | Total                                                                             |
 | `selectRow`, `selectAll`      | Select row / Select all (the checkboxes' labels, for screen readers)              |
 | `showDetail`, `hideDetail`    | Show details / Hide details (the ▸ button's label, for screen readers)            |
@@ -101,9 +104,13 @@ Screen readers hear the row too: on Amina's row, `edit` is read "Edit Amina", an
 The messages with a number or a date are functions, so you can put the value where your language needs it:
 
 ```ts
-texts: {
-  tooSmall: (min, text) => `Mindestens ${text}.`;
-}
+const table = new Tadabut(container, {
+  data: employees,
+  columns,
+  texts: {
+    tooSmall: (min, text) => `Mindestens ${text}.`,
+  },
+});
 ```
 
 `tooSmall` and `tooLarge` get the limit twice: as a number, and as `text`, written like the input shows it. On a money column, `text` is in the column's money format, so `min: 1000` with `point: ','` gives `1 000,00`. Use `text` to show the limit, and the number if you need to compute with it.
@@ -125,6 +132,8 @@ Tadabut doesn't ship any CSS. Everything it creates gets these classes, so you c
 | `tdb-input-number`      | number inputs                                               |
 | `tdb-input-money`       | money inputs                                                |
 | `tdb-input-date`        | date inputs                                                 |
+| `tdb-input-time`        | time inputs                                                 |
+| `tdb-input-datetime`    | date and time inputs                                        |
 | `tdb-input-checkbox`    | checkboxes                                                  |
 | `tdb-input-select`      | selects                                                     |
 | `tdb-error`             | a field's error message, under its input                    |
@@ -133,6 +142,7 @@ Tadabut doesn't ship any CSS. Everything it creates gets these classes, so you c
 | `tdb-row-editing`       | a row while it's being edited, and the new row              |
 | `tdb-row-saving`        | a row while it's being saved, added or deleted              |
 | `tdb-row-new`           | the new row `add()` opens                                   |
+| `tdb-row-current`       | the highlighted row, with `currentRow`                      |
 | `tdb-totals`            | the footer with the totals                                  |
 | `tdb-new-rows`          | the `<tbody>` it lives in, above the others                 |
 | `tdb-actions`           | the column with the buttons, header too                     |
@@ -152,6 +162,8 @@ Tadabut doesn't ship any CSS. Everything it creates gets these classes, so you c
 | `tdb-detail-toggle`     | the ▸ / ▾ button                                            |
 | `tdb-detail-open`       | a row whose detail is open                                  |
 | `tdb-row-detail`        | the line under a row with its detail                        |
+| `tdb-readonly`          | the `<table>` while editing is off                          |
+| `tdb-load-error`        | the error line above the table when `server` fails          |
 
 To use Bootstrap, Tailwind or anything else, add your own classes. They always go next to the `tdb-` ones, never instead of them. There are two places:
 

@@ -26,9 +26,11 @@ DataTables is great for showing data. Editing that data inside the table is a di
 - Edit a row in place, then save or cancel. Saving can be async. If it fails, the row stays open with what the user typed, so nothing is lost.
 - Add a row from your own button: it opens at the top of the table, with the same inputs and validation.
 - Delete a row, with a question first, or your own popup.
-- Text, number, money, date, checkbox and select inputs, with validation.
+- Text, number, money, date, time, date-and-time, checkbox and select inputs, with validation, or your own input.
 - Selects that depend on another field, like country and city. Old requests get cancelled when the user changes their mind.
-- Detail rows that open under a row, loaded from your server if you like, with JSX in React.
+- Detail rows that open under a row, loaded from your server if you like, with JSX in React or a `#detail` slot in Vue.
+- Totals in the footer: sum, average, min, max, count, or your own.
+- Big tables: load one page at a time from your server, with paging, sorting and search.
 - Fully typed. The table knows what your rows look like, so a typo in a column name is a type error.
 - No jQuery. It's built on DataTables 3, which doesn't need it anymore.
 
@@ -43,11 +45,14 @@ The core has no framework in it. Each framework gets a small adapter on top.
 | React      | Supported |
 | Vue        | Supported |
 | jQuery     | Planned   |
+| Solid.js   | Planned   |
+| Svelte     | Planned   |
 
 ## Requirements
 
 - DataTables 3: `datatables.net`, or one of its styling packages like `datatables.net-dt`
 - React 19 and `react-dom`, only if you use the React adapter
+- Vue 3.5 or later, only if you use the Vue adapter
 - A modern browser
 
 ## Installation
@@ -58,7 +63,7 @@ Install Tadabut with DataTables. `datatables.net-dt` is DataTables with its defa
 npm install tadabut datatables.net-dt
 ```
 
-For the React adapter, you also need React 19 and `react-dom`, which your app most likely has already.
+For the React adapter, you also need React 19 and `react-dom`, and for the Vue adapter, Vue 3.5 or later. Your app most likely has them already.
 
 Then import DataTables and its CSS once, before you create a table:
 
@@ -134,6 +139,7 @@ Everything is also on [the website](https://ayem1412.github.io/tadabut/), with s
 - [Columns and cells](https://ayem1412.github.io/tadabut/columns/): What cells show, totals, and every column option.
 - [Editing](https://ayem1412.github.io/tadabut/editing/): The editors, validation, chained selects, and saving, adding and deleting rows.
 - [Rows](https://ayem1412.github.io/tadabut/rows/): Selecting rows, the current row, detail rows, and working with rows from code.
+- [Big tables (server-side)](https://ayem1412.github.io/tadabut/server/): Loading one page at a time from your server, for tables too big to load at once.
 - [Events](https://ayem1412.github.io/tadabut/events/): Knowing when something happened: the `on…` options and `table.on()`.
 - [Styling and texts](https://ayem1412.github.io/tadabut/styling/): DataTables settings, translations, classes, Bootstrap and icons.
 - [Sharing settings between tables](https://ayem1412.github.io/tadabut/shared-defaults/): Write the common options once, with `Tadabut.extend` or `<TadabutDefaults>`.
