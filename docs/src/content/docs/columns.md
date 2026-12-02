@@ -48,6 +48,13 @@ import { html } from 'tadabut';
 
 - If `value` is `<img onerror=…>`, the badge shows those characters, and nothing runs.
 - `html` gives the element when you wrote one, or a fragment holding them all. It works in `detail` too.
+- A `${…}` value can be another `html` template, a plain element, or an array of them, so you can nest and use `.map`. Elements go in as they are, text is still escaped. An element only works where an element can go, not inside an attribute.
+
+  ```ts
+  render: (value, row) =>
+    html`<span>${value} ${row.late ? html`<i class="bi bi-clock"></i>` : ''}</span>`;
+  ```
+
 - Return a new element each time. The same element given to two cells moves from one to the other.
 - Search uses the element's visible text and the raw value. Sorting uses the raw value, like any column.
 - Totals go through `render` too, so the footer can show an element.
