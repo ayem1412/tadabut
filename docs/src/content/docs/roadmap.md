@@ -53,7 +53,8 @@ Next, roughly in this order:
 - [ ] `required` on a checkbox meaning "must be ticked", like in HTML (for "I accept the terms"). Today it does nothing on a checkbox.
 - [ ] Clearing an optional select back to empty (an empty choice at the top of the list)
 - [ ] Custom editors whose element is a wrapper, like Select2: a way to put `aria-invalid` and the error's `aria-describedby` on the real input inside, instead of on the wrapper
+- [ ] Choosing which column names a row for screen readers (a column option like `rowName: true`). Today it is always the first visible column.
 - [ ] Next major version: `tooSmall` and `tooLarge` get only the limit as text, written like the input shows it, instead of the number and the text
 - [ ] Next major version: check a number's `step` even when it isn't set, with `1` as the default, like the browser. Today only a `step` you set is checked.
 
-Later: popup editing, changing many rows in one go, a jQuery adapter.
+Later: popup editing, changing many rows in one go, a jQuery adapter, and writing a row's name for screen readers yourself (`rowLabel: (row) => string`).

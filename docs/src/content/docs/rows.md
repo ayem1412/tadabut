@@ -174,6 +174,8 @@ See [Reading and changing rows](#reading-and-changing-rows) for `getData`, `inse
 
 The cursor follows along, for keyboard and screen reader users. Edit, a double click or `edit()` puts it in the row's first field that isn't read-only. After Save, Cancel or <kbd>Escape</kbd>, it goes back to the row's Edit button, and after No to its Delete button. When a save fails, it goes back where it was. Tadabut only moves it when it was in that row, so it never takes it away from somewhere else on the page.
 
+Screen readers also hear which row each checkbox and button belongs to. Tadabut adds the text of the row's first visible column to its name, with `aria-labelledby`. So Delete on Amina's row is read "Delete Amina", Save is read "Save Amina", and the checkbox "Select row Amina". What the button shows doesn't change. If your first column is an id, the reader says "Delete 17". The header's "Select all" checkbox keeps its own name.
+
 ## Reading and changing rows
 
 ```ts

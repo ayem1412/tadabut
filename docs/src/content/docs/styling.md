@@ -96,6 +96,8 @@ texts: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' }
 | `tooEarly`, `tooLate`         | Must be on or after 2020-01-01.                                                   |
 | `timeTooEarly`, `timeTooLate` | Must be at or after 08:00.                                                        |
 
+Screen readers hear the row too: on Amina's row, `edit` is read "Edit Amina", and `selectRow` "Select row Amina". Tadabut adds the text of the row's first visible column. See [Rows](rows.md).
+
 The messages with a number or a date are functions, so you can put the value where your language needs it:
 
 ```ts
