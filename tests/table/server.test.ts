@@ -234,6 +234,50 @@ describe('server: requests that overlap', () => {
     expect(namesOf(table)).toEqual(['Person 1', 'Person 2']);
   });
 
+  it('shows no error when the older request rejects because it was aborted', async () => {
+    const { server, container, table } = await setup();
+    server.mockImplementationOnce(
+      (_request, { signal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => {
+            reject(new DOMException('The request was aborted.', 'AbortError'));
+          });
+        }),
+    );
+    server.mockImplementationOnce(() => new Promise(() => {}));
+
+    table.reload();
+    table.reload();
+    await settle();
+
+    expect(server.mock.calls[1]?.[1].signal.aborted).toBe(true);
+    expect(container.querySelector('.tdb-load-error')).toBeNull();
+  });
+
+  it('ignores the late answer of an older request that ignored its signal', async () => {
+    const { server, table } = await setup();
+    let answerOld: (reply: ServerResponse<Row>) => void = () => {};
+    server.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerOld = resolve;
+        }),
+    );
+
+    table.reload();
+    table.reload();
+    await settle();
+    table.edit(1);
+    const totals = table.getTotals();
+
+    answerOld({ rows: [people[24] as Row], count: 1, totals: { salary: 1 } });
+    await settle();
+
+    expect(table.isEditing(1)).toBe(true);
+    expect(table.getTotals()).toEqual(totals);
+    expect(namesOf(table)[0]).toBe('Person 1');
+  });
+
   it('aborts the request in progress on destroy', async () => {
     const server = vi.fn(
       (_request: ServerRequest<Row>, _context: { signal: AbortSignal }) =>
