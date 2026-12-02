@@ -2,6 +2,7 @@ import DataTable from 'datatables.net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type Column, type DataTablesSettings, Tadabut } from '../../src/index';
+import { mountPoint } from '../helpers';
 
 type Row = { id: number; name: string; code: string };
 
@@ -181,5 +182,63 @@ describe('column options', () => {
         { title: 'Name', prop: 'name', editor: { type: 'text' } },
       ]),
     ).not.toThrow();
+  });
+});
+
+describe('order with selection or detail', () => {
+  type Person = { id: number; name: string; age: number };
+
+  const people: Person[] = [
+    { id: 1, name: 'b', age: 30 },
+    { id: 2, name: 'a', age: 10 },
+    { id: 3, name: 'c', age: 20 },
+  ];
+
+  function sorted(order: DataTablesSettings['order'], detail = false) {
+    const table = new Tadabut(mountPoint(), {
+      data: people,
+      rowId: 'id',
+      columns: [
+        { title: 'ID', prop: 'id' },
+        { title: 'Name', prop: 'name' },
+        { title: 'Age', prop: 'age' },
+      ],
+      selection: true,
+      ...(detail && { detail: (row: Person) => row.name }),
+      dataTables: { order },
+    });
+
+    return {
+      ids: table.getData().map((row) => row.id),
+      order: table
+        .getApi()
+        .order()
+        .map(([index, dir]) => [index, dir]),
+    };
+  }
+
+  it.each<[string, DataTablesSettings['order']]>([
+    ['[[index, dir]]', [[2, 'asc']]],
+    ['[index, dir]', [2, 'asc']],
+    ['{ idx, dir }', { idx: 2, dir: 'asc' }],
+    ['[{ idx, dir }]', [{ idx: 2, dir: 'asc' }]],
+  ])('counts %s from your own columns', (_, order) => {
+    expect(sorted(order)).toEqual({ ids: [2, 3, 1], order: [[3, 'asc']] });
+    expect(sorted(order, true)).toEqual({ ids: [2, 3, 1], order: [[4, 'asc']] });
+  });
+
+  it('moves every entry of a list', () => {
+    expect(sorted([{ idx: 0, dir: 'desc' }, [2, 'asc']]).order).toEqual([
+      [1, 'desc'],
+      [3, 'asc'],
+    ]);
+  });
+
+  it('sorts by your first column when order is left out', () => {
+    expect(sorted(undefined, true)).toEqual({ ids: [1, 2, 3], order: [[2, 'asc']] });
+  });
+
+  it("doesn't sort with an empty list", () => {
+    expect(sorted([]).ids).toEqual([1, 2, 3]);
   });
 });
