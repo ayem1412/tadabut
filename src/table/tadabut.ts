@@ -255,7 +255,7 @@ export class Tadabut<Row extends object> {
       ...options.dataTables,
       ...(this.offset > 0 && { order: shiftOrder(options.dataTables?.order, this.offset) }),
       ...(this.server === undefined
-        ? { data: [...(options.data ?? [])] }
+        ? { data: (options.data ?? []).map((row) => ({ ...row })) }
         : { serverSide: true, ajax: this.server.ajax }),
       columns: toDataTables(options.columns, actions, this.classNames, this.texts, this.icons, {
         selection: Boolean(options.selection),
@@ -295,7 +295,10 @@ export class Tadabut<Row extends object> {
             this.updateTotals();
           }
 
-          this.listeners.emit('select', rows);
+          this.listeners.emit(
+            'select',
+            rows.map((row) => ({ ...row })),
+          );
         },
       });
       this.dataTable.on('draw', () => this.selection?.sync());
@@ -307,7 +310,7 @@ export class Tadabut<Row extends object> {
         dataTable: this.dataTable,
         rowId: this.rowId as keyof Row & string,
         classes: splitClasses(this.classNames.current),
-        onChange: (row) => this.listeners.emit('currentChange', row),
+        onChange: (row) => this.listeners.emit('currentChange', row === null ? null : { ...row }),
       });
       this.dataTable.on('draw', () => this.currentRow?.sync());
     }
@@ -345,7 +348,8 @@ export class Tadabut<Row extends object> {
   }
 
   /**
-   * Replaces all rows. Sorting, search and the page are kept.
+   * Replaces all rows. Sorting, search and the page are kept. The table
+   * keeps copies of the rows, so changing them later changes nothing.
    *
    * Open rows, and the new row, are closed first, and their unsaved changes
    * are lost. Open details close too.
@@ -358,7 +362,7 @@ export class Tadabut<Row extends object> {
 
     this.dataTable
       .clear()
-      .rows.add([...rows])
+      .rows.add(rows.map((row) => ({ ...row })))
       .draw(false);
 
     this.selection?.prune();
@@ -616,7 +620,7 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
-    if (this.onEditStart?.(row.data()) === false) {
+    if (this.onEditStart?.({ ...row.data() }) === false) {
       return false;
     }
 
@@ -720,11 +724,11 @@ export class Tadabut<Row extends object> {
   }
 
   /**
-   * The selected rows, in the order they were added. Rows the search hides,
-   * or on other pages, are in it too. Always `[]` without `selection`.
+   * The selected rows, as copies, in the order they were added. Rows the
+   * search hides, or on other pages, are in it too. Always `[]` without `selection`.
    */
   public getSelected(): Row[] {
-    return this.selection?.selected() ?? [];
+    return this.selection?.selected().map((row) => ({ ...row })) ?? [];
   }
 
   /** Whether a row is selected. Always `false` without `selection`. */
@@ -922,7 +926,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.autoOpen(true);
-    this.listeners.emit('added', added.data());
+    this.listeners.emit('added', { ...added.data() });
 
     return true;
   }
@@ -1071,7 +1075,7 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
-    const data = row.data();
+    const data = { ...row.data() };
 
     this.rowLines.clearError(id);
 
@@ -1373,7 +1377,7 @@ export class Tadabut<Row extends object> {
     }
 
     if (this.confirmDelete !== undefined) {
-      if (await this.confirmDelete(row.data())) {
+      if (await this.confirmDelete({ ...row.data() })) {
         await this.delete(id);
       }
 
@@ -1753,7 +1757,7 @@ export class Tadabut<Row extends object> {
         this.currentRow.toggle(row.data()[this.rowId as keyof Row] as string | number);
       }
 
-      this.listeners.emit('rowClick', row.data(), event);
+      this.listeners.emit('rowClick', { ...row.data() }, event);
       return;
     }
 
@@ -1761,7 +1765,7 @@ export class Tadabut<Row extends object> {
       this.edit(row.data()[this.rowId] as string | number);
     }
 
-    this.listeners.emit('rowDoubleClick', row.data(), event);
+    this.listeners.emit('rowDoubleClick', { ...row.data() }, event);
   };
 
   /**

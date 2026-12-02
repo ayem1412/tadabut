@@ -72,7 +72,7 @@ export class RowLines<Row extends object> {
     this.details.set(id, { line: this.line('tdb-row-detail', cell), controller });
     this.render(id);
 
-    void this.load(detail, row.data(), cell, controller);
+    void this.load(detail, { ...row.data() }, cell, controller);
   }
 
   /** Closes a row's detail, and stops its load if it's still running. */
