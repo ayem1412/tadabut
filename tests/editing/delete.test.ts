@@ -125,6 +125,25 @@ describe('asking before deleting', () => {
     expect(ids()).toEqual(['1', '2', '3']);
   });
 
+  it.each(['keep', 'confirm'])('answers No to Escape on the %s button', async (action) => {
+    const onDelete = vi.fn();
+    const { actions, click, firstRow, ids } = setup({ onDelete });
+
+    click('delete');
+    const escapeKey = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    firstRow().querySelector(`[data-tdb-action="${action}"]`)?.dispatchEvent(escapeKey);
+    await settle();
+
+    expect(escapeKey.defaultPrevented).toBe(true);
+    expect(actions()).toEqual(['Edit', 'Delete']);
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(ids()).toEqual(['1', '2', '3']);
+  });
+
   it('deletes on Yes', async () => {
     const onDelete = vi.fn();
     const { click, ids } = setup({ onDelete });

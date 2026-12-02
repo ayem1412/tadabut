@@ -655,7 +655,6 @@ export class Tadabut<Row extends object> {
       return;
     }
 
-    // A copy, so the user's object is never touched.
     if (this.openNew({ ...this.autoAdd }, focus)) {
       this.newRowIsAuto = true;
     }
@@ -1231,7 +1230,6 @@ export class Tadabut<Row extends object> {
     }
 
     if (data === undefined) {
-      // 'data', or DataTables would read the emptied cells back as data.
       row.invalidate('data');
     } else {
       row.data({ ...data });
@@ -1357,6 +1355,14 @@ export class Tadabut<Row extends object> {
     this.redrawRow(id);
   }
 
+  /** Whether an element is the Yes or No of a "Delete this row?" that is still waiting for an answer. */
+  private isInDeleteQuestion(element: Element, id: string | number): boolean {
+    return (
+      !this.deleting.has(id) &&
+      element.closest('[data-tdb-action="confirm"], [data-tdb-action="keep"]') !== null
+    );
+  }
+
   /** Whether an element is inside the new row, or its error. */
   private isInNewRow(element: Element): boolean {
     return this.newRow?.contains(element) ?? false;
@@ -1401,7 +1407,6 @@ export class Tadabut<Row extends object> {
       return;
     }
 
-    // DataTables doesn't know the new row, so rowIdOf can't find it.
     if (this.isInNewRow(button)) {
       if (action === 'save') {
         void this.saveNew();
@@ -1444,7 +1449,8 @@ export class Tadabut<Row extends object> {
   };
 
   /**
-   * Enter saves, Escape cancels, in edited rows and the new row. In a textarea
+   * Enter saves, Escape cancels, in edited rows and the new row, even on a
+   * button. Escape on the "Delete this row?" buttons answers No. In a textarea
    * or an editable element, Enter types a new line, and Ctrl+Enter or
    * Cmd+Enter saves.
    */
@@ -1458,7 +1464,11 @@ export class Tadabut<Row extends object> {
       return;
     }
 
-    if (!(event.target instanceof Element) || event.target.closest('button')) {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    if (event.key === 'Enter' && event.target.closest('button')) {
       return;
     }
 
@@ -1483,7 +1493,16 @@ export class Tadabut<Row extends object> {
 
     const id = this.rowIdOf(event.target);
 
-    if (id === undefined || !this.sessions.has(id)) {
+    if (id === undefined) {
+      return;
+    }
+
+    if (!this.sessions.has(id)) {
+      if (event.key === 'Escape' && this.isInDeleteQuestion(event.target, id)) {
+        event.preventDefault();
+        this.keepRow(id);
+      }
+
       return;
     }
 
@@ -1652,7 +1671,6 @@ export class Tadabut<Row extends object> {
    * row. An arrow function, so it can be passed as is.
    */
   private readonly afterServerDraw = (): void => {
-    // The new <tr>s don't know these rows are still saving or being deleted.
     for (const id of [...this.sessions.keys(), ...this.deleting.keys()]) {
       this.setSaving(id, true);
     }
