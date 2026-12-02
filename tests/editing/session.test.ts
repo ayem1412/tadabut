@@ -260,3 +260,72 @@ describe('EditSession field names', () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ label: undefined }));
   });
 });
+
+describe('EditSession error links', () => {
+  type Person = { id: number; name: string; note: string };
+
+  function setup() {
+    const input = document.createElement('input');
+    input.setAttribute('aria-describedby', 'my-help  my-hint');
+    const columns: Column<Person>[] = [
+      { title: 'Name', prop: 'name', editor: { type: 'text' } },
+      {
+        title: 'Note',
+        prop: 'note',
+        editor: {
+          type: 'custom',
+          create: () => ({
+            element: input,
+            getValue: () => '',
+            setValue: () => {},
+            focus: () => {},
+            destroy: () => {},
+          }),
+        },
+      },
+    ];
+    const cells = columns.map((column) => ({ column, cell: document.createElement('td') }));
+    const session = new EditSession({ id: 1, name: 'Amina', note: '' }, cells);
+    const name = cells[0]?.cell.querySelector('input') as HTMLInputElement;
+
+    return { session, input, name };
+  }
+
+  it('adds the error to the ids a custom editor set', () => {
+    const { session, input } = setup();
+
+    session.showErrors(new Map([['note', 'Too short']]));
+
+    const error = input.nextElementSibling as HTMLElement;
+    expect(input.getAttribute('aria-describedby')).toBe(`my-help my-hint ${error.id}`);
+  });
+
+  it('gives back only the custom ids once the error is gone', () => {
+    const { session, input } = setup();
+
+    session.showErrors(new Map([['note', 'Too short']]));
+    session.showErrors(new Map([['name', 'Required']]));
+
+    expect(input.getAttribute('aria-describedby')).toBe('my-help my-hint');
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('keeps one error id when the error changes', () => {
+    const { session, input } = setup();
+
+    session.showErrors(new Map([['note', 'Too short']]));
+    session.showErrors(new Map([['note', 'Too long']]));
+
+    const error = input.nextElementSibling as HTMLElement;
+    expect(input.getAttribute('aria-describedby')).toBe(`my-help my-hint ${error.id}`);
+  });
+
+  it('removes the attribute when it only held the error', () => {
+    const { session, name } = setup();
+
+    session.showErrors(new Map([['name', 'Required']]));
+    session.clearErrors();
+
+    expect(name.hasAttribute('aria-describedby')).toBe(false);
+  });
+});

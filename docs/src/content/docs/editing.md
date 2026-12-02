@@ -260,6 +260,7 @@ Rules for any custom editor:
 - `destroy` cleans up everything, including the widget's own cleanup, then removes the element.
 - On a nullable column, `context.value` can be `null`.
 - `context.label` is the column's title, for screen readers. When your element is an `<input>`, a `<select>` or a `<textarea>`, Tadabut puts it in `aria-label` for you. If your element wraps the real input, like the Select2 one above, put the label on that input yourself. An `aria-label` or `aria-labelledby` you set is kept. With an empty title, `label` is `undefined`.
+- When a field has an error, Tadabut sets `aria-invalid` on your element, and adds the error's id to its `aria-describedby`. Ids you put there yourself, like a help text's, are kept, and stay when the error goes away.
 - In a `<textarea>` or an element with `contenteditable`, <kbd>Enter</kbd> types a new line and doesn't save. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or <kbd>Cmd</kbd>+<kbd>Enter</kbd> saves. If your widget uses <kbd>Enter</kbd> itself, call `event.preventDefault()` and Tadabut leaves the key alone.
 
 Select2 needs jQuery. Tadabut doesn't, so install jQuery yourself if you use Select2.
