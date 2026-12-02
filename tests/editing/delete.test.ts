@@ -369,6 +369,33 @@ describe('delete()', () => {
     expect(ids()).toEqual(['1']);
   });
 
+  it('shows no error when onDelete fails after setData', async () => {
+    const { fn: onDelete, reject } = waiting<void>();
+    const { table, container, ids } = setup({ onDelete });
+
+    const done = table.delete(1);
+    table.setData([{ id: 1, name: 'Nadia' }]);
+    reject(new Error('Too late'));
+
+    expect(await done).toBe(false);
+    expect(container.querySelector('.tdb-row-error')).toBeNull();
+    expect(ids()).toEqual(['1']);
+  });
+
+  it('returns false and fires nothing when onDelete succeeds after destroy', async () => {
+    const { fn: onDelete, resolve } = waiting<void>();
+    const { table } = setup({ onDelete });
+    const deleted = vi.fn();
+    table.on('deleted', deleted);
+
+    const done = table.delete(1);
+    table.destroy();
+    resolve();
+
+    expect(await done).toBe(false);
+    expect(deleted).not.toHaveBeenCalled();
+  });
+
   it('does not throw when the table is destroyed while onDelete waits', async () => {
     const { fn: onDelete, reject } = waiting<void>();
     const { table } = setup({ onDelete });

@@ -13,5 +13,7 @@ export default defineConfig({
     // rest is up to each test.
     isolate: false,
     maxWorkers: 4,
+    restoreMocks: true,
+    unstubGlobals: true,
   },
 });

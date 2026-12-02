@@ -195,6 +195,20 @@ describe('saveNew()', () => {
     expect(table.edit(99)).toBe(true);
   });
 
+  it('keeps its own copy of the row onAdd returned', async () => {
+    const returned: Row = { id: 99, name: 'Zed', age: 30, team: 'B', note: '' };
+    const { table, typeName } = setup({ onAdd: () => returned });
+    table.add();
+    typeName('Zed');
+    await table.saveNew();
+
+    returned.name = 'Changed later';
+    table.edit(99);
+    table.cancel(99);
+
+    expect(table.getRow(99)?.name).toBe('Zed');
+  });
+
   it('shows the page the row landed on', async () => {
     const { table, typeName, info, shownNames } = setup();
     table.add({ id: 99 });

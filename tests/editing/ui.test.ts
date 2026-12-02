@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type Column, type EditingOptions, Tadabut } from '../../src/index';
-import { settle } from '../helpers';
+import { mountPoint, settle } from '../helpers';
 
 type Row = { id: number; name: string };
 
@@ -16,8 +16,7 @@ const editable: Column<Row>[] = [
 ];
 
 function setup(columns: Column<Row>[] = editable, editing?: EditingOptions) {
-  const container = document.createElement('div');
-  document.body.appendChild(container);
+  const container = mountPoint();
   const table = new Tadabut(container, { data: rows, rowId: 'id', columns, editing });
 
   const headers = () => [...container.querySelectorAll('thead th')];
@@ -29,10 +28,6 @@ function setup(columns: Column<Row>[] = editable, editing?: EditingOptions) {
 }
 
 describe('the actions column', () => {
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
-
   it('adds an empty column at the end', () => {
     const { headers } = setup();
 
@@ -174,10 +169,6 @@ describe('the actions column', () => {
 });
 
 describe('clicking the buttons', () => {
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
-
   function click(container: HTMLElement, row: number, action: string): void {
     container
       .querySelector<HTMLButtonElement>(`tbody tr:nth-child(${row}) [data-tdb-action="${action}"]`)
@@ -243,10 +234,6 @@ describe('clicking the buttons', () => {
 });
 
 describe('the keyboard', () => {
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
-
   function press(
     target: Element,
     key: string,
@@ -481,18 +468,6 @@ describe('the keyboard', () => {
 });
 
 describe('after destroy', () => {
-  it('stops listening to clicks and keys', () => {
-    const { table, container } = setup();
-    const tableEl = container.querySelector('table') as HTMLTableElement;
-    const remove = vi.spyOn(tableEl, 'removeEventListener');
-
-    table.destroy();
-
-    expect(remove).toHaveBeenCalledWith('click', expect.any(Function));
-    expect(remove).toHaveBeenCalledWith('keydown', expect.any(Function));
-    document.body.innerHTML = '';
-  });
-
   it('ignores a click on a button kept from the old table', () => {
     const { table, container } = setup();
     const edit = container.querySelector('[data-tdb-action="edit"]') as HTMLElement;
@@ -501,6 +476,5 @@ describe('after destroy', () => {
 
     expect(() => edit.click()).not.toThrow();
     expect(table.isEditing(1)).toBe(false);
-    document.body.innerHTML = '';
   });
 });

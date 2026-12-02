@@ -141,6 +141,8 @@ describe('built-in languages', () => {
       expect(texts.stepMismatch(0.01)).toContain('0.01');
       expect(texts.tooEarly('2020-01-01')).toContain('2020-01-01');
       expect(texts.tooLate('2030-12-31')).toContain('2030-12-31');
+      expect(texts.timeTooEarly('08:00')).toContain('08:00');
+      expect(texts.timeTooLate('18:00')).toContain('18:00');
     }
   });
 });

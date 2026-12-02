@@ -1069,6 +1069,65 @@ describe('server: leaving the page', () => {
     expect(onCurrentChange).toHaveBeenLastCalledWith(null);
   });
 
+  it('finishes a save that was running when the user changed page, without touching page 2', async () => {
+    const save = later<Row>();
+    const onSaved = vi.fn();
+    const { container, table } = await setup({ onSave: () => save.promise, onSaved });
+
+    table.edit(1);
+    type(container.querySelector('tr.tdb-row-editing .tdb-input') as HTMLInputElement, 'Saved');
+    const saving = table.save(1);
+    goToPage(container, 1);
+    await settle();
+
+    expect(namesOf(table)[0]).toBe('Person 11');
+
+    save.resolve({ ...people[0], name: 'Saved' } as Row);
+
+    expect(await saving).toBe(true);
+    expect(onSaved).toHaveBeenCalledWith({ ...people[0], name: 'Saved' }, { previous: people[0] });
+    expect(table.isEditing(1)).toBe(false);
+    expect(namesOf(table)[0]).toBe('Person 11');
+    expect(container.querySelector('tr.tdb-row-error')).toBeNull();
+  });
+
+  it('finishes an add that was running when the user changed page', async () => {
+    const add = later<Row>();
+    const onAdded = vi.fn();
+    const { container, table } = await setup({ onAdd: () => add.promise, onAdded });
+
+    table.add();
+    type(container.querySelector('.tdb-row-new .tdb-input') as HTMLInputElement, 'New one');
+    const adding = table.saveNew();
+    goToPage(container, 1);
+    await settle();
+
+    expect(table.isAdding()).toBe(true);
+
+    add.resolve({ id: 99, name: 'New one', salary: 0 });
+
+    expect(await adding).toBe(true);
+    expect(onAdded).toHaveBeenCalledWith({ id: 99, name: 'New one', salary: 0 });
+    expect(table.isAdding()).toBe(false);
+  });
+
+  it('keeps the row locked, then deletes it, when the user searched during the delete', async () => {
+    const fake = deletingServer();
+    const onDeleted = vi.fn();
+    const { container, table } = await setup({ ...fake, onDeleted });
+
+    const deleting = table.delete(1);
+    search(container, 'Person 1');
+    await settle();
+    fake.finish(1);
+
+    expect(await deleting).toBe(true);
+    expect(onDeleted).toHaveBeenCalledWith(people[0]);
+    await settle();
+
+    expect(namesOf(table)).not.toContain('Person 1');
+  });
+
   it('keeps the highlight when its row is still on the page after a reload', async () => {
     const { table } = await setup({ currentRow: true });
 
