@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type Column, type SaveContext, Tadabut, type TadabutOptions } from '../../src/index';
-import { mountPoint, waiting } from '../helpers';
+import { mountPoint, type, waiting } from '../helpers';
 
 type Row = { id: number; name: string; age: number };
 
@@ -187,6 +187,37 @@ describe('saving a row', () => {
 
     expect(await saving).toBe(false);
     expect(saveError()).toBeNull();
+  });
+
+  it('keeps the new data when a save succeeds after setData', async () => {
+    const { fn: onSave, resolve } = waiting<void>();
+    const { table, cellTexts, nameInput, saveError } = setup(onSave);
+    table.edit(1);
+    type(nameInput(), 'Typed');
+
+    const saving = table.save(1);
+    table.setData([{ id: 1, name: 'Fresh', age: 40 }]);
+    resolve(undefined);
+
+    expect(await saving).toBe(false);
+    expect(cellTexts().slice(0, 3)).toEqual(['1', 'Fresh', '40']);
+    expect(saveError()).toBeNull();
+  });
+
+  it('returns false when a save succeeds after destroy', async () => {
+    const { fn: onSave, resolve } = waiting<void>();
+    const { table, nameInput } = setup(onSave);
+    const saved = vi.fn();
+    table.on('saved', saved);
+    table.edit(1);
+    type(nameInput(), 'Typed');
+
+    const saving = table.save(1);
+    table.destroy();
+    resolve(undefined);
+
+    expect(await saving).toBe(false);
+    expect(saved).not.toHaveBeenCalled();
   });
 
   it('keeps its own copy of the saved row', async () => {
