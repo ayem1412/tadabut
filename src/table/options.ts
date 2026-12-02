@@ -186,7 +186,10 @@ export type DetailContext = {
 
 /** Options for `new Tadabut()`. */
 export type TadabutOptions<Row extends object> = {
-  /** The rows. The array is copied, never changed. Leave it out with `server`. */
+  /**
+   * The rows. The table keeps copies, so changing them later changes nothing.
+   * Leave it out with `server`.
+   */
   readonly data?: readonly Row[];
   /**
    * Loads the rows one page at a time from your server, for tables too big

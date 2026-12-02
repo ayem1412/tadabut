@@ -45,7 +45,7 @@ selection: { checkAll: 'page' },
 
 Rows you ticked that "check all" doesn't take stay ticked: unticking it only unselects the rows it takes.
 
-Your `order` in `dataTables` still counts your own columns: `[[0, 'asc']]` is your first column, not the checkboxes.
+Your `order` in `dataTables` still counts your own columns: `[[0, 'asc']]` is your first column, not the checkboxes. Every shape DataTables takes works: `[[0, 'asc']]`, `[0, 'asc']`, `{ idx: 0, dir: 'asc' }` and lists of them.
 
 ## The current row
 
@@ -220,4 +220,4 @@ When they can't:
 
 **DataTables itself**
 
-`getApi` gives the DataTables API, for anything Tadabut doesn't do, like `table.getApi().order([2, 'desc']).draw()`. Don't add or remove rows through it: that skips Tadabut, so the selection, details and open rows won't know. Use the methods above, or `setData`.
+`getApi` gives the DataTables API, for anything Tadabut doesn't do, like `table.getApi().order([2, 'desc']).draw()`. Its column numbers are DataTables' own: with `selection` or `detail` they count those columns too, unlike the `order` you give in `dataTables`. Don't add or remove rows through it: that skips Tadabut, so the selection, details and open rows won't know. Use the methods above, or `setData`.

@@ -423,7 +423,9 @@ export class Tadabut<Row extends object> {
    *
    * Careful: rows added or removed through it skip Tadabut, so the
    * selection, details and open rows won't know. Use `insertRow`,
-   * `updateRow`, `removeRow` and `setData` for that.
+   * `updateRow`, `removeRow` and `setData` for that. Its column numbers are
+   * DataTables' own, so with `selection` or `detail` they count those
+   * columns too, unlike the `order` you give in `dataTables`.
    *
    * @example
    * table.getApi().order([2, 'desc']).draw();
@@ -1797,11 +1799,14 @@ export type TadabutClass = {
   extend(defaults: DefaultOptions): TadabutClass;
 };
 
+/** One `order` value, or one entry of it: both shapes fit this type. */
+type OrderValue = NonNullable<DataTablesSettings['order']>;
+
 /**
- * DataTables counts the checkbox column too, so `[[1, 'asc']]` from you means
- * its column 2. Moves each `[index, direction]` along; the default sorts by
- * your first column, as without selection. Other shapes of `order` are rare
- * and left as they are.
+ * DataTables counts the checkbox and ▸ columns too, so column 1 from you is
+ * its column 2. Moves every shape DataTables takes along: `[[index, dir]]`,
+ * `[index, dir]`, `{ idx, dir }`, and lists of those. `{ name, dir }` needs
+ * no change. The default sorts by your first column, as without them.
  */
 function shiftOrder(
   order: DataTablesSettings['order'],
@@ -1811,13 +1816,24 @@ function shiftOrder(
     return [[offset, 'asc']];
   }
 
-  if (!Array.isArray(order)) {
-    return order;
+  if (!Array.isArray(order) || typeof order[0] === 'number') {
+    return shiftOrderEntry(order, offset);
   }
 
   return order.map((entry) =>
-    Array.isArray(entry) && typeof entry[0] === 'number' ? [entry[0] + offset, entry[1]] : entry,
-  ) as DataTablesSettings['order'];
+    typeof entry === 'object' ? shiftOrderEntry(entry, offset) : entry,
+  ) as OrderValue;
+}
+
+/** Moves one entry of `order` past the checkbox and ▸ columns. */
+function shiftOrderEntry(entry: OrderValue, offset: number): OrderValue {
+  if (Array.isArray(entry)) {
+    const [index, direction] = entry;
+
+    return typeof index === 'number' ? ([index + offset, direction] as OrderValue) : entry;
+  }
+
+  return 'idx' in entry && entry.idx !== undefined ? { ...entry, idx: entry.idx + offset } : entry;
 }
 
 /** A textarea or an editable element, where Enter types a new line. */
