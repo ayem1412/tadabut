@@ -517,7 +517,7 @@ const table = new Tadabut(container, {
 
 What happens when you click Delete:
 
-1. The buttons are replaced by "Delete this row? [Yes, delete] [No]". The cursor goes to No, so pressing <kbd>Enter</kbd> by reflex doesn't delete anything.
+1. The buttons are replaced by "Delete this row? [Yes, delete] [No]". The cursor goes to No, so pressing <kbd>Enter</kbd> by reflex doesn't delete anything. <kbd>Escape</kbd> answers No too.
 2. No puts Edit and Delete back.
 3. Yes calls `onDelete` with the row. The row is locked while it runs, and gets the `tdb-row-saving` class.
 4. If `onDelete` works, the row is removed. You stay on the same page.

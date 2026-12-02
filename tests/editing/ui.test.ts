@@ -221,7 +221,6 @@ describe('clicking the buttons', () => {
 
   it('works on rows sorted into a new order', async () => {
     const { table, container } = setup();
-    // Name descending. DataTables sorts on the next tick.
     const nameHeader = container.querySelectorAll<HTMLElement>('thead th')[1] as HTMLElement;
     nameHeader.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -285,19 +284,15 @@ describe('the keyboard', () => {
     table.edit(1);
     nameInput(container).value = 'Nadia';
 
-    // The keys the browser repeats while Enter is held down.
     const event = press(nameInput(container), 'Enter', false, { repeat: true });
     await settle();
 
     expect(table.isEditing(1)).toBe(true);
-    // Still stops a surrounding <form> from being sent.
     expect(event.defaultPrevented).toBe(true);
   });
 
-  // Chinese, Japanese or Korean typing: Enter picks the characters, Escape drops them.
   it.each<[string, KeyboardEventInit]>([
     ['while the typing is not finished', { isComposing: true }],
-    // Safari sends the Enter that ends the typing after it ended, with only this left.
     ['with keyCode 229, as Safari sends it', { keyCode: 229 }],
   ])('leaves Enter and Escape to the IME %s', async (_name: string, init: KeyboardEventInit) => {
     const { table, container } = setup();
@@ -440,6 +435,30 @@ describe('the keyboard', () => {
 
     expect(event.defaultPrevented).toBe(false);
     expect(table.isEditing(1)).toBe(true);
+  });
+
+  it.each(['save', 'cancel'])('cancels with Escape on the %s button', (action) => {
+    const { table, container } = setup();
+    table.edit(1);
+    nameInput(container).value = 'Nadia';
+
+    const escapeKey = press(
+      container.querySelector(`[data-tdb-action="${action}"]`) as Element,
+      'Escape',
+    );
+
+    expect(escapeKey.defaultPrevented).toBe(true);
+    expect(table.isEditing(1)).toBe(false);
+    expect(container.querySelector('tbody td:nth-child(2)')?.textContent).toBe('Amina');
+  });
+
+  it('cancels the new row with Escape on its buttons', () => {
+    const { table, container } = setup();
+    table.add();
+
+    press(container.querySelector('.tdb-row-new [data-tdb-action="save"]') as Element, 'Escape');
+
+    expect(table.isAdding()).toBe(false);
   });
 
   it('ignores keys in rows that are not being edited', () => {
