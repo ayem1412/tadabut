@@ -1,0 +1,11 @@
+body {
+  margin: 2rem auto;
+  max-width: 60rem;
+  padding: 0 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+#log {
+  color: #555;
+  min-height: 1.5rem;
+}
