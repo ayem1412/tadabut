@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.5](https://github.com/ayem1412/tadabut/compare/v1.1.4...v1.1.5) (2026-12-02)
+
+
+### Bug Fixes
+
+* keep a custom editor's own aria-describedby when an error shows and goes away ([#130](https://github.com/ayem1412/tadabut/issues/130)) ([05520ca](https://github.com/ayem1412/tadabut/commit/05520cab4249386f6a3d5b9939e15f2c99e63857))
+* keep the focus in place after Edit, Save, Cancel, Escape and No ([#132](https://github.com/ayem1412/tadabut/issues/132)) ([eb14598](https://github.com/ayem1412/tadabut/commit/eb1459882a7aae4755dd17621883053dbfd86de3))
+* let Escape cancel on the row's buttons and answer No to the delete question ([#131](https://github.com/ayem1412/tadabut/issues/131)) ([f8ec545](https://github.com/ayem1412/tadabut/commit/f8ec5451bde817c90d4ca9d3c116e0d2d1488916))
+* let screen readers read out save, add, delete and detail errors ([#129](https://github.com/ayem1412/tadabut/issues/129)) ([05e81e7](https://github.com/ayem1412/tadabut/commit/05e81e79185183d6e9e0f5fba222e7044661ab0d))
+* name each field in an open row after its column, for screen readers ([#127](https://github.com/ayem1412/tadabut/issues/127)) ([6c8b3a1](https://github.com/ayem1412/tadabut/commit/6c8b3a1b5737e6f43e74d0350911018f613a8789))
+* name each row's checkbox and buttons after the row, for screen readers ([#133](https://github.com/ayem1412/tadabut/issues/133)) ([b974202](https://github.com/ayem1412/tadabut/commit/b9742025b2001670479a2d01a2927f448809399f))
+
 ## [1.1.4](https://github.com/ayem1412/tadabut/compare/v1.1.3...v1.1.4) (2026-12-01)
 
 
