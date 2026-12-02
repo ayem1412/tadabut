@@ -12,6 +12,7 @@
 [![npm](https://img.shields.io/npm/v/tadabut)](https://www.npmjs.com/package/tadabut)
 [![Docs](https://img.shields.io/badge/docs-website-blue)](https://ayem1412.github.io/tadabut/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
+[![Open in StackBlitz](https://img.shields.io/badge/StackBlitz-open%20the%20example-1269D3?logo=stackblitz&logoColor=white)](https://stackblitz.com/github/ayem1412/tadabut/tree/master/examples/vite)
 
 </div>
 
