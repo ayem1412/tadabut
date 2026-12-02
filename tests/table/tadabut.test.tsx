@@ -1,8 +1,8 @@
-import { act, createRef, StrictMode, useState } from 'react';
+import { act, createRef, StrictMode, useEffect, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type Column, fr } from '../../src/index';
+import { type Column, fr, type ServerRequest } from '../../src/index';
 import {
   Tadabut,
   TadabutDefaults,
@@ -27,6 +27,8 @@ const columns: Column<Row>[] = [
 
 const columnsWithCity: Column<Row>[] = [...columns, { title: 'City', prop: 'city' }];
 
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -47,10 +49,6 @@ function namesShown(): string[] {
 }
 
 describe('React Tadabut', () => {
-  beforeAll(() => {
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  });
-
   beforeEach(() => {
     container = mountPoint();
     root = createRoot(container);
@@ -158,7 +156,7 @@ describe('React Tadabut editing', () => {
     act(() => {
       ref.current?.edit(1);
     });
-    nameInput().value = 'Nadia';
+    type(nameInput(), 'Nadia');
 
     let saved = false;
     await act(async () => {
@@ -756,6 +754,13 @@ function Counter({ name }: { readonly name: string }) {
   );
 }
 
+/** Calls `onMount` when it mounts, to catch JSX drawn for a closed detail. */
+function Watched({ onMount }: { readonly onMount: () => void }) {
+  useEffect(onMount, [onMount]);
+
+  return <span className='watched'>Lines</span>;
+}
+
 describe('React Tadabut details', () => {
   beforeEach(() => {
     container = mountPoint();
@@ -824,6 +829,36 @@ describe('React Tadabut details', () => {
     });
 
     expect(container.querySelector('.counter')).toBeNull();
+  });
+
+  it("doesn't draw JSX for a detail that was closed while it loaded", async () => {
+    let mounts = 0;
+    const onMount = () => {
+      mounts++;
+    };
+    let answer: () => void = () => {};
+    await renderWith({
+      detail: async () => {
+        await new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+
+        return <Watched onMount={onMount} />;
+      },
+    });
+
+    act(() => {
+      button().click();
+    });
+    act(() => {
+      button().click();
+    });
+    await act(async () => {
+      answer();
+    });
+
+    expect(mounts).toBe(0);
+    expect(container.querySelector('.watched')).toBeNull();
   });
 
   it('opens through the ref', async () => {
@@ -1194,10 +1229,6 @@ describe('React TadabutDefaults', () => {
 });
 
 describe('React Tadabut with server', () => {
-  beforeAll(() => {
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  });
-
   beforeEach(() => {
     container = mountPoint();
     root = createRoot(container);
@@ -1209,18 +1240,45 @@ describe('React Tadabut with server', () => {
     });
   });
 
-  /** A server that answers with `rows`, whatever the request. */
+  /** A server that answers with `rows`, whatever the request, and keeps its signals. */
   function serverOf(list: readonly Row[]) {
-    return vi.fn(async () => ({ rows: list, count: list.length }));
+    const signals: AbortSignal[] = [];
+    const fn = vi.fn(async (_request: ServerRequest<Row>, { signal }: { signal: AbortSignal }) => {
+      signals.push(signal);
+
+      return { rows: list, count: list.length };
+    });
+
+    return Object.assign(fn, { signals });
+  }
+
+  /** Renders the component in StrictMode, like the rest of the suite. */
+  async function renderServer(props: TadabutProps<Row>): Promise<void> {
+    await act(async () => {
+      root.render(
+        <StrictMode>
+          <Tadabut {...props} />
+        </StrictMode>,
+      );
+    });
   }
 
   it('loads the rows from server', async () => {
     const server = serverOf(rows);
 
-    await act(async () => {
-      root.render(<Tadabut server={server} columns={columns} rowId='id' />);
-    });
+    await renderServer({ server, columns, rowId: 'id' });
 
+    expect(namesShown()).toEqual(['Amina', 'Youness', 'Salma']);
+  });
+
+  it('keeps one table, and the second mount’s rows, through StrictMode’s double mount', async () => {
+    const server = serverOf(rows);
+
+    await renderServer({ server, columns, rowId: 'id' });
+
+    expect(server.signals[0]?.aborted).toBe(true);
+    expect(server.signals.at(-1)?.aborted).toBe(false);
+    expect(container.querySelectorAll('table')).toHaveLength(1);
     expect(namesShown()).toEqual(['Amina', 'Youness', 'Salma']);
   });
 
@@ -1229,15 +1287,11 @@ describe('React Tadabut with server', () => {
     const first = serverOf(rows);
     const second = serverOf([rows[2] as Row]);
 
-    await act(async () => {
-      root.render(<Tadabut ref={ref} server={first} columns={columns} rowId='id' />);
-    });
+    await renderServer({ ref, server: first, columns, rowId: 'id' });
 
     const table = container.querySelector('table');
 
-    await act(async () => {
-      root.render(<Tadabut ref={ref} server={second} columns={columns} rowId='id' />);
-    });
+    await renderServer({ ref, server: second, columns, rowId: 'id' });
     await act(async () => {
       ref.current?.reload();
     });
@@ -1251,11 +1305,10 @@ describe('React Tadabut with server', () => {
     await render(rows);
     const table = container.querySelector('table');
 
-    await act(async () => {
-      root.render(<Tadabut server={serverOf([rows[0] as Row])} columns={columns} rowId='id' />);
-    });
+    await renderServer({ server: serverOf([rows[0] as Row]), columns, rowId: 'id' });
 
     expect(container.querySelector('table')).not.toBe(table);
+    expect(container.querySelectorAll('table')).toHaveLength(1);
     expect(namesShown()).toEqual(['Amina']);
   });
 
@@ -1263,14 +1316,9 @@ describe('React Tadabut with server', () => {
     const first = serverOf(rows);
     const second = serverOf([rows[1] as Row]);
 
-    await act(async () => {
-      root.render(<Tadabut server={first} columns={columns} rowId='id' />);
-    });
-    await act(async () => {
-      root.render(<Tadabut server={second} columns={columnsWithCity} rowId='id' />);
-    });
+    await renderServer({ server: first, columns, rowId: 'id' });
+    await renderServer({ server: second, columns: columnsWithCity, rowId: 'id' });
 
-    expect(first).toHaveBeenCalledTimes(1);
     expect(second).toHaveBeenCalledTimes(1);
     expect(namesShown()).toEqual(['Youness']);
   });
@@ -1278,24 +1326,16 @@ describe('React Tadabut with server', () => {
   it('loads from server after switching from data, on the same component', async () => {
     const server = serverOf([rows[0] as Row]);
 
-    await act(async () => {
-      root.render(<Tadabut data={rows} columns={columns} rowId='id' />);
-    });
-    await act(async () => {
-      root.render(<Tadabut server={server} columns={columns} rowId='id' />);
-    });
+    await renderServer({ data: rows, columns, rowId: 'id' });
+    await renderServer({ server, columns, rowId: 'id' });
 
     expect(server).toHaveBeenCalledTimes(1);
     expect(namesShown()).toEqual(['Amina']);
   });
 
   it('builds with the new data when columns and data change in the same render', async () => {
-    await act(async () => {
-      root.render(<Tadabut data={rows} columns={columns} rowId='id' />);
-    });
-    await act(async () => {
-      root.render(<Tadabut data={[rows[2] as Row]} columns={columnsWithCity} rowId='id' />);
-    });
+    await renderServer({ data: rows, columns, rowId: 'id' });
+    await renderServer({ data: [rows[2] as Row], columns: columnsWithCity, rowId: 'id' });
 
     expect(namesShown()).toEqual(['Salma']);
   });

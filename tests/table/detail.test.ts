@@ -315,6 +315,38 @@ describe('what it shows', () => {
 
     expect(lines()).toEqual([]);
   });
+
+  it('leaves the open line alone when a closed load answers late with the same node', async () => {
+    const node = document.createElement('p');
+    node.textContent = 'About N01';
+    const answers: ((content: Node) => void)[] = [];
+    const signals: AbortSignal[] = [];
+    const { table, lines } = setup({
+      detail: (_row: Row, context: { signal: AbortSignal }) => {
+        signals.push(context.signal);
+
+        return new Promise<Node>((resolve) => {
+          answers.push(resolve);
+        });
+      },
+    });
+
+    table.openDetail(1);
+    table.closeDetail(1);
+
+    expect(signals[0]?.aborted).toBe(true);
+
+    table.openDetail(1);
+    answers[1]?.(node);
+    await settle();
+
+    expect(lines()).toEqual(['tdb-row-detail: About N01']);
+
+    answers[0]?.(node);
+    await settle();
+
+    expect(lines()).toEqual(['tdb-row-detail: About N01']);
+  });
 });
 
 describe('when the table changes', () => {
@@ -432,6 +464,26 @@ describe('when the table changes', () => {
 
     expect(table.isDetailOpen(1)).toBe(false);
     expect(lines()).toEqual(['tdb-row-detail: About N02']);
+  });
+
+  it('stops a load still running when its row is deleted', async () => {
+    const load = slowDetail();
+    const { table } = setup({ detail: load.detail, onDelete: () => {} });
+
+    table.openDetail(1);
+
+    expect(await table.delete(1)).toBe(true);
+    expect(load.signal().aborted).toBe(true);
+  });
+
+  it('stops a load still running when its row is removed with removeRow', async () => {
+    const load = slowDetail();
+    const { table } = setup({ detail: load.detail });
+
+    table.openDetail(1);
+    table.removeRow(1);
+
+    expect(load.signal().aborted).toBe(true);
   });
 
   it('closes every detail on setData, and stops loads', async () => {
