@@ -105,11 +105,14 @@ describe('onSaved, onAdded and onDeleted', () => {
   });
 
   it('onSaved is called once the row is closed and the table updated', async () => {
+    const seen: { editing: boolean; name: string | null; total: string | null | undefined }[] = [];
     const { table, container, cell } = setup({
       onSaved: () => {
-        expect(table.isEditing(1)).toBe(false);
-        expect(cell(0, 1).textContent).toBe('Nadia');
-        expect(container.querySelector('tfoot th:nth-child(3)')?.textContent).toBe('30');
+        seen.push({
+          editing: table.isEditing(1),
+          name: cell(0, 1).textContent,
+          total: container.querySelector('tfoot th:nth-child(3)')?.textContent,
+        });
       },
     });
 
@@ -117,6 +120,7 @@ describe('onSaved, onAdded and onDeleted', () => {
     type(nameInput(container), 'Nadia');
 
     expect(await table.save(1)).toBe(true);
+    expect(seen).toEqual([{ editing: false, name: 'Nadia', total: '30' }]);
   });
 
   it("onSaved isn't called when the save fails or isn't valid", async () => {
@@ -168,14 +172,15 @@ describe('onSaved, onAdded and onDeleted', () => {
   });
 
   it('onDeleted gets the row once it left the table', async () => {
+    const seen: { id: number; rows: number }[] = [];
     const { table, container } = setup({
       onDeleted: (row) => {
-        expect(row.id).toBe(1);
-        expect(container.querySelectorAll('tbody tr')).toHaveLength(1);
+        seen.push({ id: row.id, rows: container.querySelectorAll('tbody tr').length });
       },
     });
 
     expect(await table.delete(1)).toBe(true);
+    expect(seen).toEqual([{ id: 1, rows: 1 }]);
   });
 
   it("onDeleted isn't called when the delete fails", async () => {
@@ -335,16 +340,18 @@ describe('onRowDoubleClick and editing.doubleClick', () => {
   });
 
   it('opens the row with doubleClick, before calling onRowDoubleClick', () => {
+    const seen: boolean[] = [];
     const { table, cell } = setup({
       editing: { doubleClick: true },
       onRowDoubleClick: () => {
-        expect(table.isEditing(1)).toBe(true);
+        seen.push(table.isEditing(1));
       },
     });
 
     doubleClick(cell(0, 0));
 
     expect(table.isEditing(1)).toBe(true);
+    expect(seen).toEqual([true]);
   });
 
   it('goes through onEditStart and the single mode', () => {
