@@ -31,6 +31,8 @@ playground/
   no-bundler/     index.html: an import map, no build step, served as it is
 ```
 
+`examples/vite/` is a separate thing: the smallest Vite project that uses Tadabut, installed from npm. It's what the StackBlitz link in the README opens, so it shows the released version, not your branch. `pnpm install` at the top of the repository doesn't touch it: run `npm install` inside it.
+
 The Bootstrap and React pages share the same rows and columns, from `makeColumns()` in `shared/data.ts`, so a new column is added once. The Bootstrap page passes its input classes to it. The server and Vue pages load real-looking users from [DummyJSON](https://dummyjson.com/docs/users), which answers saves and deletes but doesn't keep them.
 
 | Command          | What it does                           |
