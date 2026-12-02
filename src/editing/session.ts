@@ -225,7 +225,8 @@ export class EditSession<Row extends object> {
 
     field.editor.element.after(error);
     field.editor.element.setAttribute('aria-invalid', 'true');
-    field.editor.element.setAttribute('aria-describedby', error.id);
+    const ids = describedBy(field.editor.element);
+    field.editor.element.setAttribute('aria-describedby', [...ids, error.id].join(' '));
 
     this.errors.set(prop, error);
   }
@@ -242,8 +243,19 @@ export class EditSession<Row extends object> {
     this.errors.delete(prop);
 
     const element = this.fields.get(prop)?.editor.element;
-    element?.removeAttribute('aria-invalid');
-    element?.removeAttribute('aria-describedby');
+
+    if (element === undefined) {
+      return;
+    }
+
+    element.removeAttribute('aria-invalid');
+    const ids = describedBy(element).filter((id) => id !== error.id);
+
+    if (ids.length === 0) {
+      element.removeAttribute('aria-describedby');
+    } else {
+      element.setAttribute('aria-describedby', ids.join(' '));
+    }
   }
 
   /** Country changed: clear region and city, then reload both. */
@@ -303,6 +315,11 @@ export class EditSession<Row extends object> {
       this.changed(prop);
     }
   }
+}
+
+/** The ids in an element's `aria-describedby`, which can hold several, split by spaces. */
+function describedBy(element: HTMLElement): string[] {
+  return (element.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((id) => id !== '');
 }
 
 /**
