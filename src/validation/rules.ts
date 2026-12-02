@@ -9,7 +9,7 @@
  *   required: true,
  *   min: 18,
  *   validate: (value, row) =>
- *     row.active && value !== null && value > 65
+ *     row.active && value > 65
  *       ? 'Active employees must be 65 or younger'
  *       : undefined,
  * }
@@ -18,9 +18,9 @@ export type ValidationOptions<Row, Value> = {
   /** Does nothing on a checkbox, which is never empty. */
   readonly required?: boolean;
   /**
-   * Return an error message, or `undefined` if the value is fine. `value`
-   * can be `null` even on non-nullable columns, since empty inputs give
-   * `null`.
+   * Return an error message, or `undefined` if the value is fine. Only runs
+   * on a value that isn't empty, and after the built-in rules passed, so
+   * `value` is never `null`. Use `required` for empty values.
    */
-  readonly validate?: (value: Value | null, row: Row) => string | undefined;
+  readonly validate?: (value: NonNullable<Value>, row: Row) => string | undefined;
 };

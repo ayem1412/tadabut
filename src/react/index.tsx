@@ -139,12 +139,21 @@ type Detail = {
 
 /**
  * New `data` updates the table in place. With `server`, call `reload()` on
- * the ref when something it reads changes. Changing `columns`, `rowId`,
- * `dataTables`, `texts`, `totalRows`, `selection`, `currentRow` or the values
- * in `autoAdd` rebuilds it (and closes open rows and details, and clears the
- * selection and the highlight), so keep the objects stable with a constant or `useMemo`. `editing`, `selection`, `classNames`, `icons`,
- * `detail` and every `on…` callback (and `confirmDelete`) can be inline:
- * they're compared by value or read through a ref.
+ * the ref when something it reads changes.
+ *
+ * These rebuild the table, which closes open rows and details, and clears the
+ * selection and the highlight:
+ * - A new `columns`, `rowId`, `dataTables` or `texts`. Keep them stable with
+ *   a constant or `useMemo`.
+ * - A new `totalRows` or `currentRow`.
+ * - New values in `editing`, `classNames`, `icons`, `selection` or `autoAdd`.
+ *   They're compared by value, so they can be written inline.
+ * - Adding or removing `onDelete`, `server` or `detail`, changing
+ *   `confirmDelete` between `false`, a function and nothing, or a new `value`
+ *   on the nearest `<TadabutDefaults>`.
+ *
+ * Every `on…` callback, `confirmDelete`, `server` and `detail` can be a new
+ * function on every render: the latest one is always called.
  */
 export function Tadabut<Row extends object>({
   data,
@@ -177,7 +186,6 @@ export function Tadabut<Row extends object>({
   ref,
 }: TadabutProps<Row>): ReactElement {
   const defaults = useContext(DefaultsContext);
-  // A class per defaults object, so a new one rebuilds the table, and nothing else does.
   const Table = useMemo(() => Core.extend(defaults), [defaults]);
   /** The `<div>` the core builds the table in. */
   const containerRef = useRef<HTMLDivElement>(null);
@@ -222,7 +230,6 @@ export function Tadabut<Row extends object>({
   /** The open details React draws into, by key. */
   const [details, setDetails] = useState<ReadonlyMap<number, Detail>>(() => new Map());
 
-  // Pulled out so inline objects don't trigger a rebuild every render.
   const mode = editing?.mode;
   const button = editing?.button;
   const doubleClick = editing?.doubleClick;
@@ -237,23 +244,17 @@ export function Tadabut<Row extends object>({
   const selectClass = classNames?.select;
   const detailClass = classNames?.detail;
   const currentClass = classNames?.current;
-  // As text, so `icons={{ edit: 'fa fa-pencil' }}` inline doesn't rebuild the table.
   const iconsKey = JSON.stringify(icons ?? {});
-  // `undefined` when not given, so the defaults' `selection` still counts.
   const selectionOn = selection === undefined ? undefined : Boolean(selection);
   const checkAll = typeof selection === 'object' ? selection.checkAll : undefined;
-  // Only whether they're set changes the buttons, not which function it is.
   const hasDelete = onDelete !== undefined;
   /** Switching between `data` and `server` rebuilds; a new `server` function doesn't. */
   const hasServer = server !== undefined;
   const confirmWith =
     confirmDelete === false ? 'never' : confirmDelete === undefined ? 'inline' : 'function';
   const hasDetail = detail !== undefined;
-  // As text, so a new object with the same values doesn't rebuild the table.
   const autoAddKey = autoAdd === undefined ? undefined : JSON.stringify(autoAdd);
 
-  // A layout effect runs before every useEffect, so a rebuild in the same
-  // render already sees the new functions and values.
   useLayoutEffect(() => {
     dataRef.current = data;
     editableRef.current = editable;
@@ -289,19 +290,16 @@ export function Tadabut<Row extends object>({
       confirm = (row) => {
         const ask = confirmDeleteRef.current;
 
-        // Always a function here: switching to anything else rebuilds.
         return typeof ask === 'function' ? ask(row) : true;
       };
     }
 
     const table = new Table(container, {
       data: hasServer ? undefined : dataRef.current,
-      // Always set here: removing `server` rebuilds.
       server: hasServer
         ? (request, context) => (serverRef.current as ServerFunction<Row>)(request, context)
         : undefined,
       editable: editableRef.current,
-      // The key says whether it's on, the ref gives the values as they are.
       autoAdd: autoAddKey === undefined ? undefined : autoAddRef.current,
       columns,
       rowId,
@@ -337,12 +335,10 @@ export function Tadabut<Row extends object>({
       onDeleted: (row) => onDeletedRef.current?.(row),
       onRowClick: (row, event) => onRowClickRef.current?.(row, event),
       onRowDoubleClick: (row, event) => onRowDoubleClickRef.current?.(row, event),
-      // The core shows a <div>, and React draws the JSX into it with a portal.
       detail: hasDetail
         ? async (row, context) => {
             const content = await detailRef.current?.(row, context);
 
-            // Closed while it loaded: the core ignores what we return.
             if (context.signal.aborted) {
               return '';
             }
@@ -352,8 +348,6 @@ export function Tadabut<Row extends object>({
 
             setDetails((previous) => new Map(previous).set(key, { element, content }));
 
-            // The core aborts the signal when the detail closes, reloads, or
-            // the table goes away, even after it loaded.
             context.signal.addEventListener(
               'abort',
               () =>
@@ -408,15 +402,12 @@ export function Tadabut<Row extends object>({
   ]);
 
   useEffect(() => {
-    // With server, the table loads its own rows.
     if (data !== undefined && !hasServer) {
       tableRef.current?.setData(data);
     }
   }, [data, hasServer]);
 
-  // Without a rebuild, so ticks, details and sorting stay.
   useEffect(() => {
-    // Not given: what the table started with, from the defaults or `true`.
     tableRef.current?.setEditable(editable ?? Table.defaults.editable ?? true);
   }, [editable, Table]);
 
@@ -447,7 +438,6 @@ export function Tadabut<Row extends object>({
       getData: (scope) => tableRef.current?.getData(scope) ?? [],
       getRow: (id) => tableRef.current?.getRow(id),
       getApi: () => tableRef.current?.getApi(),
-      // Nothing to put it in yet: the `data` prop is the way in before that.
       insertRow: (rows) => tableRef.current?.insertRow(rows),
       updateRow: (row) => tableRef.current?.updateRow(row) ?? false,
       removeRow: (id) => tableRef.current?.removeRow(id) ?? false,

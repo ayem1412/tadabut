@@ -105,7 +105,7 @@ const columns: Column<Employee>[] = [
 ```
 
 - While typing, the thousands are grouped as you go, and the cursor stays where you're typing. The decimals are filled in when you leave the field: `12500` becomes `12 500.00`.
-- Both `.` and `,` work as the decimal point. Letters are ignored, and a decimal too many is refused.
+- Both `.` and `,` work as the decimal point, except the one used as `separator`. Letters are ignored, and a decimal too many is refused.
 - Pasted text can hold group marks: `1,234.56` and `1.234,56` both give `1 234.56`. With two different marks, the last one is the point. The same mark more than once (`1,234,567`) is only group marks, and so is any mark when `decimals` is `0`. A single mark stays the point, so a pasted `1,234` gives `1.23`.
 - The saved number is rounded to `decimals`, so `12.345` saves as `12.35`, never `12.345000001`.
 - Empty gives `null`. `min`, `max` and `required` work like on `number`.
@@ -278,7 +278,7 @@ Select2 needs jQuery. Tadabut doesn't, so install jQuery yourself if you use Sel
     required: true,
     min: 18,
     validate: (value, row) =>
-      row.active && value !== null && value > 65
+      row.active && value > 65
         ? 'Active employees must be 65 or younger'
         : undefined,
   },
@@ -295,6 +295,8 @@ Built-in rules:
 | number   | `min`, `max`, `step`                |
 | money    | `min`, `max`                        |
 | date     | `min`, `max`                        |
+| time     | `min`, `max`                        |
+| datetime | `min`, `max`                        |
 | checkbox | none                                |
 | select   | none                                |
 | custom   | none                                |
@@ -462,7 +464,7 @@ What happens:
 - The id must also be new. If a row with that id is already in the table, Tadabut throws `Tadabut: the added row has the id 1, which is already in the table.` and the row stays open. With `server` there's no check, because the server decides which rows come back.
 - Without `onAdd`, the row is added as typed. That's fine for a table that only lives in the page, as long as the id comes from an input or from `add({ id })`.
 
-**Starting values:** `table.add({ country: 'MA', active: true })`. Inputs start with them, and columns without an editor show them as text. Those cells don't use the column's `render`.
+**Starting values:** `table.add({ countryCode: 'MA', active: true })`. Inputs start with them, and columns without an editor show them as text. Those cells don't use the column's `render`.
 
 To start a field with what's typed in the search box: `table.add({ name: table.getApi().search() })`.
 
@@ -481,16 +483,16 @@ const table = new Tadabut(container, {
   data: employees,
   rowId: 'id',
   columns,
-  onAdd: addEmployee,
-  autoAdd: { country: 'MA' }, // or true, for no starting values
+  onAdd: createEmployee,
+  autoAdd: { countryCode: 'MA' }, // or true, for no starting values
 });
 ```
 
 <div data-demo="auto-add"></div>
 
-- The new row opens by itself once the table is built, after each `setData`, after each add, and after `setEditable(true)`.
+- The new row opens by itself once the table is built, after each `setData` (or each load with `server`), after each add, and after `setEditable(true)`.
 - When it opens by itself, the cursor doesn't move, so a `setData` doesn't steal it from your filters. Right after an add, the cursor goes into the next new row, because the user is already typing in the table.
-- After Cancel or <kbd>Escape</kbd>, it stays closed until the next `setData`.
+- After Cancel or <kbd>Escape</kbd>, it stays closed until it would open by itself again: the next `setData`, the next server load, or `setEditable(true)`.
 - In `'single'` mode it makes way for Edit: clicking Edit closes it, losing what was typed, and it comes back once that row is saved or cancelled. A new row opened with `add()` still blocks Edit, as above.
 - It waits while editing is off.
 - `autoAdd` needs a column with an `editor`, and Tadabut throws an error without one.

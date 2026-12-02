@@ -90,6 +90,7 @@ export type EditingOptions = {
  *   confirm: 'btn-danger',
  *   keep: 'btn-outline-secondary',
  *   select: 'form-check-input',
+ *   detail: 'btn-link',
  *   current: 'table-active',
  * }
  */
@@ -175,7 +176,11 @@ export type DetailContent = Node | string;
 
 /** The second argument of `detail`. */
 export type DetailContext = {
-  /** Aborted when the detail closes before it finished loading. Pass it to `fetch`. */
+  /**
+   * Aborted when the detail closes, when its row goes away, or when the table
+   * is destroyed, even after it finished loading. Pass it to `fetch`, or use
+   * it to stop live updates.
+   */
   readonly signal: AbortSignal;
 };
 
@@ -194,7 +199,12 @@ export type TadabutOptions<Row extends object> = {
    *
    * @example
    * server: async ({ start, length, order, search }, { signal }) => {
-   *   const params = new URLSearchParams({ start: String(start), length: String(length), search });
+   *   const params = new URLSearchParams({
+   *     start: String(start),
+   *     length: String(length),
+   *     search,
+   *     order: order.map(({ prop, dir }) => `${prop}:${dir}`).join(','),
+   *   });
    *   const res = await fetch(`/api/employees?${params}`, { signal });
    *   const { rows, count } = await res.json();
    *   return { rows, count };
@@ -219,15 +229,14 @@ export type TadabutOptions<Row extends object> = {
   /**
    * Opens the new row by itself: once the table is built, after each
    * `setData` (or each load with `server`), after each add, and after
-   * `setEditable(true)`. An object gives
-   * it starting values, like `add()`. After Cancel it stays closed until the
-   * next `setData`.
+   * `setEditable(true)`. An object gives it starting values, like `add()`.
+   * After Cancel it stays closed until one of these happens again.
    *
    * When it opens by itself the cursor doesn't move, except right after an
    * add. In `'single'` mode it makes way for Edit, and comes back after.
    *
    * @example
-   * autoAdd: { country: 'MA' }
+   * autoAdd: { countryCode: 'MA' }
    */
   readonly autoAdd?: boolean | Partial<Row>;
   /** Your classes for the table and buttons. */
@@ -359,7 +368,7 @@ export type TadabutOptions<Row extends object> = {
    * `false`. Not called for the new row `add()` opens.
    *
    * @example
-   * onEditStart: (row) => row.status !== 'validated'
+   * onEditStart: (row) => row.active
    */
   // biome-ignore lint/suspicious/noConfusingVoidType: callbacks that return nothing are typed void.
   readonly onEditStart?: (row: Row) => boolean | void;

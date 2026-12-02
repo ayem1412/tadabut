@@ -244,7 +244,6 @@ describe('column types', () => {
         validate: (value, row) => {
           const id: number | null = value;
           const active: boolean = row.active;
-          // @ts-expect-error the value can be null
           const notNull: number = value;
           // @ts-expect-error Row has no field 'nope'
           const missing = row.nope;
