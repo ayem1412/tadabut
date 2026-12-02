@@ -67,6 +67,61 @@ import 'datatables.net-dt/css';
 
 Tadabut works with any DataTables 3 styling package: `datatables.net-bs5` for Bootstrap 5, and so on.
 
+## Without a bundler
+
+You don't need npm, Vite or webpack. A plain HTML page can load Tadabut from a CDN, with one extra piece: an **import map**.
+
+Tadabut's code says `import DataTable from 'datatables.net'`. That's a bare name, not a URL, and a browser doesn't know where it is. A bundler looks it up in `node_modules`; without one, the import map tells the browser the URL for each bare name:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/datatables.net-dt@3.1.6/css/dataTables.dataTables.css"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "tadabut": "https://cdn.jsdelivr.net/npm/tadabut@1.1.5/dist/index.js",
+          "datatables.net": "https://cdn.jsdelivr.net/npm/datatables.net@3.1.6/js/dataTables.mjs",
+          "datatables.net-dt": "https://cdn.jsdelivr.net/npm/datatables.net-dt@3.1.6/js/dataTables.dataTables.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="employees"></div>
+
+    <script type="module">
+      import 'datatables.net-dt';
+      import { Tadabut } from 'tadabut';
+
+      const table = new Tadabut(document.querySelector('#employees'), {
+        data: [{ id: 1, name: 'Amina', age: 29 }],
+        rowId: 'id',
+        columns: [
+          { prop: 'name', title: 'Name', editor: { type: 'text', required: true } },
+          { prop: 'age', title: 'Age', editor: { type: 'number', min: 18 } },
+        ],
+        onSave: async (row) => row,
+      });
+    </script>
+  </body>
+</html>
+```
+
+Things to know:
+
+- **Map every bare name, not only `tadabut`.** The browser loads each file and then has to resolve that file's own imports. `datatables.net-dt` imports `datatables.net`, so both belong in the map, or the page fails with "Failed to resolve module specifier".
+- **The import map must come before the first `<script type="module">`**, and there can only be one on the page.
+- **The CSS is a `<link>`.** `import 'datatables.net-dt/css'` only works with a bundler, because a browser can't import a CSS file as a module.
+- **Pin the versions in the URLs**, like `tadabut@1.1.5` above. Without a version, the CDN gives you the newest one, and your page changes on its own.
+- **You get no types and no type checking.** The `prop` typos a bundler and `tsc` would catch are silent here, so this way suits a small page or a quick try, not a big app.
+- **React and Vue need more work.** `tadabut/react` imports `react`, `react-dom` and `react/jsx-runtime`, which aren't plain ESM on every CDN. Use a bundler for those.
+
 ## Quick start
 
 Give Tadabut the type of your rows. Every column's `prop` is checked against it.

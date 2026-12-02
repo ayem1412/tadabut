@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tadabut · No bundler</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/lib/datatables.net-dt/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="../shared/plain.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "tadabut": "/lib/tadabut/index.js",
+          "datatables.net": "/lib/datatables.net/js/dataTables.mjs",
+          "datatables.net-dt": "/lib/datatables.net-dt/js/dataTables.dataTables.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <h1>Tadabut · No bundler</h1>
+
+    <p>
+      One HTML file, no build step: the browser loads the modules itself, and the import map above
+      says where each bare name lives. The same page with CDN URLs is in
+      <a href="https://ayem1412.github.io/tadabut/getting-started/#without-a-bundler">the guide</a>.
+    </p>
+
+    <p>
+      This is the only page that uses <code>dist/</code> instead of <code>src/</code>, because
+      that's what a browser can load. Run <code>pnpm build</code> first, or the table stays empty
+      and the console says which file is missing.
+    </p>
+
+    <div id="employees"></div>
+
+    <p id="log" aria-live="polite"></p>
+
+    <script type="module">
+      import "datatables.net-dt";
+      import { Tadabut } from "tadabut";
+
+      const employees = [
+        { id: 1, name: "Amina", age: 29, salary: 12000, active: true },
+        { id: 2, name: "Omar", age: 41, salary: 18500, active: false },
+        { id: 3, name: "Youssef", age: 35, salary: 15750, active: true },
+      ];
+
+      const log = document.querySelector("#log");
+
+      const table = new Tadabut(document.querySelector("#employees"), {
+        data: employees,
+        rowId: "id",
+        columns: [
+          { prop: "name", title: "Name", editor: { type: "text", required: true } },
+          { prop: "age", title: "Age", editor: { type: "number", min: 18 } },
+          {
+            prop: "salary",
+            title: "Salary",
+            className: "dt-right",
+            editor: { type: "money", min: 0 },
+            total: "sum",
+          },
+          { prop: "active", title: "Active", editor: { type: "checkbox" } },
+        ],
+        onSave: async (row) => row,
+        onDelete: async () => undefined,
+        onSaved: (row) => {
+          log.textContent = `Saved ${row.name}.`;
+        },
+        onDeleted: (row) => {
+          log.textContent = `Deleted ${row.name}.`;
+        },
+      });
+
+      window.table = table;
+    </script>
+
+    <script>
+      setTimeout(() => {
+        if (window.table === undefined) {
+          document.querySelector("#log").textContent =
+            'Nothing loaded. Run "pnpm build" to make dist/, then reload. The console says which file is missing.';
+        }
+      }, 2000);
+    </script>
+  </body>
+</html>
