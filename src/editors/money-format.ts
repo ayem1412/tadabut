@@ -17,15 +17,24 @@ export const defaultMoneyFormat: MoneyFormat = {
   point: '.',
 };
 
-/** `12500` → `'12 500.00'`, `null` → `''`. */
+/**
+ * `12500` → `'12 500.00'`, `null` → `''`. A number that has no decimals to
+ * show, like `NaN`, `Infinity` or `1e21`, comes out as `String(value)`. A
+ * negative that rounds to zero has no minus: `-0.001` gives `'0.00'`.
+ */
 export function formatMoney(value: number | null, format: MoneyFormat): string {
   if (value === null) {
     return '';
   }
 
+  if (!Number.isFinite(value) || Math.abs(value) >= 1e21) {
+    return String(value);
+  }
+
   const fixed = value.toFixed(format.decimals);
-  const sign = fixed.startsWith('-') ? '-' : '';
-  const [whole = '', decimals = ''] = fixed.slice(sign.length).split('.');
+  const negative = fixed.startsWith('-');
+  const sign = negative && /[1-9]/.test(fixed) ? '-' : '';
+  const [whole = '', decimals = ''] = fixed.slice(negative ? 1 : 0).split('.');
   const grouped = sign + groupThousands(whole, format.separator);
 
   return format.decimals > 0 ? grouped + format.point + decimals : grouped;

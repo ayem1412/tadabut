@@ -66,6 +66,19 @@ describe('money cells', () => {
     expect(cells()).toEqual(['12.500', '9.001', '']);
   });
 
+  it('show NaN and Infinity as they are, and a tiny negative as zero', () => {
+    const { cells } = setup(salary, {
+      data: [
+        { id: 1, name: 'A', salary: Number.NaN },
+        { id: 2, name: 'B', salary: Number.POSITIVE_INFINITY },
+        { id: 3, name: 'C', salary: -0.001 },
+        { id: 4, name: 'D', salary: 1e21 },
+      ],
+    });
+
+    expect(cells()).toEqual(['NaN', 'Infinity', '0.00', '1e+21']);
+  });
+
   it('use render instead when there is one', () => {
     const { cells } = setup({
       ...salary,

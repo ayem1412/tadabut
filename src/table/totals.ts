@@ -101,7 +101,7 @@ export function totalValue<Row extends object>(
 
   const values = rows
     .map((row) => (row as Record<string, unknown>)[prop])
-    .filter((value): value is number => typeof value === 'number' && !Number.isNaN(value));
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
 
   const result = compute(total, values);
 

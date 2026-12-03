@@ -166,6 +166,23 @@ describe('the kinds of totals', () => {
     expect(footer()[1]).toBe('30.33');
   });
 
+  it('skips NaN and Infinity, like empty values', () => {
+    const { table, footer } = setup([
+      { title: 'Name', prop: 'name' },
+      { title: 'Sum', prop: 'salary', editor: { type: 'money' }, total: 'sum' },
+      { title: 'Max', prop: 'age', total: 'max' },
+      { title: 'Min', prop: 'age', total: 'min' },
+    ]);
+
+    table.setData([
+      { ...rows()[0], id: 1, salary: 1000, age: 30 },
+      { ...rows()[1], id: 2, salary: Number.POSITIVE_INFINITY, age: Number.POSITIVE_INFINITY },
+      { ...rows()[2], id: 3, salary: Number.NaN, age: Number.NEGATIVE_INFINITY },
+    ] as Row[]);
+
+    expect(footer()).toEqual(['Total', '1 000.00', '30', '30', '']);
+  });
+
   it('skips empty values, and shows nothing when there is nothing to average', () => {
     const { table, footer } = setup([
       { title: 'Name', prop: 'name' },
