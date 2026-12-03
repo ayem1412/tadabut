@@ -213,6 +213,7 @@ When they can't:
 
 - `updateRow` and `removeRow` return `false`, and change nothing, when no row has that id, or the row is being edited or deleted. That way, a change from the server never wipes what the user is typing.
 - `insertRow` throws if a row has no id, or its id is already in the table (or twice in the array). Either every row goes in, or none.
+- `data` and `setData` throw if the same id is in them twice, because Edit, Delete and the rest find a row by its id and would always reach the first one. With `setData`, the table keeps the rows it had.
 - `updateRow` takes a whole row. To change one field, spread the current one: `{ ...table.getRow(5), name: 'Nadia' }`.
 
 **Totals and options**
