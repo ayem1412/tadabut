@@ -242,9 +242,8 @@ function flag<Value>(value: Value | ''): Value | true {
 function setup<Row extends object>(
   props: TadabutProps<Row>,
   { attrs, emit, slots, expose }: SetupContext<TadabutEmits<Row>, SlotsType<TadabutSlots<Row>>>,
-): () => VNode[] {
+): () => VNode {
   const injected = inject(defaultsKey, null);
-  // A class per defaults object, so a new one rebuilds the table, and nothing else does.
   const Table = computed(() => Core.extend(injected?.value ?? {}));
   /** The `<div>` the core builds the table in. */
   const container = shallowRef<HTMLDivElement>();
@@ -275,7 +274,6 @@ function setup<Row extends object>(
 
     table = new Table.value(container.value, {
       data: hasServer || props.data === undefined ? undefined : plainRows(props.data),
-      // Always set here: removing `server` rebuilds.
       server: hasServer
         ? (request, context) => (props.server as ServerFunction<Row>)(request, context)
         : undefined,
@@ -291,7 +289,6 @@ function setup<Row extends object>(
       currentRow: flag(props.currentRow),
       classNames: toRaw(props.classNames),
       icons: toRaw(props.icons),
-      // Through `props`, so the latest function is called without a rebuild.
       onSave: (row, context) => props.onSave?.(row, context),
       onAdd: (row) => props.onAdd?.(row),
       onDelete: props.onDelete === undefined ? undefined : (row) => props.onDelete?.(row),
@@ -299,7 +296,6 @@ function setup<Row extends object>(
         typeof confirmDelete === 'function'
           ? (row) => {
               const ask = props.confirmDelete;
-              // Always a function here: switching to anything else rebuilds.
               return typeof ask === 'function' ? ask(row) : true;
             }
           : confirmDelete,
@@ -311,7 +307,6 @@ function setup<Row extends object>(
       onCurrentChange: (row) => emit('currentChange', row),
       onRowClick: (row, event) => emit('rowClick', row, event),
       onRowDoubleClick: (row, event) => emit('rowDoubleClick', row, event),
-      // The core shows a <div>, and Vue draws the slot into it with a Teleport.
       detail: hasDetail
         ? (row, context) => {
             const key = nextKey++;
@@ -319,8 +314,6 @@ function setup<Row extends object>(
 
             details.value = new Map(details.value).set(key, { element, row });
 
-            // The core aborts the signal when the detail closes, reloads, or
-            // the table goes away.
             context.signal.addEventListener(
               'abort',
               () => {
@@ -344,7 +337,6 @@ function setup<Row extends object>(
     table = undefined;
   });
 
-  // What rebuilds. Objects that are often written inline are compared as text.
   watch(
     [
       () => props.columns,
@@ -371,7 +363,6 @@ function setup<Row extends object>(
     build,
   );
 
-  // One level deep: push, splice and replacing an item count, a field inside a row doesn't.
   watch(
     () => props.data,
     (rows) => {
@@ -382,7 +373,6 @@ function setup<Row extends object>(
     { deep: 1 },
   );
 
-  // Without a rebuild, so ticks, details and sorting stay.
   watch(
     () => props.editable,
     (editable) => table?.setEditable(flag(editable) ?? Table.value.defaults.editable ?? true),
@@ -413,7 +403,6 @@ function setup<Row extends object>(
     getData: (scope) => table?.getData(scope) ?? [],
     getRow: (id) => table?.getRow(id),
     getApi: () => table?.getApi(),
-    // Nothing to put it in yet: the `data` prop is the way in before that.
     insertRow: (rows) => table?.insertRow(rows),
     updateRow: (row) => table?.updateRow(row) ?? false,
     removeRow: (id) => table?.removeRow(id) ?? false,
@@ -424,13 +413,12 @@ function setup<Row extends object>(
 
   expose(handle);
 
-  return () => [
-    // Vue can't pass `class`, `id`… by itself to more than one root.
-    h('div', { ...attrs, ref: container }),
-    ...[...details.value].map(([key, { element, row }]) =>
-      h(Teleport, { to: element, key }, slots.detail?.({ row }) ?? []),
-    ),
-  ];
+  return () =>
+    h('div', { ...attrs, ref: container }, [
+      ...[...details.value].map(([key, { element, row }]) =>
+        h(Teleport, { to: element, key }, slots.detail?.({ row }) ?? []),
+      ),
+    ]);
 }
 
 /**
@@ -451,7 +439,6 @@ function setup<Row extends object>(
 export const Tadabut: TadabutComponent = defineComponent({
   // biome-ignore lint/style/useVueMultiWordComponentNames: no HTML element will ever be called "Tadabut", and it's the name people import.
   name: 'Tadabut',
-  // By name only: a generic component can't type them one by one.
   props: [
     'data',
     'server',
@@ -474,8 +461,6 @@ export const Tadabut: TadabutComponent = defineComponent({
     'onEditStart',
   ],
   emits: ['saved', 'added', 'deleted', 'select', 'currentChange', 'rowClick', 'rowDoubleClick'],
-  // The wrapper `<div>` gets them, in the render function.
   inheritAttrs: false,
-  // The types are written out in `TadabutComponent`.
   setup: setup as never,
 }) as unknown as TadabutComponent;
