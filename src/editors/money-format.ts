@@ -1,3 +1,5 @@
+import { roundHalfAway } from '../round';
+
 /** How a money input and its cells look. */
 export type MoneyFormat = {
   /** Digits after the point. */
@@ -47,10 +49,7 @@ export function parseMoney(text: string, format: MoneyFormat): number | null {
     return null;
   }
 
-  const factor = 10 ** format.decimals;
-
-  // 1.005 * 100 is 100.4999… in floating point, which would round down.
-  return Math.round((value + Number.EPSILON) * factor) / factor;
+  return roundHalfAway(value, format.decimals);
 }
 
 /**

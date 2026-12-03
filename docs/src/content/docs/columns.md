@@ -96,7 +96,7 @@ const columns: Column<Employee>[] = [
 | `'count'`  | how many rows       | any     |
 | a function | what it returns     | any     |
 
-- The total looks like the cells: a `money` column shows `176 651.50`, and a `render` is used too (`32.5 years`). Numbers are rounded to 2 decimals. `count` is always a plain number.
+- The total looks like the cells: a `money` column shows `176 651.50`, and a `render` is used too (`32.5 years`). Numbers are rounded to 2 decimals, or to the money `decimals`, and a half goes away from zero: 0.125 gives 0.13 and -0.125 gives -0.13. `count` is always a plain number.
 - `render` gets the total and an empty object as its row, since a total isn't a row. A `render` that reads other fields of the row should use the function form instead.
 - Empty values (`null`) are skipped. With no values, a sum is `0` and the others show nothing.
 - A function gets the counted rows and returns the text, shown as text, not HTML:

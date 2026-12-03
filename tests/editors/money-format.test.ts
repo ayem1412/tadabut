@@ -47,6 +47,12 @@ describe('parseMoney', () => {
     expect(parseMoney('12.66', { ...plain, decimals: 1 })).toBe(12.7);
   });
 
+  it('rounds a half away from zero, for negative amounts too', () => {
+    expect(parseMoney('-1.005', plain)).toBe(-1.01);
+    expect(parseMoney('-0.125', plain)).toBe(-0.13);
+    expect(parseMoney('0.125', plain)).toBe(0.13);
+  });
+
   it('gives null for nothing or junk', () => {
     expect(parseMoney('', plain)).toBeNull();
     expect(parseMoney('  ', plain)).toBeNull();
