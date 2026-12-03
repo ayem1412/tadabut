@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type Column, fr, Tadabut, type TadabutOptions } from '../../src/index';
-import { mountPoint, settle, waiting } from '../helpers';
+import { goToPage, mountPoint, settle, waiting } from '../helpers';
 
 type Row = { id: number; name: string };
 
@@ -457,5 +457,71 @@ describe('delete() after setData, on the same row', () => {
     expect(ids()).toEqual(['1', '2', '3']);
     expect(rowError()).toBe('second failed');
     expect(onDeleted).not.toHaveBeenCalled();
+  });
+});
+
+describe('delete() on a page nobody has opened yet', () => {
+  const many = (): Row[] =>
+    Array.from({ length: 15 }, (_, i) => ({ id: i + 1, name: `N${i + 1}` }));
+
+  function pages(options: Partial<TadabutOptions<Row>> = {}) {
+    const pending = waiting<void>();
+    const { container, table, dataRows } = setup({
+      data: many(),
+      onDelete: pending.fn,
+      dataTables: { order: [] },
+      ...options,
+    });
+    const rowOf = (id: number) => dataRows().find((tr) => tr.cells[0]?.textContent === String(id));
+
+    return { container, table, pending, rowOf };
+  }
+
+  it('locks the row when its page is shown', () => {
+    const { container, table, rowOf } = pages();
+
+    void table.delete(15);
+    goToPage(container, 1);
+
+    expect(rowOf(15)?.inert).toBe(true);
+    expect(rowOf(15)?.classList.contains('tdb-row-saving')).toBe(true);
+    expect(rowOf(11)?.inert).toBeFalsy();
+    expect(rowOf(11)?.classList.contains('tdb-row-saving')).toBe(false);
+  });
+
+  it('unlocks the row when onDelete fails, and shows the error', async () => {
+    const { container, table, pending, rowOf } = pages();
+
+    void table.delete(15);
+    goToPage(container, 1);
+    pending.reject(new Error('Not allowed'));
+    await settle();
+
+    expect(rowOf(15)?.inert).toBe(false);
+    expect(rowOf(15)?.classList.contains('tdb-row-saving')).toBe(false);
+    expect(container.querySelector('.tdb-row-error-message')?.textContent).toBe('Not allowed');
+  });
+
+  it('takes the row out when onDelete works', async () => {
+    const { container, table, pending, rowOf } = pages();
+
+    void table.delete(15);
+    goToPage(container, 1);
+    pending.resolve();
+    await settle();
+
+    expect(rowOf(15)).toBeUndefined();
+    expect(table.getRow(15)).toBeUndefined();
+  });
+
+  it('keeps the lock when you leave the page and come back', () => {
+    const { container, table, rowOf } = pages();
+
+    void table.delete(15);
+    goToPage(container, 1);
+    goToPage(container, 0);
+    goToPage(container, 1);
+
+    expect(rowOf(15)?.inert).toBe(true);
   });
 });
