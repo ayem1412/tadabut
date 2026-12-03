@@ -5,6 +5,7 @@ import type { NumberTotal, TotalFunction } from '../columns/total';
 import type { AnyEditor } from '../editors/editor';
 import { moneyFormat } from '../editors/money';
 import { formatMoney } from '../editors/money-format';
+import { roundHalfAway } from '../round';
 import type { RowScope } from './scope';
 
 /**
@@ -109,7 +110,7 @@ export function totalValue<Row extends object>(
   }
 
   // So an average is 31.67, not 31.666666666666668, and 0.1 + 0.2 is 0.3.
-  return roundTo(result, editor?.type === 'money' ? moneyFormat(editor).decimals : 2);
+  return roundHalfAway(result, editor?.type === 'money' ? moneyFormat(editor).decimals : 2);
 }
 
 /** What goes under a column, counted from these rows. */
@@ -124,13 +125,6 @@ export function totalText<Row extends object>(
   }
 
   return formatTotal(column, value);
-}
-
-/** Rounds to this many decimals. */
-function roundTo(value: number, decimals: number): number {
-  const factor = 10 ** decimals;
-
-  return Math.round(value * factor) / factor;
 }
 
 /**

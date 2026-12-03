@@ -136,6 +136,24 @@ describe('the kinds of totals', () => {
     expect(footer()).toEqual(['Total', '1000', '1776']);
   });
 
+  it('rounds a half away from zero, for negative totals too', () => {
+    const sums = (values: number[]) => {
+      const { table, footer } = setup([
+        { title: 'Name', prop: 'name' },
+        { title: 'Sum', prop: 'age', total: 'sum' },
+      ]);
+
+      table.setData(values.map((age, i) => ({ ...rows()[i], id: i + 1, age }) as Row));
+
+      return footer()[1];
+    };
+
+    expect(sums([1.005])).toBe('1.01');
+    expect(sums([0.125])).toBe('0.13');
+    expect(sums([-0.125])).toBe('-0.13');
+    expect(sums([-1.005])).toBe('-1.01');
+  });
+
   it('rounds to 2 decimals', () => {
     const { table, footer } = setup([
       { title: 'Name', prop: 'name' },
