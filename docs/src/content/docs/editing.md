@@ -165,7 +165,8 @@ A column you can't edit has no date editor, so for now, show its dates with `ren
 - It saves `'hh:mm'`. With `seconds: true`, the picker shows the seconds and it saves `'hh:mm:ss'`.
 - The cells show `hh:mm` (or `hh:mm:ss`), and sorting uses the real time: `9:05` comes before `14:30`.
 - `min` and `max` are times too. Tadabut throws an error if they aren't real times. Without `seconds`, their seconds are ignored, like in the picker: `min: '08:00:30'` lets 08:00 through. This works the same on `datetime`.
-- A value that isn't a time, like `'25:00'`, shows as it is in the cell, and as empty in the input.
+- A value that isn't a time, like `'25:00'`, shows as it is in the cell, and as empty in the input. A 12-hour time like `'1:30 PM'` isn't a time either: Tadabut doesn't guess, and never reads it as 01:30. Send the time as `'13:30'`.
+- What an ISO time has after the minutes is ignored: a fraction of a second, `Z` or an offset, as in `'14:30:15.000Z'`. Seconds must have 2 digits.
 
 ### Dates with a time
 
@@ -184,7 +185,7 @@ A column you can't edit has no date editor, so for now, show its dates with `ren
 - The rows hold the date in `format`, a space, then the time: `'05/01/2024 14:30'`. With the default ISO `format`, a `T` goes between them instead, as servers send it: `'2024-01-05T14:30'`.
 - `format`, `display` and `seconds` work like for [dates](#dates) and [times](#times). The cells always use a space: `05/01/2024 14:30`.
 - When reading, a `T` and a space both work, and a date with no time counts as midnight.
-- What comes after the seconds is ignored, a time zone too: `'2024-01-05T14:30:00Z'` shows 14:30, as written, not converted to the user's time.
+- A fraction of a second and a time zone are ignored, as for [times](#times): `'2024-01-05T14:30:00Z'` shows 14:30, as written, not converted to the user's time.
 - `min` and `max` are written like the data. Tadabut throws an error if they aren't real, or aren't in `format`.
 - Sorting uses the real date and time, whatever `display` is.
 

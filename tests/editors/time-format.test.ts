@@ -14,9 +14,36 @@ describe('parseTime', () => {
     expect(parseTime('9:05')).toBe('09:05:00');
   });
 
-  it('ignores spaces around, and what comes after the seconds', () => {
+  it('ignores spaces around', () => {
     expect(parseTime(' 14:30 ')).toBe('14:30:00');
+  });
+
+  it('ignores a fraction of a second and a time zone, like in ISO times', () => {
     expect(parseTime('14:30:15.000Z')).toBe('14:30:15');
+    expect(parseTime('14:30:15.5')).toBe('14:30:15');
+    expect(parseTime('14:30Z')).toBe('14:30:00');
+    expect(parseTime('14:30:15+02:00')).toBe('14:30:15');
+    expect(parseTime('14:30:15-0530')).toBe('14:30:15');
+    expect(parseTime('14:30:15+02')).toBe('14:30:15');
+  });
+
+  it('gives null for AM and PM, instead of reading them as 24-hour times', () => {
+    expect(parseTime('1:30 PM')).toBeNull();
+    expect(parseTime('1:30PM')).toBeNull();
+    expect(parseTime('11:30 am')).toBeNull();
+  });
+
+  it('gives null for a seconds field that is not 2 digits', () => {
+    expect(parseTime('12:30:5')).toBeNull();
+    expect(parseTime('12:30:123')).toBeNull();
+  });
+
+  it('gives null for anything else after the time', () => {
+    expect(parseTime('14:30 later')).toBeNull();
+    expect(parseTime('14:30:15.')).toBeNull();
+    expect(parseTime('14:30.5')).toBeNull();
+    expect(parseTime('14:30:15+')).toBeNull();
+    expect(parseTime('14:30:15z')).toBeNull();
   });
 
   it('gives null for times that do not exist', () => {
@@ -54,6 +81,10 @@ describe('parseDateTime', () => {
 
   it('ignores a time zone instead of converting it', () => {
     expect(parseDateTime('2024-01-05T14:30:00.000Z', 'yyyy-mm-dd')).toBe('2024-01-05T14:30:00');
+  });
+
+  it('gives null for a 12-hour time', () => {
+    expect(parseDateTime('05/01/2024 1:30 PM', 'dd/mm/yyyy')).toBeNull();
   });
 
   it('gives null when the date or the time is not real', () => {
