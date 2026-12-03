@@ -105,7 +105,7 @@ const columns: Column<Employee>[] = [
   { prop: 'active', title: 'Active', total: (rows) => `${rows.filter((row) => row.active).length} active` }
   ```
 
-- `Total` goes in the first cell, unless that column has a total of its own. Change it with `texts: { total: 'Somme' }`.
+- `Total` goes in the first cell you can see, so it moves if the first column is hidden (`visible: false`, or hidden later). It isn't shown when that column has a total of its own. Change it with `texts: { total: 'Somme' }`.
 - The totals update by themselves after a search, a page change, a save, an add, a delete or `setData`.
 - TypeScript only allows `sum`, `avg`, `min` and `max` on number columns.
 

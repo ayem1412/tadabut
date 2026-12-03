@@ -327,6 +327,7 @@ export class Tadabut<Row extends object> {
 
     if (this.hasTotals) {
       this.dataTable.on('draw', this.updateTotals);
+      this.dataTable.on('column-visibility', this.updateTotals);
 
       if (this.server === undefined) {
         this.updateTotals();
@@ -1697,11 +1698,15 @@ export class Tadabut<Row extends object> {
   /**
    * Writes every total. Runs after each redraw: search, paging, save, add,
    * delete and `setData` all redraw. With `'selected'`, also after each tick.
-   * With `server`, the totals come from its last reply.
+   * With `server`, the totals come from its last reply. Also runs when a
+   * column is hidden or shown, since `Total` goes in the first column shown.
    */
   private readonly updateTotals = (): void => {
     const fromServer = this.server !== undefined && this.totalRows !== 'selected';
     const rows = fromServer ? [] : this.countedRows();
+    const labelIndex = this.columns.findIndex((_column, index) =>
+      this.dataTable.column(this.dtIndex(index)).visible(),
+    );
 
     this.columns.forEach((column, index) => {
       const cell = this.dataTable.column(this.dtIndex(index)).footer();
@@ -1717,8 +1722,8 @@ export class Tadabut<Row extends object> {
         }
       } else if (column.total !== undefined) {
         cell.replaceChildren(totalText(column, rows));
-      } else if (index === 0) {
-        cell.textContent = this.texts.total;
+      } else {
+        cell.textContent = index === labelIndex ? this.texts.total : '';
       }
     });
   };
