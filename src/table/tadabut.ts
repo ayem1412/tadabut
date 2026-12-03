@@ -136,6 +136,8 @@ export class Tadabut<Row extends object> {
   private newRowIsAuto = false;
   /** Whether Edit closed the auto row in `'single'` mode, so it comes back once that row closes. */
   private autoMadeWay = false;
+  /** Whether `destroy()` ran, so nothing changes the table any more. */
+  private destroyed = false;
 
   /**
    * Builds the table inside `container`, which should be empty.
@@ -357,6 +359,10 @@ export class Tadabut<Row extends object> {
    * @throws With `server`: use `reload()`.
    */
   public setData(rows: readonly Row[]): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.assertClientMode('setData');
     this.forgetRows();
 
@@ -382,6 +388,10 @@ export class Tadabut<Row extends object> {
    * yearSelect.addEventListener('change', () => table.reload());
    */
   public reload(): void {
+    if (this.destroyed) {
+      return;
+    }
+
     if (this.server === undefined) {
       throw new Error('Tadabut: reload() is for server. Use setData() to change the rows.');
     }
@@ -447,6 +457,10 @@ export class Tadabut<Row extends object> {
    * table.insertRow(rowFromServer);
    */
   public insertRow(rows: Row | readonly Row[]): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.assertClientMode('insertRow');
 
     const rowId = this.rowId;
@@ -485,7 +499,7 @@ export class Tadabut<Row extends object> {
    * table.updateRow({ ...table.getRow(1), name: 'Nadia' });
    */
   public updateRow(row: Row): boolean {
-    if (this.rowId === undefined) {
+    if (this.destroyed || this.rowId === undefined) {
       return false;
     }
 
@@ -510,6 +524,10 @@ export class Tadabut<Row extends object> {
    * @throws With `server`: use `reload()`.
    */
   public removeRow(id: string | number): boolean {
+    if (this.destroyed) {
+      return false;
+    }
+
     this.assertClientMode('removeRow');
 
     const found = this.findRow(id);
@@ -599,6 +617,10 @@ export class Tadabut<Row extends object> {
    *   hasn't been displayed yet, or `onEditStart` returned `false`.
    */
   public edit(id: string | number): boolean {
+    if (this.destroyed) {
+      return false;
+    }
+
     const autoMakesWay =
       this.editing.mode === 'single' &&
       this.sessions.size === 0 &&
@@ -689,6 +711,7 @@ export class Tadabut<Row extends object> {
   /** What `add` does, with the cursor moving only when `focus` is on. */
   private openNew(defaults: Partial<Row>, focus: boolean): boolean {
     if (
+      this.destroyed ||
       !this.editable ||
       !this.hasEditor ||
       this.newRow !== undefined ||
@@ -746,16 +769,28 @@ export class Tadabut<Row extends object> {
    * table.select([1, 2]);
    */
   public select(ids: readonly (string | number)[]): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.selection?.set(ids, true);
   }
 
   /** Unselects rows by id. Does nothing without `selection`. */
   public deselect(ids: readonly (string | number)[]): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.selection?.set(ids, false);
   }
 
   /** Unselects every row. Does nothing without `selection`. */
   public clearSelection(): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.selection?.clear();
   }
 
@@ -766,7 +801,7 @@ export class Tadabut<Row extends object> {
    * @returns `false` if no row has this id, or without `currentRow`.
    */
   public setCurrent(id: string | number | null): boolean {
-    return this.currentRow?.set(id) ?? false;
+    return this.destroyed ? false : (this.currentRow?.set(id) ?? false);
   }
 
   /** The highlighted row, as a copy, or `undefined`. Always `undefined` without `currentRow`. */
@@ -790,6 +825,10 @@ export class Tadabut<Row extends object> {
    * onRowClick: (row) => table.toggleDetail(row.id)
    */
   public openDetail(id: string | number): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.rowLines.open(id);
   }
 
@@ -800,6 +839,10 @@ export class Tadabut<Row extends object> {
 
   /** Opens a closed detail, closes an open one, like the ▸ button. Does nothing without `detail`. */
   public toggleDetail(id: string | number): void {
+    if (this.destroyed) {
+      return;
+    }
+
     this.rowLines.toggle(id);
   }
 
@@ -1073,7 +1116,13 @@ export class Tadabut<Row extends object> {
   public async delete(id: string | number): Promise<boolean> {
     const row = this.findRow(id);
 
-    if (!this.editable || row === undefined || this.sessions.has(id) || this.deleting.has(id)) {
+    if (
+      this.destroyed ||
+      !this.editable ||
+      row === undefined ||
+      this.sessions.has(id) ||
+      this.deleting.has(id)
+    ) {
       return false;
     }
 
@@ -1136,7 +1185,7 @@ export class Tadabut<Row extends object> {
    * table.setEditable(user.canEdit);
    */
   public setEditable(editable: boolean): void {
-    if (editable === this.editable) {
+    if (this.destroyed || editable === this.editable) {
       return;
     }
 
@@ -1192,8 +1241,17 @@ export class Tadabut<Row extends object> {
     }
   }
 
-  /** Removes the table. Open rows are closed without saving. */
+  /**
+   * Removes the table. Open rows are closed without saving. Afterwards the
+   * methods that change the table do nothing, and those that answer with a
+   * boolean give `false`. The ones that only read keep answering.
+   */
   public destroy(): void {
+    if (this.destroyed) {
+      return;
+    }
+
+    this.destroyed = true;
     this.server?.abort();
     this.tableEl.removeEventListener('click', this.onClick);
     this.tableEl.removeEventListener('keydown', this.onKeyDown);
