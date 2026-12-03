@@ -22,7 +22,7 @@ export type Texts = {
   readonly keep: string;
   /** Under a row when `onDelete` throws something that isn't an `Error`. */
   readonly deleteFailed: string;
-  /** In the footer's first cell, when that column has no total of its own. */
+  /** In the footer's first visible cell, when that column has no total of its own. */
   readonly total: string;
   /** The label of each row's checkbox, for screen readers. */
   readonly selectRow: string;

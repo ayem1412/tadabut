@@ -47,6 +47,63 @@ function setup(columns: Column<Row>[], options: Partial<TadabutOptions<Row>> = {
 }
 
 describe('the footer', () => {
+  describe('with a hidden first column', () => {
+    const hiddenId: Column<Row>[] = [
+      { title: 'ID', prop: 'id', visible: false },
+      { title: 'Name', prop: 'name' },
+      { title: 'Salary', prop: 'salary', total: 'sum' },
+    ];
+
+    it('puts Total in the first column you can see', () => {
+      const { footer } = setup(hiddenId);
+
+      expect(footer()).toEqual(['Total', '325000']);
+    });
+
+    it('moves Total when the first column is hidden or shown from code', () => {
+      const { table, footer } = setup([
+        { title: 'ID', prop: 'id' },
+        { title: 'Name', prop: 'name' },
+        { title: 'Salary', prop: 'salary', total: 'sum' },
+      ]);
+
+      expect(footer()).toEqual(['Total', '', '325000']);
+
+      table.getApi().column(0).visible(false);
+
+      expect(footer()).toEqual(['Total', '325000']);
+
+      table.getApi().column(0).visible(true);
+
+      expect(footer()).toEqual(['Total', '', '325000']);
+    });
+
+    it("doesn't leave a Total behind in a column that is hidden and shown again", () => {
+      const { table, footer } = setup([
+        { title: 'ID', prop: 'id' },
+        { title: 'Name', prop: 'name' },
+        { title: 'Salary', prop: 'salary', total: 'sum' },
+      ]);
+
+      table.getApi().column(0).visible(false);
+      table.getApi().column(1).visible(false);
+      table.getApi().column(0).visible(true);
+
+      expect(footer().filter((text) => text === 'Total')).toHaveLength(1);
+      expect(footer()).toEqual(['Total', '325000']);
+    });
+
+    it('shows no Total when the first visible column has a total of its own', () => {
+      const { footer } = setup([
+        { title: 'ID', prop: 'id', visible: false },
+        { title: 'Salary', prop: 'salary', total: 'sum' },
+        { title: 'Name', prop: 'name' },
+      ]);
+
+      expect(footer()).toEqual(['325000', '']);
+    });
+  });
+
   it('only exists when a column has a total', () => {
     const { container } = setup([{ title: 'Name', prop: 'name' }]);
 
