@@ -28,6 +28,23 @@ describe('formatMoney', () => {
     expect(formatMoney(null, plain)).toBe('');
   });
 
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 1e21, -1e21])(
+    'shows %s as it is, without a point or decimals after it',
+    (value) => {
+      expect(formatMoney(value, plain)).toBe(String(value));
+    },
+  );
+
+  it.each([-0.001, -0.004, -0, -1e-9])('never shows a minus on zero: %s', (value) => {
+    expect(formatMoney(value, plain)).toBe('0.00');
+    expect(formatMoney(value, { ...plain, decimals: 0 })).toBe('0');
+  });
+
+  it('keeps the minus once the rounded value is not zero', () => {
+    expect(formatMoney(-0.005, plain)).toBe('-0.01');
+    expect(formatMoney(-0.01, plain)).toBe('-0.01');
+  });
+
   it('follows decimals, separator and point', () => {
     expect(formatMoney(12500, { ...plain, decimals: 0 })).toBe('12 500');
     expect(formatMoney(12500.5, german)).toBe('12.500,50');
