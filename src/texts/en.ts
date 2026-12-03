@@ -24,6 +24,7 @@ export const en: Texts = {
   rowsFailed: 'Could not load the rows.',
   required: 'This field is required.',
   patternMismatch: 'Wrong format.',
+  validateFailed: 'Could not check this value.',
   NaN: 'Enter a valid number.',
   tooShort: (min) => `Must be at least ${min} characters.`,
   tooLong: (max) => `Must be at most ${max} characters.`,

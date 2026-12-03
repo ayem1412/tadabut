@@ -88,6 +88,40 @@ describe('saving a row', () => {
     expect(table.isEditing(1)).toBe(true);
   });
 
+  it('does not save, and shows a message, when validate throws', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onSave = vi.fn();
+    const container = mountPoint();
+    const table = new Tadabut(container, {
+      data: rows(),
+      rowId: 'id',
+      columns: [
+        { title: 'ID', prop: 'id' },
+        {
+          title: 'Name',
+          prop: 'name',
+          editor: {
+            type: 'text',
+            validate: () => {
+              throw new TypeError('no items');
+            },
+          },
+        },
+      ],
+      onSave,
+    });
+    table.edit(1);
+
+    expect(await table.save(1)).toBe(false);
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(container.querySelector('.tdb-error')?.textContent).toBe('Could not check this value.');
+    expect(table.isEditing(1)).toBe(true);
+    expect(spy).toHaveBeenCalledWith(new TypeError('no items'));
+
+    spy.mockRestore();
+  });
+
   it('clears the errors once the field is fixed', async () => {
     const { container, table, nameInput } = setup();
     table.edit(1);
