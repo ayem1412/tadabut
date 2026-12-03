@@ -6,7 +6,7 @@ import { addClasses, splitClasses } from '../editors/classes';
 import type { SelectOption } from '../editors/select';
 import { en } from '../texts/en';
 import type { Texts } from '../texts/texts';
-import { checkOptions } from './check-options';
+import { checkOptions, checkUniqueIds } from './check-options';
 import { CurrentRow } from './current-row';
 import { type DefaultOptions, mergeOptions } from './defaults';
 import {
@@ -157,6 +157,7 @@ export class Tadabut<Row extends object> {
    * @throws If a time editor's `min` or `max` isn't a real time.
    * @throws If a datetime editor's `min` or `max` isn't a real date and time in its `format`.
    * @throws If both `data` and `server` are given.
+   * @throws If `data` has the same `rowId` value twice.
    */
   public constructor(container: HTMLElement, given: TadabutOptions<Row>) {
     const options = mergeOptions((new.target as typeof Tadabut).defaults, given);
@@ -357,6 +358,7 @@ export class Tadabut<Row extends object> {
    * are lost. Open details close too.
    *
    * @throws With `server`: use `reload()`.
+   * @throws If two rows have the same `rowId` value. Nothing changes then.
    */
   public setData(rows: readonly Row[]): void {
     if (this.destroyed) {
@@ -364,6 +366,11 @@ export class Tadabut<Row extends object> {
     }
 
     this.assertClientMode('setData');
+
+    if (this.rowId !== undefined) {
+      checkUniqueIds(rows, this.rowId, 'setData');
+    }
+
     this.forgetRows();
 
     this.dataTable

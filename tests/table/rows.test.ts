@@ -195,6 +195,60 @@ describe('insertRow', () => {
   });
 });
 
+describe('ids that repeat', () => {
+  const twice = () => [like({ id: 20 }), like({ id: 21 }), like({ id: 20 })];
+
+  it('throws in the constructor, before building anything', () => {
+    const container = mountPoint();
+
+    expect(() => new Tadabut(container, { data: twice(), rowId: 'id', columns })).toThrow(
+      'Tadabut: data has the id 20 more than once. With rowId, every id must be unique.',
+    );
+    expect(container.querySelector('table')).toBeNull();
+  });
+
+  it('throws in setData, and keeps the rows it had', () => {
+    const { table, names } = setup();
+    const before = names();
+
+    expect(() => table.setData(twice())).toThrow(
+      'Tadabut: setData got the id 20 more than once. With rowId, every id must be unique.',
+    );
+    expect(names()).toEqual(before);
+    expect(table.getData()).toHaveLength(12);
+  });
+
+  it('keeps an open row open when setData throws', () => {
+    const { table } = setup();
+    table.edit(1);
+
+    expect(() => table.setData(twice())).toThrow('id 20');
+    expect(table.isEditing(1)).toBe(true);
+  });
+
+  it('is fine for rows without a rowId, and for ids that differ', () => {
+    expect(
+      () =>
+        new Tadabut(mountPoint(), {
+          data: [like({}), like({})],
+          columns: [{ title: 'Name', prop: 'name' }],
+        }),
+    ).not.toThrow();
+
+    const { table } = setup();
+
+    expect(() => table.setData([like({ id: 1 }), like({ id: 2 })])).not.toThrow();
+  });
+
+  it('tells 1 and "1" apart, like the table does', () => {
+    const { table } = setup();
+
+    expect(() =>
+      table.setData([like({ id: 1 }), like({ id: '1' as unknown as number })]),
+    ).not.toThrow();
+  });
+});
+
 describe('updateRow', () => {
   it('replaces the row with the same id, and updates the cells and totals', () => {
     const { table, names, footer } = setup();

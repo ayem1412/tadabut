@@ -22,10 +22,15 @@ import type { TadabutOptions } from './options';
  * @throws If a date editor's `min` or `max` isn't a real date in its `format`.
  * @throws If a time editor's `min` or `max` isn't a real time.
  * @throws If a datetime editor's `min` or `max` isn't a real date and time in its `format`.
+ * @throws If `data` has the same `rowId` value twice.
  */
 export function checkOptions<Row extends object>(options: TadabutOptions<Row>): void {
   if (options.data !== undefined && options.server !== undefined) {
     throw new Error('Tadabut: use data or server, not both.');
+  }
+
+  if (options.rowId !== undefined) {
+    checkUniqueIds(options.data ?? [], options.rowId, 'data');
   }
 
   if (options.rowId === undefined) {
@@ -142,5 +147,38 @@ export function checkOptions<Row extends object>(options: TadabutOptions<Row>): 
         );
       }
     }
+  }
+}
+
+/**
+ * Throws if two rows have the same `rowId` value. DataTables finds a row by
+ * the first one that matches, so the second would never be reachable.
+ *
+ * @param where What to call the rows in the message: `'data'` or `'setData'`.
+ * @throws If a value of `rowId` is there more than once.
+ */
+export function checkUniqueIds<Row extends object>(
+  rows: readonly Row[],
+  rowId: keyof Row & string,
+  where: 'data' | 'setData',
+): void {
+  const seen = new Set<unknown>();
+
+  for (const row of rows) {
+    const id = row[rowId];
+
+    if (typeof id !== 'string' && typeof id !== 'number') {
+      continue;
+    }
+
+    if (seen.has(id)) {
+      const subject = where === 'data' ? 'data has' : 'setData got';
+
+      throw new Error(
+        `Tadabut: ${subject} the id ${id} more than once. With rowId, every id must be unique.`,
+      );
+    }
+
+    seen.add(id);
   }
 }

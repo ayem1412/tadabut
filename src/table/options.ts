@@ -217,8 +217,9 @@ export type TadabutOptions<Row extends object> = {
   /** The columns, in order. */
   readonly columns: readonly Column<Row>[];
   /**
-   * The field that identifies a row, like `'id'`. Values must be unique.
-   * Required as soon as a column has an `editor`.
+   * The field that identifies a row, like `'id'`. Values must be unique:
+   * `data` and `setData` throw if one repeats. Required as soon as a column
+   * has an `editor`.
    */
   readonly rowId?: keyof Row & string;
   /** How rows are edited. */
