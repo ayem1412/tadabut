@@ -138,6 +138,7 @@ import { defaultMoneyFormat, formatMoney } from 'tadabut';
 - Both take `dd`, `mm` and `yyyy` in any order, with `/`, `-` or `.` between them: `'dd/mm/yyyy'`, `'mm-dd-yyyy'`, `'dd.mm.yyyy'`, and so on. TypeScript catches a typo like `'dd/mm-yyyy'`.
 - `min` and `max` are written in `format` too. Tadabut throws an error if they aren't real dates in that format.
 - Sorting uses the real date, whatever the format. `'12/01/2023'` comes before `'05/01/2024'`.
+- The year always has 4 digits. Old and placeholder dates, like `'0001-01-01'` from a database, are real dates here.
 - A time after the date is dropped: `'2024-01-05T10:30:00'` shows the 5th, and saves as `'2024-01-05'`.
 - A value that isn't a real date in `format`, like `'31/02/2024'`, shows as it is in the cell, so you can see it. The input shows it as empty, and saving turns it into `null`.
 - The picker itself shows the date the way the computer's language does. A French computer shows `05/01/2024` and an American one `01/05/2024`. Browsers don't let a page change that.

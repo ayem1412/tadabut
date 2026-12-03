@@ -43,6 +43,21 @@ describe('parseDate', () => {
     expect(parseDate('29/02/1900', 'dd/mm/yyyy')).toBeNull();
   });
 
+  it('reads years below 100, which JavaScript would move to the 1900s', () => {
+    expect(parseDate('0050-01-01', 'yyyy-mm-dd')).toBe('0050-01-01');
+    expect(parseDate('01/01/0001', 'dd/mm/yyyy')).toBe('0001-01-01');
+    expect(parseDate('31/12/0099', 'dd/mm/yyyy')).toBe('0099-12-31');
+    expect(parseDate('0000-01-01', 'yyyy-mm-dd')).toBe('0000-01-01');
+  });
+
+  it('still knows the leap years of those years', () => {
+    expect(parseDate('29/02/0004', 'dd/mm/yyyy')).toBe('0004-02-29');
+    expect(parseDate('29/02/0400', 'dd/mm/yyyy')).toBe('0400-02-29');
+    expect(parseDate('29/02/0100', 'dd/mm/yyyy')).toBeNull();
+    expect(parseDate('29/02/0050', 'dd/mm/yyyy')).toBeNull();
+    expect(parseDate('31/04/0050', 'dd/mm/yyyy')).toBeNull();
+  });
+
   it('gives null for another format, or no date at all', () => {
     expect(parseDate('2024-01-05', 'dd/mm/yyyy')).toBeNull();
     expect(parseDate('2024/01/05', 'dd/mm/yyyy')).toBeNull();

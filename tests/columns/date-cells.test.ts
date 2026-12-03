@@ -72,6 +72,17 @@ describe('date cells', () => {
     expect(container.querySelector('tbody td')?.textContent).toBe('05/01/2024');
   });
 
+  it('show a date in the years 0001 to 0099 as a date', () => {
+    const container = mountPoint();
+    new Tadabut(container, {
+      data: [{ id: 1, hired: '0001-01-01' }],
+      rowId: 'id',
+      columns: [{ title: 'Hired', prop: 'hired', editor: { type: 'date', display: 'dd/mm/yyyy' } }],
+    });
+
+    expect(container.querySelector('tbody td')?.textContent).toBe('01/01/0001');
+  });
+
   it('show a value that is not a date as it is', () => {
     const container = mountPoint();
     new Tadabut(container, {

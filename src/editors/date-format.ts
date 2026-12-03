@@ -50,7 +50,9 @@ export function parseDate(value: string, format: DateFormat): string | null {
   const day = Number(dd);
 
   // JavaScript quietly turns 31 February into 2 March, so the numbers come back different.
-  const check = new Date(Date.UTC(year, month - 1, day));
+  // setUTCFullYear, since Date.UTC moves the years 0 to 99 into the 1900s.
+  const check = new Date(0);
+  check.setUTCFullYear(year, month - 1, day);
 
   if (
     check.getUTCFullYear() !== year ||

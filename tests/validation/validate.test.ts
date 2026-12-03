@@ -196,6 +196,14 @@ describe('validateValue', () => {
       expect(validateValue(config, '2020-01-01', row)).toBeUndefined();
     });
 
+    it('checks min and max in the years below 100', () => {
+      const config = { type: 'date', min: '0050-01-01', max: '0099-12-31' } as const;
+
+      expect(validateValue(config, '0049-12-31', row)).toBe('Must be on or after 0050-01-01.');
+      expect(validateValue(config, '0050-01-01', row)).toBeUndefined();
+      expect(validateValue(config, '0100-01-01', row)).toBe('Must be on or before 0099-12-31.');
+    });
+
     it('checks max at its edge', () => {
       const config = { type: 'date', max: '2030-12-31' } as const;
 
