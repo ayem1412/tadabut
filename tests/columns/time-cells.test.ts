@@ -63,6 +63,12 @@ describe('time cells', () => {
     expect(cells()).toEqual(['25:00']);
   });
 
+  it('show a 12-hour time as it is, instead of reading 1:30 PM as 01:30', () => {
+    const { cells } = setup([at], { data: [{ id: 1, name: 'A', at: '1:30 PM', when: null }] });
+
+    expect(cells()).toEqual(['1:30 PM']);
+  });
+
   it('sort by the real time, empty first', () => {
     const { names } = setup([at], { dataTables: { order: [[1, 'asc']] } });
 

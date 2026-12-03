@@ -10,8 +10,9 @@ import type { EditorContext, EditorInstance } from './instance';
  * goes between them: `'2024-01-05T14:30'`.
  *
  * When reading, a `T` or a space both work, a date alone counts as midnight,
- * and what comes after the seconds (`.000Z`) is ignored: the time is shown as
- * written, not converted. Anything else shows as empty and saves as `null`.
+ * and a fraction of a second or a time zone (`.000Z`) is ignored: the time is
+ * shown as written, not converted. Anything else, like `PM`, shows as empty
+ * and saves as `null`.
  *
  * @example
  * { type: 'datetime', format: 'dd/mm/yyyy', min: '01/01/2020 08:00' }

@@ -52,6 +52,7 @@ Next, roughly in this order:
 - [ ] Custom editors that can report their own error before saving (a `getError` method), like the number input does for text it can't read
 - [ ] `required` on a checkbox meaning "must be ticked", like in HTML (for "I accept the terms"). Today it does nothing on a checkbox.
 - [ ] Clearing an optional select back to empty (an empty choice at the top of the list)
+- [ ] Reading 12-hour times like `1:30 PM` in time and date-with-time columns. Today they are refused: the cell shows them as they are, and the input stays empty, instead of guessing.
 - [ ] Custom editors whose element is a wrapper, like Select2: a way to put `aria-invalid` and the error's `aria-describedby` on the real input inside, instead of on the wrapper
 - [ ] Choosing which column names a row for screen readers (a column option like `rowName: true`). Today it is always the first visible column.
 - [ ] Using Tadabut without a bundler: a guide with an import map and a CDN
