@@ -4,6 +4,7 @@ import { toDataTables } from '../columns/to-datatables';
 import { type EditableCell, EditSession } from '../editing/session';
 import { addClasses, splitClasses } from '../editors/classes';
 import type { SelectOption } from '../editors/select';
+import { errorText } from '../error-text';
 import { en } from '../texts/en';
 import type { Texts } from '../texts/texts';
 import { checkOptions, checkUniqueIds } from './check-options';
@@ -927,7 +928,7 @@ export class Tadabut<Row extends object> {
         return false;
       }
 
-      newRow.showError(error instanceof Error ? error.message : this.texts.addFailed);
+      newRow.showError(errorText(error, this.texts.addFailed));
       this.focusBack(focused);
       return false;
     }
@@ -1074,7 +1075,7 @@ export class Tadabut<Row extends object> {
         this.cancel(id);
       }
 
-      this.rowLines.showError(id, error instanceof Error ? error.message : this.texts.saveFailed);
+      this.rowLines.showError(id, errorText(error, this.texts.saveFailed));
       this.focusBack(focused);
       return false;
     }
@@ -1154,7 +1155,7 @@ export class Tadabut<Row extends object> {
       this.deleting.delete(id);
       this.setSaving(id, false);
       this.answerNo(id);
-      this.rowLines.showError(id, error instanceof Error ? error.message : this.texts.deleteFailed);
+      this.rowLines.showError(id, errorText(error, this.texts.deleteFailed));
 
       return false;
     }

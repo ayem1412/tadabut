@@ -301,6 +301,20 @@ describe('what it shows', () => {
     expect(lines()).toEqual(["tdb-row-detail: Couldn't load the details."]);
   });
 
+  it.each(['', '  '])(
+    'shows detailFailed when it throws an Error with no text: %j',
+    async (text) => {
+      const { button, lines } = setup({
+        detail: () => Promise.reject(new Error(text)),
+      });
+
+      button().click();
+      await settle();
+
+      expect(lines()).toEqual(["tdb-row-detail: Couldn't load the details."]);
+    },
+  );
+
   it('aborts the signal when closed while loading, and ignores the result', async () => {
     const load = slowDetail();
     const { table, lines } = setup({ detail: load.detail });

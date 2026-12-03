@@ -116,7 +116,7 @@ const table = new Tadabut(container, {
 
 `tooSmall` and `tooLarge` get the limit twice: as a number, and as `text`, written like the input shows it. On a money column, `text` is in the column's money format, so `min: 1000` with `point: ','` gives `1 000,00`. Use `text` to show the limit, and the number if you need to compute with it.
 
-`saveFailed`, `addFailed` and `deleteFailed` only show when `onSave`, `onAdd` or `onDelete` throws something that isn't an `Error`. When it throws an `Error`, its own message is shown. `validateFailed` shows under a field whose own `validate` threw, whatever it threw.
+`saveFailed`, `addFailed` and `deleteFailed` only show when `onSave`, `onAdd` or `onDelete` throws something that isn't an `Error`, or an `Error` with no message, like `new Error()`. When it throws an `Error` with a message, that message is shown. The same goes for `rowsFailed` and `detailFailed`. `validateFailed` shows under a field whose own `validate` threw, whatever it threw.
 
 DataTables' own texts (search, paging, "Showing 1 to 10") are set separately, with `dataTables.language`. See [DataTables settings](#datatables-settings).
 

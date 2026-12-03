@@ -322,6 +322,16 @@ describe('server: errors', () => {
     expect(container.querySelector('.tdb-load-error')).toBeNull();
   });
 
+  it.each(['', '  '])('uses rowsFailed when the Error has no text: %j', async (text) => {
+    const { server, container, table } = await setup({ texts: fr });
+    server.mockRejectedValueOnce(new Error(text));
+
+    table.reload();
+    await settle();
+
+    expect(container.querySelector('.tdb-load-error')?.textContent).toBe(fr.rowsFailed);
+  });
+
   it('shows the message as text, never as HTML', async () => {
     const { server, container, table } = await setup();
     server.mockRejectedValueOnce(new Error('<img src=x onerror=alert(1)>'));

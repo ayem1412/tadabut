@@ -329,6 +329,21 @@ describe('delete()', () => {
     expect(rowError()).toBe('Could not delete.');
   });
 
+  it.each(['', '  '])(
+    'shows deleteFailed when onDelete throws an Error with no text: %j',
+    async (text) => {
+      const { table, rowError } = setup({
+        onDelete: () => {
+          throw new Error(text);
+        },
+      });
+
+      await table.delete(1);
+
+      expect(rowError()).toBe('Could not delete.');
+    },
+  );
+
   it('clears the old error on the next try', async () => {
     let fail = true;
     const { table, container } = setup({

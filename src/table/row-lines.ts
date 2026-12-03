@@ -1,5 +1,6 @@
 import type { Api, ApiRowMethods } from 'datatables.net';
 
+import { errorText } from '../error-text';
 import type { Texts } from '../texts/texts';
 import { rowErrorMessage, setDetailToggle } from './elements';
 import type { ButtonIcons, DetailContent, DetailContext } from './options';
@@ -234,9 +235,7 @@ export class RowLines<Row extends object> {
         return;
       }
 
-      cell.replaceChildren(
-        rowErrorMessage(error instanceof Error ? error.message : this.parts.texts.detailFailed),
-      );
+      cell.replaceChildren(rowErrorMessage(errorText(error, this.parts.texts.detailFailed)));
     }
   }
 

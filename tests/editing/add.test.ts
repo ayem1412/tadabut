@@ -374,6 +374,23 @@ describe('saveNew()', () => {
     expect(newError()).toBe('Could not add.');
   });
 
+  it.each(['', '  '])(
+    'shows addFailed when onAdd throws an Error with no text: %j',
+    async (text) => {
+      const { table, typeName, newError } = setup({
+        onAdd: () => {
+          throw new Error(text);
+        },
+      });
+      table.add();
+      typeName('Zed');
+
+      await table.saveNew();
+
+      expect(newError()).toBe('Could not add.');
+    },
+  );
+
   it('clears the old error on the next try', async () => {
     let fail = true;
     const { table, typeName, newError } = setup({
