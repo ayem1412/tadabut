@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { type Column, fr, Tadabut, type TadabutOptions } from '../../src/index';
+import { totalValue } from '../../src/table/totals';
 import { goToPage, mountPoint, search, type } from '../helpers';
 
 type Row = { id: number; name: string; city: string; age: number; salary: number | null };
@@ -104,6 +105,35 @@ describe('the kinds of totals', () => {
     ]);
 
     expect(footer()).toEqual(['Total', '325', '32', '1000', '25000']);
+  });
+
+  it('finds the smallest and biggest of a very big table', () => {
+    const big = Array.from({ length: 150_000 }, (_, i) => ({ id: i + 1, age: 1000 + (i % 777) }));
+    const column = (total: 'min' | 'max') => ({ title: 'Age', prop: 'age', total }) as const;
+
+    expect(totalValue(column('min'), big)).toBe(1000);
+    expect(totalValue(column('max'), big)).toBe(1776);
+  });
+
+  it('shows the smallest and biggest of a very big table in the footer', () => {
+    const { footer } = setup(
+      [
+        { title: 'Name', prop: 'name' },
+        { title: 'Min', prop: 'age', total: 'min' },
+        { title: 'Max', prop: 'age', total: 'max' },
+      ],
+      {
+        data: Array.from({ length: 150_000 }, (_, i) => ({
+          id: i + 1,
+          name: 'A',
+          city: 'B',
+          age: 1000 + (i % 777),
+          salary: 1,
+        })),
+      },
+    );
+
+    expect(footer()).toEqual(['Total', '1000', '1776']);
   });
 
   it('rounds to 2 decimals', () => {

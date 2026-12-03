@@ -133,7 +133,11 @@ function roundTo(value: number, decimals: number): number {
   return Math.round(value * factor) / factor;
 }
 
-/** `undefined` when there's nothing to average, or no smallest or biggest. */
+/**
+ * `undefined` when there's nothing to average, or no smallest or biggest.
+ * The smallest and biggest are found one value at a time: `Math.min(...values)`
+ * passes every value as an argument, which fails on a big table.
+ */
 function compute(total: NumberTotal, values: readonly number[]): number | undefined {
   const sum = values.reduce((a, b) => a + b, 0);
 
@@ -150,9 +154,9 @@ function compute(total: NumberTotal, values: readonly number[]): number | undefi
       return sum / values.length;
 
     case 'min':
-      return Math.min(...values);
+      return values.reduce((a, b) => Math.min(b, a));
 
     case 'max':
-      return Math.max(...values);
+      return values.reduce((a, b) => Math.max(b, a));
   }
 }
