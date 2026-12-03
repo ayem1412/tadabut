@@ -89,7 +89,7 @@ describe('the rows the table hands out are copies', () => {
       rowId: 'id',
       columns,
       selection: true,
-      server: async () => ({ rows: rows(), count: 3 }),
+      server: async () => ({ rows: rows(), count: 3, totals: { salary: 60 } }),
     });
     await settle();
 

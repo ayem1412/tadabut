@@ -37,6 +37,42 @@ describe('validateValue', () => {
     });
   });
 
+  describe('a validate that throws', () => {
+    const boom = () => {
+      throw new TypeError('no items');
+    };
+
+    it('shows a general message instead of letting the error out', () => {
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      expect(validateValue({ type: 'text', validate: boom }, 'Amina', row)).toBe(
+        'Could not check this value.',
+      );
+      expect(spy).toHaveBeenCalledWith(new TypeError('no items'));
+
+      spy.mockRestore();
+    });
+
+    it('uses the language of the table', () => {
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      expect(validateValue({ type: 'text', validate: boom }, 'Amina', row, fr)).toBe(
+        fr.validateFailed,
+      );
+
+      spy.mockRestore();
+    });
+
+    it("doesn't run when a built-in rule already failed", () => {
+      const validate = vi.fn(boom);
+
+      expect(validateValue({ type: 'text', minLength: 9, validate }, 'Amina', row)).toBe(
+        'Must be at least 9 characters.',
+      );
+      expect(validate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('text', () => {
     it('checks minLength at its edge', () => {
       const config = { type: 'text', minLength: 3 } as const;

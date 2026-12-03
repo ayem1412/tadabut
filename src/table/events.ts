@@ -1,3 +1,4 @@
+import { report } from '../report';
 import type { SaveContext } from './options';
 
 /**
@@ -84,15 +85,5 @@ export class Listeners<Row extends object> {
   /** Removes every listener. */
   public clear(): void {
     this.byName.clear();
-  }
-}
-
-/** Shows an error like an uncaught one, without stopping what called it. */
-function report(error: unknown): void {
-  // jsdom, which the tests run in, has no reportError.
-  if (typeof reportError === 'function') {
-    reportError(error);
-  } else {
-    console.error(error);
   }
 }

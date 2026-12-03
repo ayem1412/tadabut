@@ -25,6 +25,7 @@ export const fr: Texts = {
   rowsFailed: 'Impossible de charger les lignes.',
   required: 'Ce champ est obligatoire.',
   patternMismatch: 'Format incorrect.',
+  validateFailed: 'Impossible de vérifier cette valeur.',
   NaN: 'Saisissez un nombre valide.',
   tooShort: (min) => `Au moins ${min} caractères.`,
   tooLong: (max) => `Au plus ${max} caractères.`,

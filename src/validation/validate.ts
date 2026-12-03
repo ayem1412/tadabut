@@ -4,6 +4,7 @@ import type { AnyEditor } from '../editors/editor';
 import { moneyFormat } from '../editors/money';
 import { formatMoney } from '../editors/money-format';
 import { formatTime, parseTime } from '../editors/time-format';
+import { report } from '../report';
 import { en } from '../texts/en';
 import type { Texts } from '../texts/texts';
 import type { ValidationOptions } from './rules';
@@ -23,7 +24,26 @@ export function validateValue(
     return config.required && config.type !== 'checkbox' ? texts.required : undefined;
   }
 
-  return builtInError(config, value, texts) ?? config.validate?.(value, row);
+  return builtInError(config, value, texts) ?? customError(config, value, row, texts);
+}
+
+/**
+ * Your own `validate`. An error it throws is reported like an uncaught one,
+ * and the field is invalid with a general message, so Save still answers.
+ */
+function customError(
+  config: AnyValidatedEditor,
+  value: NonNullable<unknown>,
+  row: unknown,
+  texts: Texts,
+): string | undefined {
+  try {
+    return config.validate?.(value, row);
+  } catch (error) {
+    report(error);
+
+    return texts.validateFailed;
+  }
 }
 
 /** The rules each built-in editor brings. */

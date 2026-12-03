@@ -42,6 +42,8 @@ export type Texts = {
   readonly required: string;
   /** A text that doesn't match `pattern`. */
   readonly patternMismatch: string;
+  /** Under a field whose own `validate` threw. */
+  readonly validateFailed: string;
   /** The label of the ▸ button, for screen readers. */
   readonly showDetail: string;
   /** Its label while the detail is open. */
