@@ -1,6 +1,6 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { defineComponent, h, nextTick, ref, vShow, withDirectives } from 'vue';
 
 import { type Column, fr, type ServerResponse } from '../../src/index';
 import { Tadabut, TadabutDefaults, type TadabutHandle } from '../../src/vue/index';
@@ -185,6 +185,43 @@ describe('Vue Tadabut', () => {
     expect(div.find('table').exists()).toBe(true);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  it('has one root element, so v-show works on it without a warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const visible = ref(true);
+    const wrapper = mountWith(() =>
+      withDirectives(h(Tadabut<Row>, { data: rows, columns, rowId: 'id', id: 'employees' }), [
+        [vShow, visible.value],
+      ]),
+    );
+    const div = wrapper.find<HTMLElement>('#employees').element;
+
+    expect(div.style.display).toBe('');
+
+    visible.value = false;
+    await nextTick();
+
+    expect(div.style.display).toBe('none');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('keeps the open details inside its own element', async () => {
+    const handle = ref<TadabutHandle<Row>>();
+    const wrapper = mountWith(() =>
+      h(
+        Tadabut<Row>,
+        { ref: handle, data: rows, columns, rowId: 'id' },
+        { detail: ({ row }: { row: Row }) => [h('p', { class: 'lines' }, row.name)] },
+      ),
+    );
+
+    handle.value?.openDetail(1);
+    await flushPromises();
+
+    expect(wrapper.element.children).toHaveLength(1);
+    expect(wrapper.element.querySelector('.lines')).not.toBeNull();
   });
 
   it('rebuilds when the columns change', async () => {

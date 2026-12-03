@@ -91,7 +91,7 @@ They get the same arguments as the options. `onSave`, `onAdd`, `onDelete`, `conf
 
 Yes/no props can be written alone: `<Tadabut selection current-row>` turns both on.
 
-Other attributes, like `class`, `id` or `style`, go on the `<div>` around the table.
+Other attributes, like `class`, `id` or `style`, go on the `<div>` around the table. That `<div>` is the only root element, so `v-show`, `<Transition>` and `<KeepAlive>` work on `<Tadabut>`. The `#detail` slot is drawn inside the table, under its row.
 
 ## When the table rebuilds
 
