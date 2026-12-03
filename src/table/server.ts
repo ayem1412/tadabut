@@ -1,5 +1,6 @@
 import type { AjaxCallback, AjaxData, AjaxResponse } from 'datatables.net';
 import type { Column } from '../columns/column';
+import { errorText } from '../error-text';
 import type { ServerFunction, ServerRequest, ServerResponse } from './options';
 
 /** What the server source needs from its table. */
@@ -79,7 +80,7 @@ export class ServerSource<Row extends object> {
         return;
       }
 
-      this.fail(data, callback, error instanceof Error ? error.message : undefined);
+      this.fail(data, callback, errorText(error));
 
       return;
     }

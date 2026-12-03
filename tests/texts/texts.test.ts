@@ -100,6 +100,25 @@ describe('texts', () => {
     );
   });
 
+  it.each(['', '  '])(
+    'uses saveFailed when onSave throws an Error with no text: %j',
+    async (text) => {
+      const { table, container } = setup({
+        texts: fr,
+        onSave: () => {
+          throw new Error(text);
+        },
+      });
+      table.edit(1);
+
+      await table.save(1);
+
+      expect(container.querySelector('.tdb-row-error-message')?.textContent).toBe(
+        "Impossible d'enregistrer.",
+      );
+    },
+  );
+
   it('uses the loading and load failed texts in selects', async () => {
     let reject!: (error: unknown) => void;
     const { table, container, errors } = setup({
