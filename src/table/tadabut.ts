@@ -346,6 +346,7 @@ export class Tadabut<Row extends object> {
     if (this.server !== undefined) {
       this.dataTable.on('draw', this.afterServerDraw);
     } else {
+      this.dataTable.on('draw', this.lockDeleting);
       this.autoOpen();
     }
   }
@@ -1113,7 +1114,8 @@ export class Tadabut<Row extends object> {
    * Calls `onDelete`, then removes the row. Never asks first: only the
    * Delete button does. With `server`, the page reloads instead.
    *
-   * While `onDelete` runs the row is locked. If it throws, the row stays and
+   * While `onDelete` runs the row is locked, even one on a page that isn't
+   * shown yet: it's locked when its page is. If it throws, the row stays and
    * the error message is shown under it.
    *
    * @returns `true` once the row is removed. `false` if editing is off, the
@@ -1833,6 +1835,18 @@ export class Tadabut<Row extends object> {
     }
 
     this.listeners.emit('rowDoubleClick', { ...row.data() }, event);
+  };
+
+  /**
+   * After a page is drawn without `server`: a row whose `onDelete` is still
+   * running gets its lock again. DataTables builds the row of a page only when
+   * it's first shown, so a row deleted from code before that had no element
+   * to lock. An arrow function, so it can be passed as is.
+   */
+  private readonly lockDeleting = (): void => {
+    for (const id of this.deleting.keys()) {
+      this.setSaving(id, true);
+    }
   };
 
   /**
