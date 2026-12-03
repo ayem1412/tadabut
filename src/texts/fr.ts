@@ -6,7 +6,6 @@ export const fr: Texts = {
   save: 'Enregistrer',
   cancel: 'Annuler',
   delete: 'Supprimer',
-  // A space that can't break, so the "?" never wraps alone.
   deleteQuestion: 'Supprimer cette ligne\u00a0?',
   confirm: 'Oui, supprimer',
   keep: 'Non',
@@ -27,8 +26,8 @@ export const fr: Texts = {
   patternMismatch: 'Format incorrect.',
   validateFailed: 'Impossible de vérifier cette valeur.',
   NaN: 'Saisissez un nombre valide.',
-  tooShort: (min) => `Au moins ${min} caractères.`,
-  tooLong: (max) => `Au plus ${max} caractères.`,
+  tooShort: (min) => `Au moins ${min} ${min <= 1 ? 'caractère' : 'caractères'}.`,
+  tooLong: (max) => `Au plus ${max} ${max <= 1 ? 'caractère' : 'caractères'}.`,
   tooSmall: (_min, text) => `Doit être supérieur ou égal à ${text}.`,
   tooLarge: (_max, text) => `Doit être inférieur ou égal à ${text}.`,
   stepMismatch: (step) => `Doit être un multiple de ${step}.`,

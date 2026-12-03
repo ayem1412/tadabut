@@ -164,4 +164,15 @@ describe('built-in languages', () => {
       expect(texts.timeTooLate('18:00')).toContain('18:00');
     }
   });
+
+  it('say "character" when the number is 1', () => {
+    expect(en.tooShort(1)).toBe('Must be at least 1 character.');
+    expect(en.tooLong(1)).toBe('Must be at most 1 character.');
+    expect(en.tooShort(2)).toBe('Must be at least 2 characters.');
+    expect(en.tooLong(0)).toBe('Must be at most 0 characters.');
+    expect(fr.tooShort(1)).toBe('Au moins 1 caractère.');
+    expect(fr.tooLong(1)).toBe('Au plus 1 caractère.');
+    expect(fr.tooShort(0)).toBe('Au moins 0 caractère.');
+    expect(fr.tooShort(2)).toBe('Au moins 2 caractères.');
+  });
 });
