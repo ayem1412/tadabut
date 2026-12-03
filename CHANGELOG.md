@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.6](https://github.com/ayem1412/tadabut/compare/v1.1.5...v1.1.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* count your own columns in every shape of dataTables.order ([#144](https://github.com/ayem1412/tadabut/issues/144)) ([7f26aea](https://github.com/ayem1412/tadabut/commit/7f26aeacd93a22fd497e311f951e181e29c6dd59))
+* do nothing when a method is called after destroy() ([#148](https://github.com/ayem1412/tadabut/issues/148)) ([c7c0ed7](https://github.com/ayem1412/tadabut/commit/c7c0ed78d878ed53ccfb6df8cce264d93277b856))
+* don't read '1:30 PM' or '12:30:5' as a 24-hour time ([#151](https://github.com/ayem1412/tadabut/issues/151)) ([eb755c0](https://github.com/ayem1412/tadabut/commit/eb755c0efe58e8270d40ce605b000369029143f5))
+* find the smallest and biggest total without a spread, so big tables don't crash ([#153](https://github.com/ayem1412/tadabut/issues/153)) ([dc141dc](https://github.com/ayem1412/tadabut/commit/dc141dce6aa055b554bc83524551da983e0e0d8c))
+* format NaN, Infinity, huge numbers and tiny negatives in money cells ([#155](https://github.com/ayem1412/tadabut/issues/155)) ([6ee6803](https://github.com/ayem1412/tadabut/commit/6ee6803f9d8d0aea1df1f8cd81311428d5f17f21))
+* hand out copies of rows everywhere, and keep copies of the rows given ([#142](https://github.com/ayem1412/tadabut/issues/142)) ([01de09a](https://github.com/ayem1412/tadabut/commit/01de09a155812d4d323ef112c370676bc872618b))
+* let html` take elements and lists of elements ([#147](https://github.com/ayem1412/tadabut/issues/147)) ([c1b06cc](https://github.com/ayem1412/tadabut/commit/c1b06cc38db157df9b65c867bfeea21519d84df8))
+* lock a row deleted from code when its page is first shown ([#152](https://github.com/ayem1412/tadabut/issues/152)) ([e94abca](https://github.com/ayem1412/tadabut/commit/e94abca6de3678cd0935b011eedea4903805754c))
+* put the Total label in the first visible column ([#158](https://github.com/ayem1412/tadabut/issues/158)) ([010de6f](https://github.com/ayem1412/tadabut/commit/010de6fd9c1c91fce1eefab70c294e180548c606))
+* read dates in the years 0000 to 0099 ([#156](https://github.com/ayem1412/tadabut/issues/156)) ([b2e122c](https://github.com/ayem1412/tadabut/commit/b2e122c41e29b4d1c69e9df7b431495698dcd932))
+* round totals and money half away from zero, the same for negatives ([#154](https://github.com/ayem1412/tadabut/issues/154)) ([3201f27](https://github.com/ayem1412/tadabut/commit/3201f27a50f6ba45146ec96321840c8040526a15))
+* show a message when your own validate throws, instead of failing the save ([#149](https://github.com/ayem1412/tadabut/issues/149)) ([cdc98ec](https://github.com/ayem1412/tadabut/commit/cdc98ec34edef69834c25dd9c1a5243a2cfbb836))
+* show the fallback text when an Error has no message ([#157](https://github.com/ayem1412/tadabut/issues/157)) ([3734e17](https://github.com/ayem1412/tadabut/commit/3734e1717a7125c092b4c8baf0f15b69197dfc55))
+* **texts:** use the singular when the length is 1 ([#160](https://github.com/ayem1412/tadabut/issues/160)) ([fd84d1f](https://github.com/ayem1412/tadabut/commit/fd84d1f0bb07a298770b8c27f4442f5dbfff9de2))
+* throw when data or setData has the same id twice ([#150](https://github.com/ayem1412/tadabut/issues/150)) ([2b30382](https://github.com/ayem1412/tadabut/commit/2b3038222c20183e8724599c772a2c3ad8eeab4a))
+* **vue:** give &lt;Tadabut&gt; a single root element so v-show and Transition work ([#159](https://github.com/ayem1412/tadabut/issues/159)) ([5ea2a28](https://github.com/ayem1412/tadabut/commit/5ea2a28519e49a960815ce4153754e2520bfae34))
+
 ## [1.1.5](https://github.com/ayem1412/tadabut/compare/v1.1.4...v1.1.5) (2026-12-02)
 
 
