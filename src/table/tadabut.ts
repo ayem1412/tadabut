@@ -1348,7 +1348,7 @@ export class Tadabut<Row extends object> {
     }
 
     if (this.server === undefined) {
-      row.draw(false);
+      row.draw(data === undefined ? 'page' : false);
       return;
     }
 
