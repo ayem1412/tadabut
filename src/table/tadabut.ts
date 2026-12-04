@@ -487,6 +487,16 @@ export class Tadabut<Row extends object> {
 
     const list = (Array.isArray(rows) ? rows : [rows]) as readonly Row[];
     const seen = new Set<string | number>();
+    const existing =
+      list.length > 1
+        ? new Set<unknown>(
+            this.dataTable
+              .rows()
+              .data()
+              .toArray()
+              .map((row) => row[rowId]),
+          )
+        : undefined;
 
     for (const row of list) {
       const id = row[rowId];
@@ -495,7 +505,9 @@ export class Tadabut<Row extends object> {
         throw new Error(`Tadabut: a row given to insertRow has no "${rowId}".`);
       }
 
-      if (seen.has(id) || this.findRow(id) !== undefined) {
+      const taken = existing === undefined ? this.findRow(id) !== undefined : existing.has(id);
+
+      if (seen.has(id) || taken) {
         throw new Error(`Tadabut: insertRow got the id ${id}, which is already in the table.`);
       }
 
