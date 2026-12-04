@@ -26,6 +26,7 @@ import type {
   TableClassNames,
   TadabutOptions,
 } from './options';
+import { RowFinder } from './row-finder';
 import { RowLines } from './row-lines';
 import type { RowScope, TotalScope } from './scope';
 import { Selection } from './selection';
@@ -119,6 +120,8 @@ export class Tadabut<Row extends object> {
   private readonly onEditStart: TadabutOptions<Row>['onEditStart'];
   /** The lines under each row: details and errors. */
   private readonly rowLines: RowLines<Row>;
+  /** Finds rows by id without testing every row each time. */
+  private readonly rowFinder: RowFinder<Row>;
   /** The last options each select loaded, by field. */
   private readonly loadedOptions = new Map<string, readonly SelectOption<unknown>[]>();
   /** The new row's starting values with `autoAdd`, or `undefined` without it. */
@@ -271,8 +274,11 @@ export class Tadabut<Row extends object> {
       this.applyEditable();
     }
 
+    this.rowFinder = new RowFinder(this.dataTable, this.rowId);
+
     this.rowLines = new RowLines({
       dataTable: this.dataTable,
+      rowFinder: this.rowFinder,
       rowId: this.rowId,
       detail: options.detail,
       texts: this.texts,
@@ -1282,15 +1288,7 @@ export class Tadabut<Row extends object> {
 
   /** The row with this id, or `undefined`. */
   private findRow(id: string | number): ApiRowMethods<Row> | undefined {
-    const rowId = this.rowId;
-
-    if (rowId === undefined) {
-      return undefined;
-    }
-
-    const row = this.dataTable.row((_index, data) => data[rowId] === id);
-
-    return row.any() ? row : undefined;
+    return this.rowFinder.find(id);
   }
 
   /**
@@ -1302,6 +1300,7 @@ export class Tadabut<Row extends object> {
     this.autoMadeWay = false;
     this.deleting.clear();
     this.rowLines.destroy();
+    this.rowFinder.clear();
   }
 
   /**
@@ -1326,6 +1325,7 @@ export class Tadabut<Row extends object> {
 
     this.autoMadeWay = this.autoMadeWay && this.sessions.size > 0;
     this.rowLines.destroy();
+    this.rowFinder.clear();
   }
 
   /**
