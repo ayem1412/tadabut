@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.8](https://github.com/ayem1412/tadabut/compare/v1.1.7...v1.1.8) (2026-12-04)
+
+
+### Bug Fixes
+
+* **texts:** use "Could not load the details." like the other messages ([#177](https://github.com/ayem1412/tadabut/issues/177)) ([437f971](https://github.com/ayem1412/tadabut/commit/437f971ef4fd8a3dba562649b5fd9f83d0ba1645))
+
+
+### Performance Improvements
+
+* let bundlers drop the core when only html or a formatter is imported ([#171](https://github.com/ayem1412/tadabut/issues/171)) ([f4b2eb4](https://github.com/ayem1412/tadabut/commit/f4b2eb4269001471f4f3f68fb77e2cf05af3fca3))
+
 ## [1.1.7](https://github.com/ayem1412/tadabut/compare/v1.1.6...v1.1.7) (2026-12-04)
 
 
