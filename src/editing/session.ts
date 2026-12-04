@@ -16,6 +16,9 @@ export type EditableCell<Row extends object> = {
 /** For unique error ids (`aria-describedby` needs one). */
 let errorCount = 0;
 
+/** How long a typed value rests, in milliseconds, before the selects under it reload. */
+const TYPING_DELAY = 300;
+
 /** Called with a select's field and its options, once they loaded. */
 export type OptionsListener<Row extends object> = (
   prop: keyof Row & string,
@@ -45,6 +48,10 @@ export class EditSession<Row extends object> {
   private readonly dependents: Map<string, (keyof Row & string)[]> = new Map();
   /** Selects whose last options load failed. */
   private readonly loadErrors: Set<keyof Row & string> = new Set();
+  /** The value of each field the last time the selects under it were cleared and reloaded. */
+  private readonly reacted: Map<keyof Row & string, unknown> = new Map();
+  /** Fields whose typed value is waiting to clear and reload the selects under them. */
+  private readonly timers: Map<keyof Row & string, ReturnType<typeof setTimeout>> = new Map();
   /** Set by `Tadabut` while `onSave` runs. */
   public saving = false;
   /** Whether `destroy` ran, so its inputs are gone. */
@@ -90,7 +97,7 @@ export class EditSession<Row extends object> {
           {
             value: this.originalData[column.prop],
             label,
-            onChange: () => this.changed(column.prop),
+            onChange: () => this.typed(column.prop),
           },
           texts,
         );
@@ -109,6 +116,7 @@ export class EditSession<Row extends object> {
     for (const { cell, prop, field } of created) {
       cell.replaceChildren(field.editor.element);
       this.fields.set(prop, field);
+      this.reacted.set(prop, field.editor.getValue());
     }
 
     for (const prop of this.fields.keys()) {
@@ -121,6 +129,13 @@ export class EditSession<Row extends object> {
    * doesn't allow it (an empty number input), so validate before trusting it.
    */
   public getRow(): Row {
+    this.settle();
+
+    return this.readRow();
+  }
+
+  /** Like `getRow`, without waiting for typed values to reload the selects under them. */
+  private readRow(): Row {
     const row = { ...this.originalData } as Record<string, unknown>;
 
     for (const [prop, { editor, config }] of this.fields) {
@@ -188,6 +203,7 @@ export class EditSession<Row extends object> {
   /** Leaves the cells empty; the caller redraws them. Safe to call twice. */
   public destroy(): void {
     this.closed = true;
+    this.clearTimers();
     this.clearErrors();
 
     for (const { editor } of this.fields.values()) {
@@ -197,6 +213,7 @@ export class EditSession<Row extends object> {
     this.fields.clear();
     this.dependents.clear();
     this.loadErrors.clear();
+    this.reacted.clear();
   }
 
   /**
@@ -258,8 +275,69 @@ export class EditSession<Row extends object> {
     }
   }
 
-  /** Country changed: clear region and city, then reload both. */
+  /**
+   * The user changed a field. A select or a checkbox acts at once. Anything
+   * typed waits until the typing stops, so a select under a text field doesn't
+   * clear and reload on every key.
+   */
+  private typed(prop: keyof Row & string): void {
+    if (!this.dependents.has(prop)) {
+      return;
+    }
+
+    this.clearTimer(prop);
+    const type = this.fields.get(prop)?.config.type;
+
+    if (type === 'select' || type === 'checkbox') {
+      this.changed(prop);
+      return;
+    }
+
+    this.timers.set(
+      prop,
+      setTimeout(() => {
+        this.timers.delete(prop);
+        this.changed(prop);
+      }, TYPING_DELAY),
+    );
+  }
+
+  /** Runs every wait for typing to stop now, so the row is what the user sees. */
+  private settle(): void {
+    for (const prop of [...this.timers.keys()]) {
+      this.clearTimer(prop);
+      this.changed(prop);
+    }
+  }
+
+  /** Stops one wait for typing to stop. */
+  private clearTimer(prop: keyof Row & string): void {
+    clearTimeout(this.timers.get(prop));
+    this.timers.delete(prop);
+  }
+
+  /** Stops every wait for typing to stop. */
+  private clearTimers(): void {
+    for (const timer of this.timers.values()) {
+      clearTimeout(timer);
+    }
+
+    this.timers.clear();
+  }
+
+  /**
+   * Country changed: clear region and city, then reload both. Does nothing if
+   * the value is the one the selects under it already match.
+   */
   private changed(prop: keyof Row & string): void {
+    const value = this.fields.get(prop)?.editor.getValue();
+
+    if (this.reacted.has(prop) && Object.is(this.reacted.get(prop), value)) {
+      return;
+    }
+
+    this.reacted.set(prop, value);
+
     const cleared = new Set<keyof Row & string>([prop]);
     this.clearBelow(prop, cleared);
     cleared.delete(prop);
@@ -281,6 +359,7 @@ export class EditSession<Row extends object> {
 
       cleared.add(dependent);
       this.fields.get(dependent)?.editor.setValue(null);
+      this.reacted.set(dependent, null);
       this.clearBelow(dependent, cleared);
     }
   }
@@ -293,7 +372,7 @@ export class EditSession<Row extends object> {
       return;
     }
 
-    const result = await field.editor.load(this.getRow() as Record<string, unknown>);
+    const result = await field.editor.load(this.readRow() as Record<string, unknown>);
 
     if (result === 'cancelled') {
       return;
