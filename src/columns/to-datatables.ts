@@ -105,7 +105,6 @@ export function toDataTables<Row extends object>(
     const sortValue = sortValueOf(column as LooseColumn<Row>);
 
     return {
-      // Passing `width: undefined` would wipe DataTables' default.
       ...defined({
         width: column.width,
         visible: column.visible,
@@ -113,22 +112,15 @@ export function toDataTables<Row extends object>(
         searchable: column.searchable,
         className: column.className,
       }),
-      // DataTables writes the title as HTML, so it's escaped. ariaTitle keeps the
-      // screen reader's label as plain text, or it would read the escapes.
       title: escapeHtml(column.title),
       ariaTitle: column.title,
       data: column.prop,
-      // A row without this field (an added row, an optional field) is an empty
-      // cell. Without it, DataTables shows an alert() box.
       defaultContent: '',
       render: (value: unknown, type: unknown, row: Row) => {
         switch (type) {
           case 'display': {
             const shown = label(value, row);
 
-            // DataTables puts an element in the cell as it is, and a string as HTML.
-            // It reads innerHTML for column widths, which only elements have, so
-            // anything else gets a span around it.
             if (typeof shown === 'string') {
               return escapeHtml(shown);
             }
@@ -144,11 +136,9 @@ export function toDataTables<Row extends object>(
           }
 
           case 'filter':
-            // Both, so searching "12500" finds "12 500.00".
             return `${textOf(label(value, row))} ${asText(value)}`;
 
           default:
-            // sort and type: dates and times as ISO, numbers as numbers
             return sortValue(value);
         }
       },
@@ -225,7 +215,6 @@ function labelOf<Row>(column: LooseColumn<Row>): (value: unknown, row: Row) => s
 
         const dateTime = parseDateTime(value, format);
 
-        // Always a space in the cells, even when the data uses a `T`.
         return dateTime === null ? asText(value) : formatDateTime(dateTime, display, seconds, ' ');
       };
     }
@@ -237,9 +226,15 @@ function labelOf<Row>(column: LooseColumn<Row>): (value: unknown, row: Row) => s
       }
 
       if (typeof editor.options !== 'function') {
-        const options = editor.options;
+        const labels = new Map<unknown, string>();
 
-        return (value) => options.find((option) => option.value === value)?.label ?? asText(value);
+        for (const option of editor.options) {
+          if (!labels.has(option.value)) {
+            labels.set(option.value, option.label);
+          }
+        }
+
+        return (value) => labels.get(value) ?? asText(value);
       }
     }
   }
