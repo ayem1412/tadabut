@@ -106,6 +106,23 @@ describe('column types', () => {
     expect(columns).toHaveLength(3);
   });
 
+  it('rejects the date, time and datetime editors on a number column', () => {
+    const columns: Column<Row>[] = [
+      // @ts-expect-error a date editor on a number column
+      { title: 'ID', prop: 'id', editor: { type: 'date' } },
+      // @ts-expect-error a time editor on a number column
+      { title: 'ID', prop: 'id', editor: { type: 'time' } },
+      // @ts-expect-error a datetime editor on a number column
+      { title: 'ID', prop: 'id', editor: { type: 'datetime' } },
+    ];
+    const times: Column<Row>[] = [
+      { title: 'Hired', prop: 'hiredAt', editor: { type: 'time', min: '08:00' } },
+      { title: 'Hired', prop: 'hiredAt', editor: { type: 'datetime', seconds: true } },
+    ];
+
+    expect([columns, times]).toHaveLength(2);
+  });
+
   it('rejects options that do not fit the editor', () => {
     const columns: Column<Row>[] = [
       // @ts-expect-error min is not a text editor option
