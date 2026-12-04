@@ -5,6 +5,10 @@ import { escapeHtml } from './escape';
  * `${…}` value is escaped, so text from the server never becomes HTML.
  * Returns the element when there's one, or a fragment holding them all.
  *
+ * In `render`, the element is built for every row, not only the rows on the
+ * page. On a big table, set `searchable: false` on the column and
+ * `autoWidth: false` in `dataTables`.
+ *
  * A value can also be an element, a fragment, another `html` template, or an
  * array of those and of text. Elements go in as they are, text is escaped.
  * An element only works where an element can go, not inside an attribute.
