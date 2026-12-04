@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.7](https://github.com/ayem1412/tadabut/compare/v1.1.6...v1.1.7) (2026-12-04)
+
+
+### Performance Improvements
+
+* check the ids of insertRow against one Set, not one table scan per row ([#168](https://github.com/ayem1412/tadabut/issues/168)) ([1333a1f](https://github.com/ayem1412/tadabut/commit/1333a1f6c25ff1528af329f8f4d27703489ce282))
+* **columns:** find a fixed select's labels with a Map, not a search for every cell ([#169](https://github.com/ayem1412/tadabut/issues/169)) ([a3033c6](https://github.com/ayem1412/tadabut/commit/a3033c6f2528003369acce4410bbb6ea84d2858c))
+* **current-row:** look a row up without copying the whole table ([#165](https://github.com/ayem1412/tadabut/issues/165)) ([d49fafe](https://github.com/ayem1412/tadabut/commit/d49fafecc6d7d1c555340d22247dae60ac35ed50))
+* **editing:** wait for typing to stop before reloading a select that depends on a text field ([#163](https://github.com/ayem1412/tadabut/issues/163)) ([47fc6cd](https://github.com/ayem1412/tadabut/commit/47fc6cd823605c86a256d55ff004599c1dbf169d))
+* forget only the removed row after removeRow and delete, not the whole table ([#166](https://github.com/ayem1412/tadabut/issues/166)) ([20c4f6d](https://github.com/ayem1412/tadabut/commit/20c4f6d1b77ae9d51b45a50ebce24edfa838c960))
+* **react:** don't load the rows a second time right after building the table ([#161](https://github.com/ayem1412/tadabut/issues/161)) ([bcf626b](https://github.com/ayem1412/tadabut/commit/bcf626bf340595d5066bdf8f532b49fcf994fabc))
+* redraw only the page, not sort and search again, when Cancel or No puts a row back ([#167](https://github.com/ayem1412/tadabut/issues/167)) ([f1b27f3](https://github.com/ayem1412/tadabut/commit/f1b27f398c78e9d5a9862027297b63cec5786880))
+* remember where each row was found, so one save doesn't scan the table 7 times ([#164](https://github.com/ayem1412/tadabut/issues/164)) ([61b7da7](https://github.com/ayem1412/tadabut/commit/61b7da7a05caefed35b5be01258de684f7e4ccec))
+
 ## [1.1.6](https://github.com/ayem1412/tadabut/compare/v1.1.5...v1.1.6) (2026-12-03)
 
 
