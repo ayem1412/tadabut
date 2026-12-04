@@ -36,10 +36,10 @@
     "dev": "vite",
     "build": "tsdown",
     "test": "vitest",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p tsconfig.node.json",
     "lint": "biome check .",
     "format": "biome check --write . && prettier --write \"docs/src/content/**/*.{md,mdx}\"",
-    "check": "biome ci . && prettier --check \"docs/src/content/**/*.{md,mdx}\" && tsc && vitest run && tsdown"
+    "check": "biome ci . && prettier --check \"docs/src/content/**/*.{md,mdx}\" && tsc && tsc -p tsconfig.node.json && vitest run && tsdown"
   },
   "peerDependencies": {
     "datatables.net": "^3.0.0",
