@@ -223,4 +223,4 @@ When they can't:
 
 **DataTables itself**
 
-`getApi` gives the DataTables API, for anything Tadabut doesn't do, like `table.getApi().order([2, 'desc']).draw()`. Its column numbers are DataTables' own: with `selection` or `detail` they count those columns too, unlike the `order` you give in `dataTables`. Don't add or remove rows through it: that skips Tadabut, so the selection, details and open rows won't know. Use the methods above, or `setData`.
+`getApi` gives the DataTables API, for anything Tadabut doesn't do, like `table.getApi().order([2, 'desc']).draw()`. Its column numbers are DataTables' own: with `selection` or `detail` they count those columns too, unlike the `order` you give in `dataTables`. Don't add or remove rows through it: that skips Tadabut, so the selection, details and open rows won't know. Use the methods above, or `setData`. The type it returns comes from DataTables, so it follows the DataTables version you installed. If DataTables changes its types, your build can break without a new Tadabut version: `getApi` is outside Tadabut's version promise.

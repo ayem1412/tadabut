@@ -453,6 +453,11 @@ export class Tadabut<Row extends object> {
    * DataTables' own, so with `selection` or `detail` they count those
    * columns too, unlike the `order` you give in `dataTables`.
    *
+   * Its type is DataTables' own, so it follows the DataTables version you
+   * have installed. A change in DataTables' types can break your build
+   * without a new Tadabut version: this method is outside Tadabut's semver
+   * promise.
+   *
    * @example
    * table.getApi().order([2, 'desc']).draw();
    */
