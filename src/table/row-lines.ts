@@ -191,6 +191,13 @@ export class RowLines<Row extends object> {
     }
   }
 
+  /** Forgets a row's detail and error after the row left the table. Their lines left with it. */
+  public forget(id: string | number): void {
+    this.details.get(id)?.controller.abort();
+    this.details.delete(id);
+    this.errors.delete(id);
+  }
+
   /** Stops every load still running, and forgets everything. */
   public destroy(): void {
     for (const open of this.details.values()) {

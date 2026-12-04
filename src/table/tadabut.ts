@@ -553,9 +553,7 @@ export class Tadabut<Row extends object> {
     }
 
     found.remove().draw(false);
-    this.rowLines.prune();
-    this.selection?.prune();
-    this.currentRow?.prune();
+    this.forgetRow(id);
 
     return true;
   }
@@ -1182,11 +1180,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.findRow(id)?.remove().draw(false);
-
-    this.rowLines.prune();
-
-    this.selection?.prune();
-    this.currentRow?.prune();
+    this.forgetRow(id);
 
     this.listeners.emit('deleted', data);
 
@@ -1301,6 +1295,13 @@ export class Tadabut<Row extends object> {
     this.deleting.clear();
     this.rowLines.destroy();
     this.rowFinder.clear();
+  }
+
+  /** Forgets what was tied to one row that left the table: its detail, error, tick and highlight. */
+  private forgetRow(id: string | number): void {
+    this.rowLines.forget(id);
+    this.selection?.forget(id);
+    this.currentRow?.forget(id);
   }
 
   /**
