@@ -232,20 +232,9 @@ export function Tadabut<Row extends object>({
   /** The open details React draws into, by key. */
   const [details, setDetails] = useState<ReadonlyMap<number, Detail>>(() => new Map());
 
-  const mode = editing?.mode;
-  const button = editing?.button;
-  const doubleClick = editing?.doubleClick;
-  const tableClass = classNames?.table;
-  const buttonClass = classNames?.button;
-  const editClass = classNames?.edit;
-  const saveClass = classNames?.save;
-  const cancelClass = classNames?.cancel;
-  const deleteClass = classNames?.delete;
-  const confirmClass = classNames?.confirm;
-  const keepClass = classNames?.keep;
-  const selectClass = classNames?.select;
-  const detailClass = classNames?.detail;
-  const currentClass = classNames?.current;
+  /** The options as text, so a new object with the same fields doesn't rebuild the table. */
+  const editingKey = JSON.stringify(editing ?? {});
+  const classNamesKey = JSON.stringify(classNames ?? {});
   const iconsKey = JSON.stringify(icons ?? {});
   const selectionOn = selection === undefined ? undefined : Boolean(selection);
   const checkAll = typeof selection === 'object' ? selection.checkAll : undefined;
@@ -305,25 +294,13 @@ export function Tadabut<Row extends object>({
       autoAdd: autoAddKey === undefined ? undefined : autoAddRef.current,
       columns,
       rowId,
-      editing: { mode, button, doubleClick },
+      editing: JSON.parse(editingKey),
       dataTables,
       texts,
       totalRows,
       selection: selectionOn === undefined ? undefined : selectionOn && { checkAll },
       currentRow,
-      classNames: {
-        table: tableClass,
-        button: buttonClass,
-        edit: editClass,
-        save: saveClass,
-        cancel: cancelClass,
-        delete: deleteClass,
-        confirm: confirmClass,
-        keep: keepClass,
-        select: selectClass,
-        detail: detailClass,
-        current: currentClass,
-      },
+      classNames: JSON.parse(classNamesKey),
       icons: JSON.parse(iconsKey),
       onSave: (row, context) => onSaveRef.current?.(row, context),
       onAdd: (row) => onAddRef.current?.(row),
@@ -378,20 +355,8 @@ export function Tadabut<Row extends object>({
     dataTables,
     texts,
     totalRows,
-    mode,
-    button,
-    doubleClick,
-    tableClass,
-    buttonClass,
-    editClass,
-    saveClass,
-    cancelClass,
-    deleteClass,
-    confirmClass,
-    keepClass,
-    selectClass,
-    detailClass,
-    currentClass,
+    editingKey,
+    classNamesKey,
     iconsKey,
     selectionOn,
     currentRow,
