@@ -73,32 +73,32 @@ texts: { ...fr, save: 'Valider' }
 texts: { edit: 'Bearbeiten', save: 'Speichern', cancel: 'Abbrechen' }
 ```
 
-| Key                           | English                                                                           |
-| ----------------------------- | --------------------------------------------------------------------------------- |
-| `edit`, `save`, `cancel`      | Edit, Save, Cancel                                                                |
-| `delete`                      | Delete                                                                            |
-| `deleteQuestion`              | Delete this row?                                                                  |
-| `confirm`, `keep`             | Yes, delete / No                                                                  |
-| `loading`                     | Loading…                                                                          |
-| `saveFailed`                  | Could not save.                                                                   |
-| `addFailed`                   | Could not add.                                                                    |
-| `deleteFailed`                | Could not delete.                                                                 |
-| `rowsFailed`                  | Could not load the rows. (with `server`)                                          |
-| `total`                       | Total                                                                             |
-| `selectRow`, `selectAll`      | Select row / Select all (the checkboxes' labels, for screen readers)              |
-| `showDetail`, `hideDetail`    | Show details / Hide details (the ▸ button's label, for screen readers)            |
-| `detailLoading`               | Loading… (while a detail loads)                                                   |
-| `detailFailed`                | Couldn't load the details. (when `detail` throws something that isn't an `Error`) |
-| `loadFailed`                  | Could not load the options.                                                       |
-| `required`                    | This field is required.                                                           |
-| `patternMismatch`             | Wrong format.                                                                     |
-| `validateFailed`              | Could not check this value. (when your own `validate` throws)                     |
-| `NaN`                         | Enter a valid number. (text a number input can't read)                            |
-| `tooShort`, `tooLong`         | Must be at least 2 characters.                                                    |
-| `tooSmall`, `tooLarge`        | Must be 18 or more.                                                               |
-| `stepMismatch`                | Must be a multiple of 0.01.                                                       |
-| `tooEarly`, `tooLate`         | Must be on or after 2020-01-01.                                                   |
-| `timeTooEarly`, `timeTooLate` | Must be at or after 08:00.                                                        |
+| Key                           | English                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `edit`, `save`, `cancel`      | Edit, Save, Cancel                                                                 |
+| `delete`                      | Delete                                                                             |
+| `deleteQuestion`              | Delete this row?                                                                   |
+| `confirm`, `keep`             | Yes, delete / No                                                                   |
+| `loading`                     | Loading…                                                                           |
+| `saveFailed`                  | Could not save.                                                                    |
+| `addFailed`                   | Could not add.                                                                     |
+| `deleteFailed`                | Could not delete.                                                                  |
+| `rowsFailed`                  | Could not load the rows. (with `server`)                                           |
+| `total`                       | Total                                                                              |
+| `selectRow`, `selectAll`      | Select row / Select all (the checkboxes' labels, for screen readers)               |
+| `showDetail`, `hideDetail`    | Show details / Hide details (the ▸ button's label, for screen readers)             |
+| `detailLoading`               | Loading… (while a detail loads)                                                    |
+| `detailFailed`                | Could not load the details. (when `detail` throws something that isn't an `Error`) |
+| `loadFailed`                  | Could not load the options.                                                        |
+| `required`                    | This field is required.                                                            |
+| `patternMismatch`             | Wrong format.                                                                      |
+| `validateFailed`              | Could not check this value. (when your own `validate` throws)                      |
+| `NaN`                         | Enter a valid number. (text a number input can't read)                             |
+| `tooShort`, `tooLong`         | Must be at least 2 characters.                                                     |
+| `tooSmall`, `tooLarge`        | Must be 18 or more.                                                                |
+| `stepMismatch`                | Must be a multiple of 0.01.                                                        |
+| `tooEarly`, `tooLate`         | Must be on or after 2020-01-01.                                                    |
+| `timeTooEarly`, `timeTooLate` | Must be at or after 08:00.                                                         |
 
 Screen readers hear the row too: on Amina's row, `edit` is read "Edit Amina", and `selectRow` "Select row Amina". Tadabut adds the text of the row's first visible column. See [Rows](rows.md).
 

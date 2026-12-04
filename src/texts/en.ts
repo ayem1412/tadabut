@@ -16,7 +16,7 @@ export const en: Texts = {
   showDetail: 'Show details',
   hideDetail: 'Hide details',
   detailLoading: 'Loading…',
-  detailFailed: "Couldn't load the details.",
+  detailFailed: 'Could not load the details.',
   loading: 'Loading…',
   saveFailed: 'Could not save.',
   addFailed: 'Could not add.',

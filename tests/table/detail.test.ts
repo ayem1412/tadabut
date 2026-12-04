@@ -298,7 +298,7 @@ describe('what it shows', () => {
     button().click();
     await settle();
 
-    expect(lines()).toEqual(["tdb-row-detail: Couldn't load the details."]);
+    expect(lines()).toEqual(['tdb-row-detail: Could not load the details.']);
   });
 
   it.each(['', '  '])(
@@ -311,7 +311,7 @@ describe('what it shows', () => {
       button().click();
       await settle();
 
-      expect(lines()).toEqual(["tdb-row-detail: Couldn't load the details."]);
+      expect(lines()).toEqual(['tdb-row-detail: Could not load the details.']);
     },
   );
 
