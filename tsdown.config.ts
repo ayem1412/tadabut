@@ -13,6 +13,10 @@ export default defineConfig({
 
   dts: true,
 
+  outputOptions: {
+    comments: { legal: true, annotation: true, jsdoc: false },
+  },
+
   exports: true,
 
   publint: true,
