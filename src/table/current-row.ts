@@ -116,6 +116,14 @@ export class CurrentRow<Row extends object> {
     }
   }
 
+  /** Forgets the highlight if it is on this row, after the row left the table. */
+  public forget(id: string | number): void {
+    if (this.id === id) {
+      this.id = undefined;
+      this.changed(null);
+    }
+  }
+
   /** Tells the user the highlight moved. */
   private changed(row: Row | null): void {
     this.parts.onChange?.(row);
