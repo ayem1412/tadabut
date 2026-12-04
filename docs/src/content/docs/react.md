@@ -104,6 +104,7 @@ export default function Employees() {
 ```
 
 - When `employees` changes, the table updates in place. It doesn't get rebuilt.
+- The rows are only loaded again when `data` is a different array than the one the table was built with. So a mount, or a rebuild, loads them once, not twice. Keep `data` in state (or in `useMemo`) instead of building a new array on every render: a new array means a full reload of every row.
 - `onSave`, `onAdd`, `onDelete`, `confirmDelete`, `onSelect`, `onCurrentChange` and the [events](events.md) can be new functions on every render. The table always calls the latest ones.
 - In `onAdd` and `onDelete`, update your state too, like above. Otherwise the next time `data` changes, the new row disappears, or the deleted one comes back.
 - `totalRows` is a plain string, so writing it inline is fine. Changing it rebuilds the table, to count other rows.

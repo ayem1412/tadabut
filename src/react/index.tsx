@@ -193,6 +193,8 @@ export function Tadabut<Row extends object>({
   const tableRef = useRef<Core<Row>>(null);
   /** The latest rows, so a rebuild doesn't go back to the first ones. */
   const dataRef = useRef(data);
+  /** The rows the table was built with, so the data effect doesn't load them again. */
+  const builtDataRef = useRef(data);
   /** The latest `autoAdd`. Its text is what rebuilds, so a Date in it stays a Date. */
   const autoAddRef = useRef(autoAdd);
   /** The latest `editable`, so a rebuild starts the way it is now. */
@@ -364,6 +366,7 @@ export function Tadabut<Row extends object>({
         : undefined,
     });
     tableRef.current = table;
+    builtDataRef.current = hasServer ? undefined : dataRef.current;
 
     return () => {
       table.destroy();
@@ -402,9 +405,15 @@ export function Tadabut<Row extends object>({
   ]);
 
   useEffect(() => {
-    if (data !== undefined && !hasServer) {
+    if (data === undefined || hasServer) {
+      return;
+    }
+
+    if (data !== builtDataRef.current) {
       tableRef.current?.setData(data);
     }
+
+    builtDataRef.current = data;
   }, [data, hasServer]);
 
   useEffect(() => {

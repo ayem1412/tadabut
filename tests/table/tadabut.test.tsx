@@ -2,7 +2,7 @@ import { act, createRef, StrictMode, useEffect, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type Column, fr, type ServerRequest } from '../../src/index';
+import { type Column, Tadabut as Core, fr, type ServerRequest } from '../../src/index';
 import {
   Tadabut,
   TadabutDefaults,
@@ -90,6 +90,35 @@ describe('React Tadabut', () => {
     expect(namesShown()).toEqual(['Karim']);
   });
 
+  it('does not load the rows again right after the first build', async () => {
+    const setData = vi.spyOn(Core.prototype, 'setData');
+
+    await render(rows);
+
+    expect(setData).not.toHaveBeenCalled();
+    expect(namesShown()).toEqual(['Amina', 'Youness', 'Salma']);
+  });
+
+  it('loads the rows when data is a new array', async () => {
+    await render(rows);
+    const setData = vi.spyOn(Core.prototype, 'setData');
+
+    await render([{ id: 4, name: 'Karim', city: 'Fès' }]);
+
+    expect(setData).toHaveBeenCalledTimes(1);
+    expect(namesShown()).toEqual(['Karim']);
+  });
+
+  it('does not load the rows again after a rebuild', async () => {
+    await render(rows);
+    const setData = vi.spyOn(Core.prototype, 'setData');
+
+    await render(rows, columnsWithCity);
+
+    expect(setData).not.toHaveBeenCalled();
+    expect(namesShown()).toEqual(['Amina', 'Youness', 'Salma']);
+  });
+
   it('leaves the container empty after unmount', async () => {
     await render(rows);
 
@@ -175,7 +204,6 @@ describe('React Tadabut editing', () => {
     await act(async () => {
       root.unmount();
     });
-    // The afterEach unmounts again: give it a fresh root.
     root = createRoot(container);
 
     expect(handle.edit(1)).toBe(false);
@@ -318,7 +346,6 @@ describe('React Tadabut editing', () => {
       { title: 'Name', prop: 'name', total: 'count' },
       { title: 'ID', prop: 'id', total: 'sum' },
     ];
-    // The same object both times, so only totalRows changes.
     const twoPerPage = { pageLength: 2 };
     const footer = () =>
       [...container.querySelectorAll('tfoot th')].map((th) => th.textContent).join(' | ');
@@ -326,7 +353,6 @@ describe('React Tadabut editing', () => {
     await renderWith({ columns: counted, dataTables: twoPerPage });
     expect(footer()).toBe('3 | 6');
 
-    // Sorted by name, so page 1 is Amina (1) and Salma (3).
     await renderWith({ columns: counted, dataTables: twoPerPage, totalRows: 'page' });
     expect(footer()).toBe('2 | 4');
   });
