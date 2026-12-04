@@ -24,7 +24,6 @@ function setup(options: Partial<TadabutOptions<Row>> = {}) {
     currentRow: true,
     onDelete: () => {},
     confirmDelete: false,
-    // Keep the rows in data order.
     dataTables: { order: [] },
     ...options,
   });
@@ -272,5 +271,47 @@ describe('when rows move', () => {
 
     expect(highlighted()).toEqual(['5']);
     expect(onCurrentChange).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('on a big table', () => {
+  /** Counts the times the whole table was asked for, as `rows()` with no selector. */
+  function wholeTableCopies(table: Tadabut<Row>) {
+    const rowsCalls = vi.spyOn(table.getApi(), 'rows');
+
+    return () => rowsCalls.mock.calls.filter((args) => args.length === 0).length;
+  }
+
+  it('does not copy the table when a row is clicked', () => {
+    const { table, click } = setup();
+    const copies = wholeTableCopies(table);
+
+    click(0);
+    click(1);
+    click(1);
+
+    expect(copies()).toBe(0);
+  });
+
+  it('does not copy the table for setCurrent, getCurrent or onCurrentChange', () => {
+    const onCurrentChange = vi.fn();
+    const { table } = setup({ onCurrentChange });
+    const copies = wholeTableCopies(table);
+
+    expect(table.setCurrent(4)).toBe(true);
+    expect(table.getCurrent()?.name).toBe('Row 4');
+    expect(table.setCurrent(null)).toBe(true);
+
+    expect(copies()).toBe(0);
+    expect(onCurrentChange.mock.calls.map(([row]) => row?.id ?? null)).toEqual([4, null]);
+  });
+
+  it('gives onCurrentChange the row that was clicked', () => {
+    const onCurrentChange = vi.fn();
+    const { click } = setup({ onCurrentChange });
+
+    click(2);
+
+    expect(onCurrentChange).toHaveBeenCalledWith({ id: 3, name: 'Row 3' });
   });
 });

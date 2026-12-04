@@ -33,7 +33,6 @@ export class CurrentRow<Row extends object> {
     const rows = this.parts.dataTable.rows({ page: 'current' });
     const data = rows.data().toArray();
 
-    // Same order as `data`, so `nodes[i]` is the `<tr>` of `data[i]`.
     rows
       .nodes()
       .toArray()
@@ -64,11 +63,7 @@ export class CurrentRow<Row extends object> {
       return undefined;
     }
 
-    return this.parts.dataTable
-      .rows()
-      .data()
-      .toArray()
-      .find((row) => this.idFor(row) === this.id);
+    return this.find(this.id);
   }
 
   /** Whether the row with this id is the highlighted one. */
@@ -87,20 +82,22 @@ export class CurrentRow<Row extends object> {
       if (this.id !== undefined) {
         this.id = undefined;
         this.sync();
-        this.changed();
+        this.changed(null);
       }
 
       return true;
     }
 
-    if (!this.exists(id)) {
+    const found = this.find(id);
+
+    if (found === undefined) {
       return false;
     }
 
     if (this.id !== id) {
       this.id = id;
       this.sync();
-      this.changed();
+      this.changed(found);
     }
 
     return true;
@@ -113,15 +110,15 @@ export class CurrentRow<Row extends object> {
 
   /** Forgets the highlighted row once it left the table, after `setData` or a delete. */
   public prune(): void {
-    if (this.id !== undefined && !this.exists(this.id)) {
+    if (this.id !== undefined && this.find(this.id) === undefined) {
       this.id = undefined;
-      this.changed();
+      this.changed(null);
     }
   }
 
   /** Tells the user the highlight moved. */
-  private changed(): void {
-    this.parts.onChange?.(this.get() ?? null);
+  private changed(row: Row | null): void {
+    this.parts.onChange?.(row);
   }
 
   /** The id of a row. */
@@ -129,12 +126,13 @@ export class CurrentRow<Row extends object> {
     return row[this.parts.rowId] as string | number;
   }
 
-  /** Whether a row with this id is in the table. */
-  private exists(id: string | number): boolean {
-    return this.parts.dataTable
-      .rows()
-      .data()
-      .toArray()
-      .some((row) => this.idFor(row) === id);
+  /**
+   * The row with this id, or `undefined`. DataTables looks at one row at a
+   * time and stops copying, so the table isn't turned into an array.
+   */
+  private find(id: string | number): Row | undefined {
+    const row = this.parts.dataTable.row((_index, data) => this.idFor(data) === id);
+
+    return row.any() ? row.data() : undefined;
   }
 }
