@@ -50,7 +50,7 @@ import { footerFor, formatTotal, rowsFor, totalText, totalValue } from './totals
  */
 export class Tadabut<Row extends object> {
   /** The options every table of this class starts with. Set with `extend`, never changed after. */
-  public static readonly defaults: DefaultOptions = Object.freeze({});
+  public static readonly defaults: DefaultOptions = /* @__PURE__ */ Object.freeze({});
 
   /**
    * A new table class that starts with these options. Pages can override any
