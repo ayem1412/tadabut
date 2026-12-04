@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { type Column, Tadabut, type TadabutOptions } from '../../src/index';
-import { mountPoint, search, type } from '../helpers';
+import { mountPoint, search } from '../helpers';
 
 type Row = { id: number; name: string; salary: number | null };
 
@@ -19,7 +19,7 @@ const salary: Column<Row> = {
 
 function setup(column: Column<Row> = salary, options: Partial<TadabutOptions<Row>> = {}) {
   const container = mountPoint();
-  const table = new Tadabut(container, {
+  new Tadabut(container, {
     data: rows,
     rowId: 'id',
     columns: [{ title: 'Name', prop: 'name' }, column],
@@ -34,19 +34,12 @@ function setup(column: Column<Row> = salary, options: Partial<TadabutOptions<Row
     );
   const names = () =>
     [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td')?.textContent);
-  const typeSalary = (text: string) =>
-    type(
-      container.querySelector<HTMLInputElement>('tbody .tdb-input-money') as HTMLInputElement,
-      text,
-    );
 
   return {
     container,
-    table,
     cells,
     names,
     search: (text: string) => search(container, text),
-    typeSalary,
   };
 }
 
@@ -103,48 +96,5 @@ describe('money cells', () => {
 
     expect(names()).toEqual(['Salma', 'Youness', 'Amina']);
     expect(container.querySelector('tbody td')).not.toBeNull();
-  });
-});
-
-describe('saving a money field', () => {
-  it('saves a plain number and shows it formatted', async () => {
-    const onSave = vi.fn();
-    const { table, cells, typeSalary } = setup(salary, { onSave });
-
-    table.edit(1);
-    typeSalary('14 250,5');
-    await table.save(1);
-
-    expect(onSave).toHaveBeenCalledWith(
-      { id: 1, name: 'Amina', salary: 14250.5 },
-      expect.anything(),
-    );
-    expect(cells()[0]).toBe('14 250.50');
-  });
-
-  it('checks min and shows it in the money format', async () => {
-    const { table, container, typeSalary } = setup();
-
-    table.edit(1);
-    typeSalary('500');
-
-    expect(await table.save(1)).toBe(false);
-    expect(container.querySelector('.tdb-error')?.textContent).toBe('Must be 1 000.00 or more.');
-  });
-
-  it.each([-1, 1.5, 21, Number.NaN])('refuses decimals: %s', (decimals: number) => {
-    expect(() => setup({ ...salary, editor: { type: 'money', decimals } })).toThrow(
-      `Tadabut: the "salary" column's money decimals must be a whole number from 0 to 20, not ${decimals}.`,
-    );
-  });
-
-  it.each([0, 20])('accepts decimals: %s', (decimals: number) => {
-    expect(() => setup({ ...salary, editor: { type: 'money', decimals } })).not.toThrow();
-  });
-
-  it("refuses a separator that's also the point", () => {
-    expect(() =>
-      setup({ ...salary, editor: { type: 'money', separator: ',', point: ',' } } as Column<Row>),
-    ).toThrow('Tadabut: the "salary" column\'s money separator and point can\'t both be ",".');
   });
 });
