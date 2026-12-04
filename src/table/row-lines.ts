@@ -4,11 +4,14 @@ import { errorText } from '../error-text';
 import type { Texts } from '../texts/texts';
 import { rowErrorMessage, setDetailToggle } from './elements';
 import type { ButtonIcons, DetailContent, DetailContext } from './options';
+import type { RowFinder } from './row-finder';
 
 /** What the lines under the rows need from the table. */
 export type RowLinesParts<Row extends object> = {
   /** The table. */
   readonly dataTable: Api<Row>;
+  /** Finds a row by its id. */
+  readonly rowFinder: RowFinder<Row>;
   /** The field that identifies a row. Without it, nothing can be shown. */
   readonly rowId?: keyof Row & string;
   /** The user's `detail`, if any. */
@@ -200,15 +203,7 @@ export class RowLines<Row extends object> {
 
   /** The row with this id, or `undefined`. */
   private findRow(id: string | number): ApiRowMethods<Row> | undefined {
-    const rowId = this.parts.rowId;
-
-    if (rowId === undefined) {
-      return undefined;
-    }
-
-    const row = this.parts.dataTable.row((_index, data) => data[rowId] === id);
-
-    return row.any() ? row : undefined;
+    return this.parts.rowFinder.find(id);
   }
 
   /** Waits for `detail`, then puts what it gave, or its error, in the line. */
