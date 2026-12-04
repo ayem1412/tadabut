@@ -58,6 +58,7 @@ import { html } from 'tadabut';
 - Return a new element each time. The same element given to two cells moves from one to the other.
 - Search uses the element's visible text and the raw value. Sorting uses the raw value, like any column.
 - Totals go through `render` too, so the footer can show an element.
+- An element costs a DOM build for every row, not only the rows on the page. DataTables reads the text of every row for the search when the table starts, and it also draws every row once to measure the column widths (`autoWidth`). So `render` runs about twice for each row: 400 times for 200 rows, even with 10 on the page. With tens of thousands of rows that takes a noticeable time at start. For a big table, turn off the search for that column with `searchable: false`, and the width measuring with `dataTables: { autoWidth: false }`. With both, `render` only runs for the rows on the page. Or return text instead of an element, which is much cheaper.
 
 Escaping doesn't protect everything:
 

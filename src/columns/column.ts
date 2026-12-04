@@ -33,6 +33,11 @@ type ColumnFor<Row extends object, Key extends keyof Row & string> = {
    * Search uses its visible text and the raw value; sorting uses the raw
    * value. Totals go through it too.
    *
+   * An element is built for every row, not only the rows on the page: once
+   * for the search text and once to measure the column width. On a big table,
+   * set `searchable: false` on the column and `autoWidth: false` in
+   * `dataTables`, or return text.
+   *
    * @example
    * render: (value) => `${value} MAD`
    *
