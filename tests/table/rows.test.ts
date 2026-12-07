@@ -195,6 +195,40 @@ describe('insertRow', () => {
   });
 });
 
+describe('a table without rowId', () => {
+  const withoutRowId = () =>
+    new Tadabut(mountPoint(), { data: rows(), columns: [{ title: 'Name', prop: 'name' }] });
+
+  it('throws in updateRow, removeRow and insertRow, the same way', () => {
+    const table = withoutRowId();
+
+    expect(() => table.updateRow(like({ name: 'Nadia' }))).toThrow(
+      'Tadabut: rowId is required with updateRow.',
+    );
+    expect(() => table.removeRow(1)).toThrow('Tadabut: rowId is required with removeRow.');
+    expect(() => table.insertRow(like({ id: 13 }))).toThrow(
+      'Tadabut: rowId is required with insertRow.',
+    );
+    expect(table.getData()).toHaveLength(12);
+  });
+
+  it('still answers getRow and getData, which only look', () => {
+    const table = withoutRowId();
+
+    expect(table.getRow(1)).toBeUndefined();
+    expect(table.getData()).toHaveLength(12);
+  });
+
+  it('does nothing, and does not throw, after destroy', () => {
+    const table = withoutRowId();
+
+    table.destroy();
+
+    expect(table.updateRow(like({ name: 'Nadia' }))).toBe(false);
+    expect(table.removeRow(1)).toBe(false);
+  });
+});
+
 describe('ids that repeat', () => {
   const twice = () => [like({ id: 20 }), like({ id: 21 }), like({ id: 20 })];
 

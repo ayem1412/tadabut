@@ -484,12 +484,7 @@ export class Tadabut<Row extends object> {
 
     this.assertClientMode('insertRow');
 
-    const rowId = this.rowId;
-
-    if (rowId === undefined) {
-      throw new Error('Tadabut: rowId is required with insertRow.');
-    }
-
+    const rowId = this.requireRowId('insertRow');
     const list = (Array.isArray(rows) ? rows : [rows]) as readonly Row[];
     const seen = new Set<string | number>();
     const existing =
@@ -527,16 +522,18 @@ export class Tadabut<Row extends object> {
    * fire. An open detail reloads.
    *
    * @returns `false` if no row has this id, or it's being edited or deleted.
+   * @throws If there's no `rowId`.
    *
    * @example
    * table.updateRow({ ...table.getRow(1), name: 'Nadia' });
    */
   public updateRow(row: Row): boolean {
-    if (this.destroyed || this.rowId === undefined) {
+    if (this.destroyed) {
       return false;
     }
 
-    const id = row[this.rowId] as string | number;
+    const rowId = this.requireRowId('updateRow');
+    const id = row[rowId] as string | number;
     const found = this.findRow(id);
 
     if (found === undefined || this.sessions.has(id) || this.deleting.has(id)) {
@@ -554,6 +551,7 @@ export class Tadabut<Row extends object> {
    * `onDeleted` doesn't fire. Its detail closes, and it leaves the selection.
    *
    * @returns `false` if no row has this id, or it's being edited or deleted.
+   * @throws If there's no `rowId`.
    * @throws With `server`: use `reload()`.
    */
   public removeRow(id: string | number): boolean {
@@ -562,6 +560,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.assertClientMode('removeRow');
+    this.requireRowId('removeRow');
 
     const found = this.findRow(id);
 
@@ -1295,6 +1294,15 @@ export class Tadabut<Row extends object> {
     this.tableEl.remove();
 
     this.listeners.clear();
+  }
+
+  /** The `rowId`, or a thrown error naming the method that can't work without it. */
+  private requireRowId(method: string): keyof Row & string {
+    if (this.rowId === undefined) {
+      throw new Error(`Tadabut: rowId is required with ${method}.`);
+    }
+
+    return this.rowId;
   }
 
   /** The row with this id, or `undefined`. */
