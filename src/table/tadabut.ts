@@ -792,27 +792,28 @@ export class Tadabut<Row extends object> {
   }
 
   /**
-   * Selects rows by id. Ids not in the table are skipped. Does nothing
-   * without `selection`.
+   * Selects one row or many by id. Ids not in the table are skipped. Does
+   * nothing without `selection`.
    *
    * @example
+   * table.select(1);
    * table.select([1, 2]);
    */
-  public select(ids: readonly (string | number)[]): void {
+  public select(ids: string | number | readonly (string | number)[]): void {
     if (this.destroyed) {
       return;
     }
 
-    this.selection?.set(ids, true);
+    this.selection?.set(typeof ids === 'object' ? ids : [ids], true);
   }
 
-  /** Unselects rows by id. Does nothing without `selection`. */
-  public deselect(ids: readonly (string | number)[]): void {
+  /** Unselects one row or many by id. Does nothing without `selection`. */
+  public deselect(ids: string | number | readonly (string | number)[]): void {
     if (this.destroyed) {
       return;
     }
 
-    this.selection?.set(ids, false);
+    this.selection?.set(typeof ids === 'object' ? ids : [ids], false);
   }
 
   /** Unselects every row. Does nothing without `selection`. */
@@ -848,32 +849,35 @@ export class Tadabut<Row extends object> {
 
   /**
    * Opens a row's detail under it. "Loading…" shows until `detail` returns.
-   * Does nothing without `detail`, if it's open already, or if the row
-   * isn't in the table.
+   *
+   * @returns `true` if the detail opened. `false` without `detail`, if it's
+   *   open already, or if the row isn't in the table.
    *
    * @example
    * onRowClick: (row) => table.toggleDetail(row.id)
    */
-  public openDetail(id: string | number): void {
-    if (this.destroyed) {
-      return;
-    }
-
-    this.rowLines.open(id);
+  public openDetail(id: string | number): boolean {
+    return this.destroyed ? false : this.rowLines.open(id);
   }
 
-  /** Closes a row's detail, and stops its load if it's still running. Does nothing without `detail`. */
-  public closeDetail(id: string | number): void {
-    this.rowLines.close(id);
+  /**
+   * Closes a row's detail, and stops its load if it's still running.
+   *
+   * @returns `true` if the detail closed. `false` without `detail`, or if
+   *   it wasn't open.
+   */
+  public closeDetail(id: string | number): boolean {
+    return this.rowLines.close(id);
   }
 
-  /** Opens a closed detail, closes an open one, like the ▸ button. Does nothing without `detail`. */
-  public toggleDetail(id: string | number): void {
-    if (this.destroyed) {
-      return;
-    }
-
-    this.rowLines.toggle(id);
+  /**
+   * Opens a closed detail, closes an open one, like the ▸ button.
+   *
+   * @returns `true` if the detail opened or closed. `false` without `detail`,
+   *   or if the row isn't in the table.
+   */
+  public toggleDetail(id: string | number): boolean {
+    return this.destroyed ? false : this.rowLines.toggle(id);
   }
 
   /** Whether a row's detail is open, or loading. Always `false` without `detail`. */
@@ -910,7 +914,9 @@ export class Tadabut<Row extends object> {
    * and the error message is shown under it.
    *
    * @returns `true` once the row is added. `false` if there's no new row, a
-   *   field is invalid, it's already saving, or `onAdd` threw.
+   *   field is invalid (its error is already shown), it's already saving, or
+   *   `onAdd` threw (its message is shown under the row). `false` doesn't say
+   *   which: a result that does is planned for the next major version.
    * @throws If the saved row has no `rowId` value.
    * @throws If the saved row's id is already in the table. Not with `server`.
    */
@@ -1049,7 +1055,11 @@ export class Tadabut<Row extends object> {
    * `onSave` runs the row is locked. If it throws, the row stays open and
    * the error message is shown under it. The table only changes on success.
    *
-   * @returns `true` once the row is saved and closed.
+   * @returns `true` once the row is saved and closed. `false` if the row isn't
+   *   open or is already saving, a field is invalid (its error is already
+   *   shown), `onSave` threw (its message is shown under the row), or the row
+   *   was closed while `onSave` ran. `false` doesn't say which: a result that
+   *   does is planned for the next major version.
    * @throws If `onSave` returns a row with a different `rowId` value.
    */
   public async save(id: string | number): Promise<boolean> {

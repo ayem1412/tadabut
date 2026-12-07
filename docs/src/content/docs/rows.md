@@ -131,8 +131,8 @@ await table.saveNew(); // validate it and call onAdd
 table.cancelNew(); // throw the new row away
 table.isAdding(); // true while the new row is open
 
-table.select([1, 2]); // tick rows 1 and 2
-table.deselect([2]); // untick row 2
+table.select([1, 2]); // tick rows 1 and 2 (select(1) ticks one)
+table.deselect([2]); // untick row 2 (deselect(2) works too)
 table.clearSelection(); // untick every row
 table.isSelected(1); // true while row 1 is ticked
 table.getSelected(); // the ticked rows
@@ -142,9 +142,9 @@ table.setCurrent(null); // highlight nothing
 table.isCurrent(3); // true while row 3 is highlighted
 table.getCurrent(); // the highlighted row, or undefined
 
-table.openDetail(1); // open row 1's detail
-table.closeDetail(1); // close it
-table.toggleDetail(1); // open it if closed, close it if open
+table.openDetail(1); // open row 1's detail, true if it opened
+table.closeDetail(1); // close it, true if it closed
+table.toggleDetail(1); // open it if closed, close it if open, true if either happened
 table.isDetailOpen(1); // true while it's open, or loading
 
 table.setEditable(false); // turn editing off, see Turning editing off
@@ -156,7 +156,7 @@ See [Reading and changing rows](#reading-and-changing-rows) for `getData`, `inse
 
 `edit` returns `true` if editing started. It returns `false` when the row doesn't exist, it's already open, another row is open in `'single'` mode, no column has an editor, `onEditStart` returned `false`, or the row is on a page that hasn't been shown yet. DataTables only builds a row's cells once it's shown, so go to that page first.
 
-`save` returns a promise of `true` if the row was saved and closed, `false` if it wasn't: a field is invalid, `onSave` failed, the row isn't being edited, or it's already saving.
+`save` returns a promise of `true` if the row was saved and closed, `false` if it wasn't: a field is invalid (its error is already shown), `onSave` failed (its message is shown under the row), the row isn't being edited, it's already saving, or it was closed while `onSave` ran. `false` doesn't say which of these it was.
 
 `cancel` does nothing if the row isn't being edited, or while it's saving.
 
@@ -164,7 +164,9 @@ See [Reading and changing rows](#reading-and-changing-rows) for `getData`, `inse
 
 `add` returns `true` if the new row opened, `false` if one is already open, no column has an editor, or a row is being edited in `'single'` mode. `saveNew` works like `save`, and throws if the saved row has no id, or an id that's already in the table. `cancelNew` does nothing while `onAdd` runs.
 
-`select` skips ids that aren't in the table. `onSelect` is only called when something really changed. `getSelected` gives the rows in the order they were added, including rows hidden by the search or on other pages. Without `selection`, these do nothing, and `getSelected` gives `[]`. The detail methods do nothing without `detail`, and `isDetailOpen` gives `false`.
+`select` skips ids that aren't in the table. `onSelect` is only called when something really changed. `getSelected` gives the rows in the order they were added, including rows hidden by the search or on other pages. Without `selection`, these do nothing, and `getSelected` gives `[]`.
+
+`openDetail` returns `true` if the detail opened, and `false` if it's already open, the row isn't in the table, or there's no `detail`. `closeDetail` returns `true` if the detail closed, and `false` if it wasn't open. `toggleDetail` returns `true` if it opened or closed it. So `if (!table.openDetail(id))` works. Without `detail` they all return `false`, and `isDetailOpen` gives `false` too.
 
 `setCurrent` never removes the highlight from the row you give it, unlike a click. It returns `false` if no row has that id, or without `currentRow`. `onCurrentChange` is only called when the highlight really moved. `getCurrent` gives a copy.
 
