@@ -117,3 +117,25 @@ export default function Employees() {
 - There is no `setData` on the ref. To change the rows, change `data`.
 - `autoAdd={{ country: 'MA' }}` inline is fine: only new values rebuild the table.
 - There is no `setEditable` on the ref either: change `editable`. It doesn't rebuild the table, so ticks, details and the page stay.
+
+## Next.js
+
+`tadabut/react` starts with `'use client'`, so it counts as a Client Component in the App Router. You can import `<Tadabut>` in a file of your own without adding the directive to it first.
+
+A Server Component can't pass functions to a Client Component. `onSave`, `onAdd`, `onDelete` and most columns' `render` and `validate` are functions. So put the table in a Client Component of your own, with `'use client'` at the top, and give it the rows as props:
+
+```tsx
+'use client';
+
+import 'datatables.net-dt';
+
+import { Tadabut } from 'tadabut/react';
+
+export function EmployeeTable({ employees }: { employees: Employee[] }) {
+  return (
+    <Tadabut data={employees} columns={columns} rowId="id" onSave={(row) => saveEmployee(row)} />
+  );
+}
+```
+
+Then use `<EmployeeTable employees={employees} />` in your page, with the rows loaded there. This was not run in a real Next.js app yet.
