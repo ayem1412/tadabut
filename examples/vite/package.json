@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "datatables.net-dt": "^3.1.6",
-    "tadabut": "^1.1.5"
+    "tadabut": "^1.2.0"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
