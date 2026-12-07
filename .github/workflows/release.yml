@@ -7,9 +7,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   release-please:
+    needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
     steps:
@@ -22,19 +31,18 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write
+    env:
+      CI: true
     steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
       - run: npm install -g npm@latest
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - run: pnpm build
       - run: pnpm pack --pack-destination "$RUNNER_TEMP"
       - run: npm stage publish ./tadabut-*.tgz
         working-directory: ${{ runner.temp }}

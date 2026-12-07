@@ -1,0 +1,67 @@
+name: Weekly
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      mutate:
+        description: Only mutate these files, for example src/round.ts. Empty means all of src.
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  oldest-peers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm add -D datatables.net@3.0.0 datatables.net-dt@3.0.0 datatables.net-bs5@3.0.0 react@19.0.0 react-dom@19.0.0 vue@3.5.0
+      - run: pnpm exec vitest run
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: pnpm exec vitest run
+      - run: pnpm exec tsdown --no-attw --no-publint
+      - run: node scripts/ssr-smoke.mjs
+
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v4
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-${{ github.run_id }}
+          restore-keys: stryker-
+      - name: Run Stryker
+        env:
+          MUTATE: ${{ inputs.mutate }}
+        run: |
+          args=()
+          if [ -n "$MUTATE" ]; then
+            args=(--mutate "$MUTATE")
+          fi
+          pnpm exec stryker run "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation

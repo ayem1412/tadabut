@@ -79,15 +79,12 @@ const overBudget = budgeted > BUDGET;
 const verdict = `${overBudget ? 'Over' : 'Within'} the budget: { Tadabut } is ${bytes(budgeted)} of ${bytes(BUDGET)} bytes gzip.`;
 
 const width = Math.max(...results.map((row) => row.label.length));
-const lines = [
-  `${'Import'.padEnd(width)}  ${'Minified'.padStart(9)}  ${'gzip'.padStart(8)}  ${'brotli'.padStart(8)}`,
-];
-for (const row of results) {
-  lines.push(
+const header = `${'Import'.padEnd(width)}  ${'Minified'.padStart(9)}  ${'gzip'.padStart(8)}  ${'brotli'.padStart(8)}`;
+const lines = results.map(
+  (row) =>
     `${row.label.padEnd(width)}  ${bytes(row.minified).padStart(9)}  ${bytes(row.gzip).padStart(8)}  ${bytes(row.brotli).padStart(8)}`,
-  );
-}
-console.log(`\n${lines.join('\n')}\n\n${overBudget ? '✗' : '✓'} ${verdict}\n`);
+);
+console.log(`\n${[header, ...lines].join('\n')}\n\n${overBudget ? '✗' : '✓'} ${verdict}\n`);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   const markdown = [
