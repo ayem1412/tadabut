@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, vShow, withDirectives } from 'vue';
 
 import { type Column, fr, type ServerResponse } from '../../src/index';
-import { Tadabut, TadabutDefaults, type TadabutHandle } from '../../src/vue/index';
+import {
+  Tadabut,
+  TadabutDefaults,
+  type TadabutHandle,
+  type TadabutSlots,
+} from '../../src/vue/index';
 import { type } from '../helpers';
 
 type Row = { id: number; name: string; city: string };
@@ -274,6 +279,85 @@ describe('Vue Tadabut', () => {
     expect(wrapper.find('.lines').exists()).toBe(false);
   });
 
+  it('gives the #detail slot the signal, aborted when the detail closes', async () => {
+    const handle = ref<TadabutHandle<Row>>();
+    const signals: AbortSignal[] = [];
+    mountWith(() =>
+      h(
+        Tadabut<Row>,
+        { ref: handle, data: rows, columns, rowId: 'id' },
+        {
+          detail: ({ row, signal }: { row: Row; signal: AbortSignal }) => {
+            signals.push(signal);
+
+            return [h('p', { class: 'lines' }, row.name)];
+          },
+        },
+      ),
+    );
+
+    handle.value?.openDetail(1);
+    await flushPromises();
+
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(false);
+
+    handle.value?.closeDetail(1);
+    await flushPromises();
+
+    expect(signals[0]?.aborted).toBe(true);
+  });
+
+  it('adds and removes the ▸ column when the #detail slot comes and goes', async () => {
+    const admin = ref(false);
+    const handle = ref<TadabutHandle<Row>>();
+    const wrapper = mountWith(() =>
+      h(
+        Tadabut<Row>,
+        { ref: handle, data: rows, columns, rowId: 'id' },
+        admin.value
+          ? { detail: ({ row }: { row: Row }) => [h('p', { class: 'lines' }, row.name)] }
+          : {},
+      ),
+    );
+
+    expect(wrapper.find('.tdb-detail-toggle').exists()).toBe(false);
+
+    admin.value = true;
+    await flushPromises();
+
+    expect(wrapper.findAll('.tdb-detail-toggle')).toHaveLength(3);
+
+    await wrapper.find('.tdb-detail-toggle').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('.lines').text()).toBe('Amina');
+
+    admin.value = false;
+    await flushPromises();
+
+    expect(wrapper.find('.tdb-detail-toggle').exists()).toBe(false);
+    expect(wrapper.find('.lines').exists()).toBe(false);
+    expect(namesShown(wrapper)).toEqual(['Amina', 'Youness', 'Salma']);
+  });
+
+  it('does not rebuild when the #detail slot is still there', async () => {
+    const count = ref(0);
+    const wrapper = mountWith(() =>
+      h(
+        Tadabut<Row>,
+        { data: rows, columns, rowId: 'id', 'data-count': count.value },
+        { detail: ({ row }: { row: Row }) => [h('p', row.name)] },
+      ),
+    );
+    const table = wrapper.find('table').element;
+
+    count.value = 1;
+    await flushPromises();
+
+    expect(wrapper.find('table').element).toBe(table);
+  });
+
   it('gives the core methods through the template ref', () => {
     const handle = ref<TadabutHandle<Row>>();
     mountWith(() => h(Tadabut<Row>, { ref: handle, data: rows, columns, rowId: 'id' }));
@@ -366,6 +450,8 @@ describe('Vue TadabutDefaults', () => {
   });
 });
 
+type DetailSlot = NonNullable<TadabutSlots<Row>['detail']>;
+
 describe('Vue Tadabut types', () => {
   it('knows the row type, in props and events', () => {
     // Never run: only type-checked.
@@ -382,6 +468,18 @@ describe('Vue Tadabut types', () => {
           row.age;
         },
       });
+    };
+
+    expect(check).toBeTypeOf('function');
+  });
+
+  it('gives the #detail slot the row and the signal', () => {
+    const check = () => {
+      const slot: DetailSlot = ({ row, signal }) => [h('p', `${row.name}${signal.aborted}`)];
+      // @ts-expect-error the slot gets a signal, not a context object
+      const wrong: DetailSlot = ({ context }) => [h('p', `${context}`)];
+
+      return [slot, wrong];
     };
 
     expect(check).toBeTypeOf('function');

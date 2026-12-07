@@ -26,6 +26,7 @@ import {
   type InjectionKey,
   inject,
   onBeforeUnmount,
+  onBeforeUpdate,
   onMounted,
   type PropType,
   type PublicProps,
@@ -42,6 +43,7 @@ import {
 import {
   Tadabut as Core,
   type DefaultOptions,
+  type DetailContext,
   type SaveContext,
   type ServerFunction,
   type TadabutOptions,
@@ -185,10 +187,15 @@ export type TadabutSlots<Row extends object> = {
    * can load their own data. It's drawn again after the row is saved. Needs
    * `rowId`.
    *
+   * It gets the row and the `signal` of the detail: aborted when the detail
+   * closes, when its row goes away, or when the table is destroyed. Pass it
+   * to `fetch`. Adding or removing the slot, with `v-if`, adds or removes
+   * the ▸ column, and rebuilds the table.
+   *
    * @example
-   * <template #detail="{ row }"><OrderLines :order-id="row.id" /></template>
+   * <template #detail="{ row, signal }"><OrderLines :order-id="row.id" :signal="signal" /></template>
    */
-  detail?: (props: { row: Row }) => VNode[];
+  detail?: (props: { row: Row } & DetailContext) => VNode[];
 };
 
 /** Everything Vue's tools need to know about one `<Tadabut>`. */
@@ -227,6 +234,8 @@ type Detail<Row> = {
   readonly element: HTMLDivElement;
   /** The row, as the core gave it. */
   readonly row: Row;
+  /** Aborted when the detail closes. The slot gets it too. */
+  readonly signal: AbortSignal;
 };
 
 /**
@@ -253,8 +262,8 @@ function setup<Row extends object>(
   let nextKey = 0;
   /** The open details the slot is drawn into, by key. */
   const details = shallowRef<ReadonlyMap<number, Detail<Row>>>(new Map());
-  /** Read once: the slot's presence isn't reactive. */
-  const hasDetail = slots.detail !== undefined;
+  /** Whether the table was built with the slot. Checked again before each render. */
+  let hasDetail = slots.detail !== undefined;
 
   /** The rows without Vue's proxies, which DataTables doesn't need. */
   const plainRows = (rows: readonly Row[]): Row[] => toRaw(rows).map((row) => toRaw(row));
@@ -312,7 +321,11 @@ function setup<Row extends object>(
             const key = nextKey++;
             const element = document.createElement('div');
 
-            details.value = new Map(details.value).set(key, { element, row });
+            details.value = new Map(details.value).set(key, {
+              element,
+              row,
+              signal: context.signal,
+            });
 
             context.signal.addEventListener(
               'abort',
@@ -331,6 +344,13 @@ function setup<Row extends object>(
   };
 
   onMounted(build);
+
+  onBeforeUpdate(() => {
+    if ((slots.detail !== undefined) !== hasDetail) {
+      hasDetail = !hasDetail;
+      build();
+    }
+  });
 
   onBeforeUnmount(() => {
     table?.destroy();
@@ -415,8 +435,8 @@ function setup<Row extends object>(
 
   return () =>
     h('div', { ...attrs, ref: container }, [
-      ...[...details.value].map(([key, { element, row }]) =>
-        h(Teleport, { to: element, key }, slots.detail?.({ row }) ?? []),
+      ...[...details.value].map(([key, { element, row, signal }]) =>
+        h(Teleport, { to: element, key }, slots.detail?.({ row, signal }) ?? []),
       ),
     ]);
 }
@@ -434,7 +454,8 @@ function setup<Row extends object>(
  * `icons` can be written inline: they're compared by value. The callbacks
  * can change freely: the latest one is always called.
  *
- * Whether there's a `#detail` slot is read once, when the table is built.
+ * Adding or removing the `#detail` slot, like `<template v-if="x" #detail>`,
+ * rebuilds the table too, so the ▸ column comes and goes.
  */
 export const Tadabut: TadabutComponent = defineComponent({
   // biome-ignore lint/style/useVueMultiWordComponentNames: no HTML element will ever be called "Tadabut", and it's the name people import.
