@@ -41,7 +41,7 @@ const table = new Tadabut(container, {
 
 Columns are counted from 0, in the order of your `columns`. The Edit button column always comes last, so it never moves your columns.
 
-With `selection` or `detail`, Tadabut adds a column at the start. `order` and `orderFixed` still count from your own columns, so `orderFixed: [[1, 'desc']]` means your second column. Any other setting that takes a column number, like `searchCols`, is DataTables' own: it counts the added columns too, so add one for the checkbox column (`selection`) and one for the ▸ column (`detail`), if you use them. `table.getApi()` is DataTables' own as well.
+With `selection` or `detail`, Tadabut adds a column at the start. `order`, `orderFixed` and `searchCols` still count from your own columns, so `orderFixed: [[1, 'desc']]` means your second column. Any other setting that takes a column number is DataTables' own: it counts the added columns too. `table.getApi()` is DataTables' own as well.
 
 Five settings aren't allowed, because Tadabut controls them:
 

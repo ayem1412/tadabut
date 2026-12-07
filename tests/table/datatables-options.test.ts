@@ -315,3 +315,56 @@ describe('orderFixed with selection or detail', () => {
     expect(idsWith(undefined, { selection: true })).toEqual([1, 2, 3]);
   });
 });
+
+describe('searchCols with selection or detail', () => {
+  type Person = { id: number; name: string; age: number };
+
+  const people: Person[] = [
+    { id: 1, name: 'bob', age: 30 },
+    { id: 2, name: 'ann', age: 10 },
+    { id: 3, name: 'cat', age: 20 },
+  ];
+
+  function idsWith(
+    searchCols: DataTablesSettings['searchCols'],
+    extras: { selection?: boolean; detail?: boolean } = {},
+  ) {
+    const table = new Tadabut(mountPoint(), {
+      data: people,
+      rowId: 'id',
+      columns: [
+        { title: 'ID', prop: 'id' },
+        { title: 'Name', prop: 'name' },
+        { title: 'Age', prop: 'age' },
+      ],
+      ...(extras.selection && { selection: true }),
+      ...(extras.detail && { detail: (row: Person) => row.name }),
+      dataTables: { searchCols },
+    });
+
+    return table
+      .getApi()
+      .rows({ search: 'applied' })
+      .data()
+      .toArray()
+      .map((row: Person) => row.id);
+  }
+
+  const searchName = [undefined, { search: 'an' }] as unknown as DataTablesSettings['searchCols'];
+
+  it('counts from your own columns without them', () => {
+    expect(idsWith(searchName)).toEqual([2]);
+  });
+
+  it.each<[string, { selection?: boolean; detail?: boolean }]>([
+    ['selection', { selection: true }],
+    ['detail', { detail: true }],
+    ['selection and detail', { selection: true, detail: true }],
+  ])('counts from your own columns with %s', (_, extras) => {
+    expect(idsWith(searchName, extras)).toEqual([2]);
+  });
+
+  it("doesn't change anything when searchCols is left out", () => {
+    expect(idsWith(undefined, { selection: true })).toEqual([1, 2, 3]);
+  });
+});

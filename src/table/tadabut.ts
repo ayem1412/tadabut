@@ -263,6 +263,10 @@ export class Tadabut<Row extends object> {
       ...options.dataTables,
       ...(this.offset > 0 && { order: shiftOrder(options.dataTables?.order, this.offset) }),
       ...(this.offset > 0 &&
+        options.dataTables?.searchCols !== undefined && {
+          searchCols: shiftSearchCols(options.dataTables.searchCols, this.offset),
+        }),
+      ...(this.offset > 0 &&
         options.dataTables?.orderFixed !== undefined && {
           orderFixed: shiftOrderFixed(options.dataTables.orderFixed, this.offset),
         }),
@@ -456,7 +460,7 @@ export class Tadabut<Row extends object> {
    * selection, details and open rows won't know. Use `insertRow`,
    * `updateRow`, `removeRow` and `setData` for that. Its column numbers are
    * DataTables' own, so with `selection` or `detail` they count those
-   * columns too, unlike the `order` and `orderFixed` you give in `dataTables`.
+   * columns too, unlike the `order`, `orderFixed` and `searchCols` you give in `dataTables`.
    *
    * Its type is DataTables' own, so it follows the DataTables version you
    * have installed. A change in DataTables' types can break your build
@@ -2020,6 +2024,20 @@ function shiftOrderFixed(
   }
 
   return shiftOrder(fixed as OrderValue, offset) as OrderValue;
+}
+
+/**
+ * `searchCols` counted from your own columns: one empty entry for each column
+ * Tadabut adds in front. DataTables takes `null` for "no search", though its
+ * type doesn't say so.
+ */
+function shiftSearchCols(
+  searchCols: NonNullable<DataTablesSettings['searchCols']>,
+  offset: number,
+): NonNullable<DataTablesSettings['searchCols']> {
+  const none = Array.from({ length: offset }, () => null) as unknown as typeof searchCols;
+
+  return [...none, ...searchCols];
 }
 
 /** Moves one entry of `order` past the checkbox and ▸ columns. */
