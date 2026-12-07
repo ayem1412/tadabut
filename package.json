@@ -38,6 +38,7 @@
     "test": "vitest",
     "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.docs.json",
     "lint": "biome check .",
+    "knip": "knip",
     "format": "biome check --write . && prettier --write \"docs/src/content/**/*.{md,mdx}\"",
     "check": "biome ci . && prettier --check \"docs/src/content/**/*.{md,mdx}\" && pnpm typecheck && vitest run && tsdown"
   },
@@ -78,6 +79,7 @@
     "datatables.net-bs5": "^3.1.6",
     "datatables.net-dt": "^3.1.6",
     "jsdom": "^30.1.3",
+    "knip": "^6.53.0",
     "prettier": "^3.10.2",
     "publint": "^0.3.25",
     "react": "^19.3.1",

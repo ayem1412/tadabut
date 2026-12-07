@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "docs/astro.config.mjs",
+    "docs/typedoc-titles.mjs",
+    "docs/src/content.config.ts",
+    "docs/src/route-data.ts",
+    "docs/src/components/*.astro",
+    "docs/src/content/docs/*.{md,mdx}",
+    "docs/src/demos/*.ts",
+    "playground/**/*.{ts,tsx,vue}",
+    "examples/vite/src/main.ts"
+  ],
+  "ignoreExportsUsedInFile": true
+}
