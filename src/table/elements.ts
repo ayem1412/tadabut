@@ -38,11 +38,16 @@ export function buttonHtml(
   const classes = escapeHtml(['tdb-button', `tdb-button-${action}`, ...extra].join(' '));
   const start = `<button type="button" class="${classes}" data-tdb-action="${action}"`;
 
-  if (icon === undefined) {
+  if (!hasIcon(icon)) {
     return `${start}>${escapeHtml(label)}</button>`;
   }
 
   return `${start} aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${iconHtml(icon)}</button>`;
+}
+
+/** Whether there's an icon to show: `undefined`, `''` and blank text all mean none. */
+function hasIcon(icon: string | undefined): icon is string {
+  return icon !== undefined && splitClasses(icon).length > 0;
 }
 
 /** An icon as HTML: only its classes come from outside, and they're escaped. */
@@ -180,9 +185,11 @@ export function detailToggleHtml(
   const label = escapeHtml(texts.showDetail);
   const start = `<button type="button" class="${escapeHtml(classes)}" data-tdb-action="detail" aria-expanded="false" aria-label="${label}"`;
 
-  return icons.showDetail === undefined
-    ? `${start}>▸</button>`
-    : `${start} title="${label}">${iconHtml(icons.showDetail)}</button>`;
+  const icon = icons.showDetail;
+
+  return hasIcon(icon)
+    ? `${start} title="${label}">${iconHtml(icon)}</button>`
+    : `${start}>▸</button>`;
 }
 
 /**
@@ -202,7 +209,7 @@ export function setDetailToggle(
   button.setAttribute('aria-expanded', String(open));
   fillButton(button, label, icon);
 
-  if (icon === undefined) {
+  if (!hasIcon(icon)) {
     button.textContent = open ? '▾' : '▸';
     button.setAttribute('aria-label', label);
   }
@@ -213,7 +220,7 @@ export function setDetailToggle(
  * and `title`. Either way it clears what was there, so a button can switch.
  */
 export function fillButton(button: HTMLButtonElement, label: string, icon?: string): void {
-  if (icon === undefined) {
+  if (!hasIcon(icon)) {
     button.textContent = label;
     button.removeAttribute('aria-label');
     button.removeAttribute('title');

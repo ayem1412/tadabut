@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { EditSession } from '../../src/editing/session';
 import type { Column, EditorInstance } from '../../src/index';
+import type { AnyValidatedEditor } from '../../src/validation/validate';
 
 type Row = { id: number; name: string; note: string; createdAt: string };
 
@@ -327,5 +328,41 @@ describe('EditSession error links', () => {
     session.clearErrors();
 
     expect(name.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
+describe('aria-required', () => {
+  function fieldOf(editor: AnyValidatedEditor): HTMLElement {
+    const cell = document.createElement('td');
+    new EditSession<{ name: string }>({ name: 'Amina' }, [
+      { column: { title: 'Name', prop: 'name', editor } as Column<{ name: string }>, cell },
+    ]);
+    return cell.firstElementChild as HTMLElement;
+  }
+
+  it('is set on a required field', () => {
+    expect(fieldOf({ type: 'text', required: true }).getAttribute('aria-required')).toBe('true');
+  });
+
+  it('is set on a required select', () => {
+    const select = fieldOf({
+      type: 'select',
+      required: true,
+      options: [{ value: 'a', label: 'A' }],
+    });
+
+    expect(select.getAttribute('aria-required')).toBe('true');
+  });
+
+  it('is not set when the field is optional, read-only or a checkbox', () => {
+    expect(fieldOf({ type: 'text' }).hasAttribute('aria-required')).toBe(false);
+    expect(
+      fieldOf({ type: 'text', required: true, readOnly: true }).hasAttribute('aria-required'),
+    ).toBe(false);
+    expect(fieldOf({ type: 'checkbox', required: true }).hasAttribute('aria-required')).toBe(false);
+  });
+
+  it('does not use the native required attribute', () => {
+    expect(fieldOf({ type: 'text', required: true }).hasAttribute('required')).toBe(false);
   });
 });

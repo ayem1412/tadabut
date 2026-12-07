@@ -146,6 +146,35 @@ describe('icons on the buttons', () => {
     expect(table.isEditing(1)).toBe(false);
   });
 
+  it.each(['', '   '])('treats the icon %j as no icon and keeps the text', (blank) => {
+    const { table, button } = setup({
+      icons: { edit: blank, delete: blank, save: blank, cancel: blank },
+    });
+
+    expect(looks(button('edit'))).toEqual({
+      icon: undefined,
+      hidden: undefined,
+      text: 'Edit',
+      label: null,
+      title: null,
+    });
+    expect(button('delete').textContent).toBe('Delete');
+
+    table.edit(1);
+
+    expect(button('save').textContent).toBe('Save');
+    expect(button('cancel').textContent).toBe('Cancel');
+  });
+
+  it('shows the text of a blank icon again after a button switches back', () => {
+    const { container, table } = setup({ icons: { edit: '' } });
+
+    table.edit(1);
+    table.cancel(1);
+
+    expect(container.querySelector('[data-tdb-action="edit"]')?.textContent).toBe('Edit');
+  });
+
   it('never turns the classes into HTML', () => {
     const { container, button } = setup({ icons: { edit: 'x"><img src=y onerror=alert(1)>' } });
 
@@ -195,6 +224,28 @@ describe('icons on the detail button', () => {
       text: '▾',
       label: 'Hide details',
       title: null,
+    });
+  });
+
+  it.each(['', '   '])('keeps the arrows when the detail icons are %j', async (blank) => {
+    const { button, table } = setup({
+      detail: () => 'More',
+      icons: { showDetail: blank, hideDetail: blank },
+    });
+
+    expect(looks(button('detail'))).toMatchObject({
+      text: '▸',
+      icon: undefined,
+      label: 'Show details',
+    });
+
+    table.openDetail(1);
+    await settle();
+
+    expect(looks(button('detail'))).toMatchObject({
+      text: '▾',
+      icon: undefined,
+      label: 'Hide details',
     });
   });
 
