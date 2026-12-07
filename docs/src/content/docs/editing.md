@@ -570,7 +570,7 @@ const table = new Tadabut(container, {
 });
 ```
 
-- `'single'` mode: one row at a time. You can't start a new edit while another row is open.
+- `'single'` mode: one row at a time. You can't start a new edit while another row is open. Clicking Edit on another row does nothing to the open row, but it takes the user back to it, on its page if needed, with the cursor in its first field.
 - `'multiple'` mode: several rows can be open. Each one saves on its own, so `onSave` runs once per row.
 - `doubleClick: true`: double-clicking a row opens it. See [Events](events.md).
 - `button: false`: no Edit button. Start edits from your own code, or with `doubleClick`. <kbd>Enter</kbd> and <kbd>Escape</kbd> still work. With `onDelete`, the column stays, with only the Delete button.
