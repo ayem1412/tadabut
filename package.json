@@ -36,7 +36,7 @@
     "dev": "vite",
     "build": "tsdown",
     "test": "vitest",
-    "typecheck": "tsc && tsc -p tsconfig.node.json",
+    "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.docs.json",
     "lint": "biome check .",
     "format": "biome check --write . && prettier --write \"docs/src/content/**/*.{md,mdx}\"",
     "check": "biome ci . && prettier --check \"docs/src/content/**/*.{md,mdx}\" && tsc && tsc -p tsconfig.node.json && vitest run && tsdown"
