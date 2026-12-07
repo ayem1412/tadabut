@@ -39,7 +39,7 @@ The Bootstrap and React pages share the same rows and columns, from `makeColumns
 | ---------------- | -------------------------------------- |
 | `pnpm dev`       | Opens the playground                   |
 | `pnpm test`      | Runs the tests and watches for changes |
-| `pnpm typecheck` | Checks the types                       |
+| `pnpm typecheck` | Checks the types, demos included       |
 | `pnpm lint`      | Checks formatting and lint rules       |
 | `pnpm format`    | Fixes formatting and sorts imports     |
 | `pnpm build`     | Builds the library into `dist/`        |
