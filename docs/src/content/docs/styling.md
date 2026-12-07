@@ -330,7 +330,7 @@ const table = new Tadabut(container, {
 ```
 
 - The button shows only the icon: `<i class="fa-solid fa-pen" aria-hidden="true"></i>`. Its text (`texts.edit`, so "Modifier" with `fr`) goes to `aria-label` for screen readers, and `title` for the tooltip on hover.
-- A button you leave out keeps its text, and the ▸ button keeps its arrows.
+- A button you leave out keeps its text, and the ▸ button keeps its arrows. An empty icon, `''`, does the same, so `icons: { edit: '' }` turns one icon off, for example to undo an icon set with `Tadabut.extend`.
 - The keys are the same as in `texts`, so `icons.edit` goes with `texts.edit`.
 - Only class names, never HTML: Tadabut builds the `<i>` itself, so there's nothing in it that could run.
 

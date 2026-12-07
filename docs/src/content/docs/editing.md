@@ -56,6 +56,7 @@ A few things to know:
 - A checkbox shows `null` as unchecked, but keeps it: an untouched `null` is still `null` after saving. It only becomes `true` or `false` once the user clicks it.
 - A `string | null` column gets the same editors as a `string` column. `null` shows as an empty input.
 - Each field is named after its column's `title` (in `aria-label`), so a screen reader says "Name, edit text", not only "edit text". A column with an empty title gets no name.
+- A `required` field gets `aria-required="true"`, so a screen reader says it is required before the user presses Save. Read-only fields and checkboxes don't get it, since `required` asks nothing of them. Tadabut doesn't use the browser's own `required`, so no browser bubbles appear.
 - Date columns hold `'YYYY-MM-DD'` unless you give a `format`. See [Dates](#dates).
 
 ### Read-only fields
@@ -262,6 +263,7 @@ Rules for any custom editor:
 - `destroy` cleans up everything, including the widget's own cleanup, then removes the element.
 - On a nullable column, `context.value` can be `null`.
 - `context.label` is the column's title, for screen readers. When your element is an `<input>`, a `<select>` or a `<textarea>`, Tadabut puts it in `aria-label` for you. If your element wraps the real input, like the Select2 one above, put the label on that input yourself. An `aria-label` or `aria-labelledby` you set is kept. With an empty title, `label` is `undefined`.
+- For an `<input>`, a `<select>` or a `<textarea>`, Tadabut also sets `aria-required="true"` when the column is `required`. If your element wraps the real input, set it on that input yourself.
 - When a field has an error, Tadabut sets `aria-invalid` on your element, and adds the error's id to its `aria-describedby`. Ids you put there yourself, like a help text's, are kept, and stay when the error goes away.
 - In a `<textarea>` or an element with `contenteditable`, <kbd>Enter</kbd> types a new line and doesn't save. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or <kbd>Cmd</kbd>+<kbd>Enter</kbd> saves. If your widget uses <kbd>Enter</kbd> itself, call `event.preventDefault()` and Tadabut leaves the key alone.
 

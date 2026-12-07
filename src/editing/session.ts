@@ -102,6 +102,7 @@ export class EditSession<Row extends object> {
           texts,
         );
         nameField(editor.element, label);
+        markRequired(editor.element, config);
 
         created.push({ cell, prop: column.prop, field: { editor, config } });
       }
@@ -416,4 +417,23 @@ function nameField(element: HTMLElement, label: string | undefined): void {
   }
 
   element.setAttribute('aria-label', label);
+}
+
+/**
+ * Tells screen readers that a field must be filled in, before Save shows an
+ * error. Read-only fields and checkboxes are skipped, because `required`
+ * doesn't ask anything of them. It is not the native `required`, so the
+ * browser shows no bubbles of its own.
+ */
+function markRequired(element: HTMLElement, config: AnyValidatedEditor): void {
+  if (
+    !config.required ||
+    config.readOnly ||
+    config.type === 'checkbox' ||
+    !element.matches('input, select, textarea')
+  ) {
+    return;
+  }
+
+  element.setAttribute('aria-required', 'true');
 }
