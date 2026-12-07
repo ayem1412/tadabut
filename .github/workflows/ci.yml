@@ -52,6 +52,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm build
       - run: node scripts/ssr-smoke.mjs
+      - run: node scripts/size.mjs
       - run: pnpm pack --pack-destination "$RUNNER_TEMP/pack"
       - uses: actions/upload-artifact@v7
         with:
