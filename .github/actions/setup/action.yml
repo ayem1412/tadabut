@@ -1,0 +1,10 @@
+name: Setup
+description: Installs pnpm, Node and the dependencies.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/setup@v3
+      with:
+        runtime: node@24
+        cache: true
+        require-lockfile: true
