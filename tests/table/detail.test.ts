@@ -192,6 +192,37 @@ describe('opening and closing', () => {
     expect(lines()).toEqual([]);
   });
 
+  it('says whether the detail opened or closed', async () => {
+    const { table } = setup();
+
+    expect(table.openDetail(2)).toBe(true);
+    expect(table.openDetail(2)).toBe(false);
+    expect(table.closeDetail(2)).toBe(true);
+    expect(table.closeDetail(2)).toBe(false);
+    expect(table.toggleDetail(2)).toBe(true);
+    expect(table.toggleDetail(2)).toBe(true);
+    expect(table.isDetailOpen(2)).toBe(false);
+    await settle();
+  });
+
+  it('says false without detail, for a row that is not there, and after destroy', () => {
+    const { table } = setup({ detail: undefined });
+
+    expect(table.openDetail(1)).toBe(false);
+    expect(table.closeDetail(1)).toBe(false);
+    expect(table.toggleDetail(1)).toBe(false);
+
+    const other = setup();
+
+    expect(other.table.openDetail(99)).toBe(false);
+    expect(other.table.toggleDetail(99)).toBe(false);
+
+    other.table.destroy();
+
+    expect(other.table.openDetail(1)).toBe(false);
+    expect(other.table.toggleDetail(1)).toBe(false);
+  });
+
   it('does nothing without detail, or for a row that is not there', () => {
     const { table } = setup({ detail: undefined });
 

@@ -311,6 +311,43 @@ describe('from code', () => {
     expect(lastSelected()).toEqual([3]);
   });
 
+  it('takes one id, like an array of one', () => {
+    const { table, boxes, lastSelected } = setup();
+
+    table.select(2);
+
+    expect(table.isSelected(2)).toBe(true);
+    expect(boxes()[1]?.checked).toBe(true);
+    expect(lastSelected()).toEqual([2]);
+
+    table.deselect(2);
+
+    expect(table.isSelected(2)).toBe(false);
+    expect(lastSelected()).toEqual([]);
+  });
+
+  it('takes a text id as one id, not as a list of letters', () => {
+    const container = mountPoint();
+    const table = new Tadabut(container, {
+      data: [
+        { id: 'ab', name: 'A' },
+        { id: 'a', name: 'B' },
+        { id: 'b', name: 'C' },
+      ],
+      rowId: 'id',
+      columns: [{ title: 'Name', prop: 'name' }],
+      selection: true,
+    });
+
+    table.select('ab');
+
+    expect(table.getSelected().map((row) => row.id)).toEqual(['ab']);
+
+    table.deselect('ab');
+
+    expect(table.getSelected()).toEqual([]);
+  });
+
   it('skips ids that are not in the table', () => {
     const { table, onSelect } = setup();
 
