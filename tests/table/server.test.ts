@@ -142,7 +142,6 @@ describe('server: loading', () => {
   it('sends the field and direction, not the column number', async () => {
     const { requests, table } = await setup({ selection: true });
 
-    // Column 2 for DataTables: the checkbox is 0, Name 1, Salary 2.
     table.getApi().order([2, 'desc']).draw();
     await settle();
 
@@ -164,7 +163,6 @@ describe('server: loading', () => {
     await vi.waitFor(() => expect(requests.at(-1)?.search).toBe('Person 1'), { timeout: 2000 });
     await settle();
 
-    // Person 1, 10 to 19: 11 rows.
     expect(container.querySelector('.dt-info')?.textContent).toBe(
       'Showing 1 to 10 of 11 entries (filtered from 25 total entries)',
     );
@@ -203,7 +201,6 @@ describe('server: requests that overlap', () => {
     const server = vi.fn((_request: ServerRequest<Row>, _context: { signal: AbortSignal }) => {
       calls++;
 
-      // The first call answers only when the test says so, after the second.
       if (calls === 2) {
         return new Promise<ServerResponse<Row>>((resolve) => {
           answerFirst = resolve;
@@ -404,7 +401,6 @@ describe('server: errors', () => {
     expect(container.querySelector<HTMLElement>('.dt-processing')?.style.display).toBe('none');
     expect(container.querySelector('tbody td')?.textContent).not.toBe('Loading...');
 
-    // The table still works: the next good load shows the rows.
     server.mockImplementation(() => Promise.resolve({ rows: people.slice(0, 2), count: 2 }));
     table.reload();
     await settle();
@@ -470,7 +466,6 @@ describe('server: replies with the wrong shape', () => {
   it('treats a reply without rows as a failed load, and tells the developer in the console', async () => {
     const { server, container, table } = await setup();
     table.updateRow({ id: 1, name: 'Saved', salary: 100 });
-    // A JavaScript user, or a bad cast, can send any shape.
     server.mockResolvedValueOnce({ data: [], recordsTotal: 0 } as unknown as ServerResponse<Row>);
 
     goToPage(container, 1);
@@ -486,7 +481,6 @@ describe('server: replies with the wrong shape', () => {
 
   it('treats a reply whose count isn’t a number as a failed load', async () => {
     const { server, container } = await setup();
-    // A JavaScript user, or a bad cast, can send any shape.
     server.mockResolvedValueOnce({
       rows: people.slice(10, 20),
       count: '25',
@@ -502,7 +496,6 @@ describe('server: replies with the wrong shape', () => {
 
   it('treats an empty reply as a failed load, like a server function that forgot to return', async () => {
     const { server, container } = await setup();
-    // A JavaScript user, or a bad cast, can send any shape.
     server.mockResolvedValueOnce(undefined as unknown as ServerResponse<Row>);
 
     goToPage(container, 1);
@@ -515,7 +508,6 @@ describe('server: replies with the wrong shape', () => {
 
   it('shows the error on the first load, and works again after a good reply', async () => {
     const server = vi.fn(
-      // A JavaScript user, or a bad cast, can send any shape.
       async (): Promise<ServerResponse<Row>> => ({ data: [] }) as unknown as ServerResponse<Row>,
     );
     const container = mountPoint();
@@ -547,7 +539,6 @@ describe('server: replies with the wrong shape', () => {
     await settle();
     goToPage(container, 2);
     await settle();
-    // A JavaScript user, or a bad cast, can send any shape.
     answer({ data: [] } as unknown as ServerResponse<Row>);
     await settle();
 
@@ -561,7 +552,6 @@ describe('server: totals', () => {
   it('shows the totals the server sent, formatted like the cells', async () => {
     const { container, table } = await setup();
 
-    // 100 + 200 + … + 2,500
     expect(container.querySelector('tfoot th:nth-child(2)')?.textContent).toBe(
       formatMoney(32500, defaultMoneyFormat),
     );
@@ -596,7 +586,6 @@ describe('server: totals', () => {
     await settle();
     table.select([11]);
 
-    // 100 + 200 + 1,100
     expect(table.getTotals()).toEqual({ salary: 1400 });
     expect(container.querySelector('tfoot th:nth-child(3)')?.textContent).toBe(
       formatMoney(1400, defaultMoneyFormat),
@@ -706,7 +695,6 @@ describe('server: selection', () => {
     table.reload();
     await settle();
 
-    // Still in the order they were ticked.
     expect(table.getSelected()).toEqual([people[1], { id: 1, name: 'Nadia', salary: 200 }]);
     expect(table.isSelected(1)).toBe(true);
   });
@@ -1188,5 +1176,102 @@ describe('server: what it refuses', () => {
 
     expect(table.getRow(1)?.name).toBe('Changed');
     expect(server.mock.calls.length).toBe(calls);
+  });
+});
+
+describe('server: the last page empties', () => {
+  /** A pretend server over the first `size` people, that `drop` can shrink. */
+  function shrinkingServer(size: number) {
+    let rows = people.slice(0, size);
+    const requests: ServerRequest<Row>[] = [];
+
+    const server = vi.fn(async (request: ServerRequest<Row>): Promise<ServerResponse<Row>> => {
+      requests.push(request);
+
+      return {
+        rows: rows.slice(request.start, request.start + request.length),
+        count: rows.length,
+      };
+    });
+
+    const drop = (id: number): void => {
+      rows = rows.filter((row) => row.id !== id);
+    };
+
+    return { server, requests, drop };
+  }
+
+  it('goes back a page when the only row of the last page is deleted', async () => {
+    const fake = shrinkingServer(11);
+    const { container, table } = await setup({
+      server: fake.server,
+      onDelete: (row) => fake.drop(row.id),
+    });
+    goToPage(container, 1);
+    await settle();
+
+    expect(namesOf(table)).toEqual(['Person 11']);
+
+    expect(await table.delete(11)).toBe(true);
+    await settle();
+
+    expect(fake.requests.at(-1)?.start).toBe(0);
+    expect(namesOf(table)).toHaveLength(10);
+    expect(namesOf(table)[0]).toBe('Person 1');
+    expect(container.querySelector('.dt-info')?.textContent).toBe('Showing 1 to 10 of 10 entries');
+  });
+
+  it('goes back to the last page that has rows after a reload', async () => {
+    const fake = shrinkingServer(25);
+    const { container, table } = await setup({ server: fake.server });
+    goToPage(container, 2);
+    await settle();
+
+    for (const id of [21, 22, 23, 24, 25, 11, 12, 13, 14, 15]) {
+      fake.drop(id);
+    }
+
+    table.reload();
+    await settle();
+
+    expect(fake.requests.at(-1)?.start).toBe(10);
+    expect(namesOf(table)).toEqual([
+      'Person 16',
+      'Person 17',
+      'Person 18',
+      'Person 19',
+      'Person 20',
+    ]);
+  });
+
+  it('stays on the page when the server has no rows left at all', async () => {
+    const fake = shrinkingServer(11);
+    const { container, table } = await setup({ server: fake.server });
+    goToPage(container, 1);
+    await settle();
+
+    for (let id = 1; id <= 11; id++) {
+      fake.drop(id);
+    }
+
+    const calls = fake.server.mock.calls.length;
+    table.reload();
+    await settle();
+
+    expect(fake.server.mock.calls.length).toBe(calls + 1);
+    expect(namesOf(table)).toEqual([]);
+  });
+
+  it("doesn't ask again while the page still has rows", async () => {
+    const fake = shrinkingServer(25);
+    const { container, table } = await setup({ server: fake.server });
+    goToPage(container, 1);
+    await settle();
+    const calls = fake.server.mock.calls.length;
+
+    table.reload();
+    await settle();
+
+    expect(fake.server.mock.calls.length).toBe(calls + 1);
   });
 });

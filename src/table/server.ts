@@ -17,6 +17,8 @@ export type ServerParts<Row extends object> = {
   readonly onError: (message: string | undefined) => void;
   /** Called after rows loaded fine. */
   readonly onLoaded: () => void;
+  /** Called when the page asked for is past the end, because the server has fewer rows now. */
+  readonly onPastEnd: () => void;
   /** The rows the table shows now, saves included. */
   readonly shownRows: () => readonly Row[];
 };
@@ -71,11 +73,8 @@ export class ServerSource<Row extends object> {
     try {
       reply = await this.parts.server(this.toRequest(data), { signal: controller.signal });
     } catch (error) {
-      // `server` may throw before it returns a promise. On the first load the
-      // table's constructor is still running then: waiting lets it finish.
       await Promise.resolve();
 
-      // A newer request replaced this one, or the table went away: it isn't an error.
       if (controller.signal.aborted) {
         return;
       }
@@ -85,13 +84,10 @@ export class ServerSource<Row extends object> {
       return;
     }
 
-    // The function may ignore the signal and answer late: a newer request owns the table.
     if (controller.signal.aborted) {
       return;
     }
 
-    // The developer's mistake, not the user's, so the details go to the console.
-    // The type says it can't happen, but JavaScript users and bad casts can send anything.
     if (!Array.isArray(reply?.rows) || typeof reply.count !== 'number') {
       console.error(
         'Tadabut: server must return { rows: [...], count: number }. It returned:',
@@ -109,11 +105,13 @@ export class ServerSource<Row extends object> {
       recordsTotal: reply.countAll ?? reply.count,
     };
 
-    // Before the callback, which replaces the rows.
     this.parts.onRows();
-    // `draw` goes back as it came: DataTables uses it to drop old replies.
     callback({ ...this.lastReply, draw: data.draw });
     this.parts.onLoaded();
+
+    if (reply.count > 0 && (data.start ?? 0) >= reply.count) {
+      this.parts.onPastEnd();
+    }
   }
 
   /** Puts back the rows shown and shows the error, when a load failed. */
@@ -132,7 +130,6 @@ export class ServerSource<Row extends object> {
     const order: ServerRequest<Row>['order'][number][] = [];
 
     for (const entry of data.order ?? []) {
-      // The checkbox, ▸ and buttons columns aren't the user's.
       const column = this.parts.columns[entry.column - this.parts.offset];
 
       if (column !== undefined) {

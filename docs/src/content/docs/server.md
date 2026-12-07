@@ -99,6 +99,8 @@ const table = new Tadabut<Employee>(container, {
 year.addEventListener('change', () => table.reload());
 ```
 
+If the server has fewer rows after that, so the page you were on is past the end, the table goes to the last page that has rows. This also happens after a delete that empties the last page. It costs one more request.
+
 ## Totals
 
 The browser only has one page, so it can't add up the others. Send the totals from the server, by field, for the columns with a `total`:

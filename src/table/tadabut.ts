@@ -253,6 +253,7 @@ export class Tadabut<Row extends object> {
         onRows: () => this.forgetPage(),
         onError: (message) => this.showLoadError(message ?? this.texts.rowsFailed),
         onLoaded: () => this.hideLoadError(),
+        onPastEnd: () => this.dataTable.page('last').draw('page'),
         shownRows: () => this.dataTable.rows().data().toArray(),
       });
     }
