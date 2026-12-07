@@ -59,13 +59,11 @@ describe('money editor', () => {
     const { input, type } = setup({}, null);
     type('12500');
 
-    // "9" typed after "12": the browser gives "129 500" with the cursor at 3.
     type('129 500', 3);
 
     expect(input.value).toBe('129 500');
     expect(input.selectionStart).toBe(3);
 
-    // "4" typed after "1": "1429 500" → "1 429 500", cursor after the 4.
     type('1429 500', 2);
 
     expect(input.value).toBe('1 429 500');
@@ -86,6 +84,57 @@ describe('money editor', () => {
 
     expect(input.value).toBe('1.5');
     expect(input.selectionStart).toBe(2);
+  });
+
+  it('puts the cursor after the point when the number starts with a point', () => {
+    const { input, onChange, type } = setup({}, null);
+
+    type('.');
+
+    expect(input.value).toBe('0.');
+    expect(input.selectionStart).toBe(2);
+
+    type('0.5');
+
+    expect(input.value).toBe('0.5');
+    expect(onChange).toHaveBeenLastCalledWith(0.5);
+  });
+
+  it('reads ".5" typed in an empty field as 0.5', () => {
+    const { input, onChange, type } = setup({}, null);
+
+    type('.');
+    const caret = input.selectionStart ?? 0;
+    type(`${input.value.slice(0, caret)}5${input.value.slice(caret)}`, caret + 1);
+
+    expect(input.value).toBe('0.5');
+    expect(onChange).toHaveBeenLastCalledWith(0.5);
+  });
+
+  it('keeps the minus when a negative number starts with a point', () => {
+    const { input, onChange, type } = setup({}, null);
+
+    type('-');
+    type('-.');
+
+    expect(input.value).toBe('-0.');
+    expect(input.selectionStart).toBe(3);
+
+    type('-0.5', 3 + 1);
+
+    expect(input.value).toBe('-0.5');
+    expect(onChange).toHaveBeenLastCalledWith(-0.5);
+  });
+
+  it('accepts a comma as the first point', () => {
+    const { input, onChange, type } = setup({}, null);
+
+    type(',');
+    const caret = input.selectionStart ?? 0;
+    type(`${input.value.slice(0, caret)}5${input.value.slice(caret)}`, caret + 1);
+
+    expect(input.value).toBe('0.5');
+    expect(onChange).toHaveBeenLastCalledWith(0.5);
   });
 
   it('leaves the cursor alone when nothing needs regrouping', () => {
@@ -172,7 +221,6 @@ describe('money editor', () => {
   it('keeps the cursor after the pasted text', () => {
     const { input } = setup({}, null);
 
-    // "1,234" pasted in front of ".5": the browser leaves the cursor after the 4.
     input.value = '1,234.5';
     input.setSelectionRange(5, 5);
     input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
@@ -228,7 +276,6 @@ describe('money editor with a value that is not a number', () => {
   function table(amount: unknown) {
     const container = mountPoint();
     const onSave = vi.fn((row: Row) => row);
-    // A server or plain JavaScript can send any value, whatever Row says.
     const data = [{ id: 1, amount } as Row];
     const table = new Tadabut(container, {
       data,
