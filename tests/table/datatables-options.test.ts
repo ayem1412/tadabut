@@ -73,7 +73,6 @@ describe('dataTables settings', () => {
   });
 
   it('always uses its own data and columns', () => {
-    // What a plain JS user could pass.
     const { ids, headers } = setup(basic, {
       data: [],
       columns: [{ title: 'Wrong' }],
@@ -155,8 +154,6 @@ describe('column options', () => {
       { title: 'ID', prop: 'id', width: '60px' },
       { title: 'Name', prop: 'name' },
     ]);
-    // jsdom has no layout (every width is 0px), so check what DataTables
-    // was given instead.
     const api = new DataTable(container.querySelector('table') as HTMLTableElement);
     const settings = api.settings()[0] as unknown as {
       columns: { widthOrig: string | null }[];
@@ -240,5 +237,81 @@ describe('order with selection or detail', () => {
 
   it("doesn't sort with an empty list", () => {
     expect(sorted([]).ids).toEqual([1, 2, 3]);
+  });
+});
+
+describe('orderFixed with selection or detail', () => {
+  type Person = { id: number; name: string; age: number };
+
+  const people: Person[] = [
+    { id: 1, name: 'b', age: 30 },
+    { id: 2, name: 'a', age: 10 },
+    { id: 3, name: 'c', age: 20 },
+  ];
+
+  function idsWith(
+    orderFixed: DataTablesSettings['orderFixed'],
+    extras: { selection?: boolean; detail?: boolean } = {},
+  ) {
+    const table = new Tadabut(mountPoint(), {
+      data: people,
+      rowId: 'id',
+      columns: [
+        { title: 'ID', prop: 'id' },
+        { title: 'Name', prop: 'name' },
+        { title: 'Age', prop: 'age' },
+      ],
+      ...(extras.selection && { selection: true }),
+      ...(extras.detail && { detail: (row: Person) => row.name }),
+      dataTables: { order: [], orderFixed },
+    });
+
+    return table.getData().map((row) => row.id);
+  }
+
+  const shapes: [string, DataTablesSettings['orderFixed']][] = [
+    ['[[index, dir]]', [[1, 'desc']]],
+    ['[index, dir]', [1, 'desc']],
+    ['[{ idx, dir }]', [{ idx: 1, dir: 'desc' }]],
+    ['{ pre }', { pre: [[1, 'desc']] }],
+    ['{ post }', { post: [[1, 'desc']] }],
+  ];
+
+  const extras: [string, { selection?: boolean; detail?: boolean }][] = [
+    ['selection', { selection: true }],
+    ['detail', { detail: true }],
+    ['selection and detail', { selection: true, detail: true }],
+  ];
+
+  it.each(shapes)('counts %s from your own columns', (_, orderFixed) => {
+    expect(idsWith(orderFixed)).toEqual([3, 1, 2]);
+  });
+
+  it.each(
+    shapes.flatMap(([shape, value]) =>
+      extras.map(([name, on]) => [shape, name, value, on] as const),
+    ),
+  )('counts %s from your own columns with %s', (_, __, orderFixed, on) => {
+    expect(idsWith(orderFixed, on)).toEqual([3, 1, 2]);
+  });
+
+  it('moves the index in pre and post together', () => {
+    const table = new Tadabut(mountPoint(), {
+      data: people,
+      rowId: 'id',
+      columns: [
+        { title: 'ID', prop: 'id' },
+        { title: 'Name', prop: 'name' },
+        { title: 'Age', prop: 'age' },
+      ],
+      selection: true,
+      dataTables: { order: [[0, 'asc']], orderFixed: { pre: [[2, 'desc']], post: [[0, 'asc']] } },
+    });
+
+    expect(table.getData().map((row) => row.id)).toEqual([1, 3, 2]);
+  });
+
+  it("doesn't add an order when orderFixed is left out", () => {
+    expect(idsWith(undefined, { selection: true })).toEqual([1, 2, 3]);
   });
 });

@@ -262,6 +262,10 @@ export class Tadabut<Row extends object> {
       ...(this.server !== undefined && { processing: true }),
       ...options.dataTables,
       ...(this.offset > 0 && { order: shiftOrder(options.dataTables?.order, this.offset) }),
+      ...(this.offset > 0 &&
+        options.dataTables?.orderFixed !== undefined && {
+          orderFixed: shiftOrderFixed(options.dataTables.orderFixed, this.offset),
+        }),
       ...(this.server === undefined
         ? { data: (options.data ?? []).map((row) => ({ ...row })) }
         : { serverSide: true, ajax: this.server.ajax }),
@@ -452,7 +456,7 @@ export class Tadabut<Row extends object> {
    * selection, details and open rows won't know. Use `insertRow`,
    * `updateRow`, `removeRow` and `setData` for that. Its column numbers are
    * DataTables' own, so with `selection` or `detail` they count those
-   * columns too, unlike the `order` you give in `dataTables`.
+   * columns too, unlike the `order` and `orderFixed` you give in `dataTables`.
    *
    * Its type is DataTables' own, so it follows the DataTables version you
    * have installed. A change in DataTables' types can break your build
@@ -1997,6 +2001,25 @@ function shiftOrder(
   return order.map((entry) =>
     typeof entry === 'object' ? shiftOrderEntry(entry, offset) : entry,
   ) as OrderValue;
+}
+
+/**
+ * `orderFixed` counted from your own columns, like `order`. It takes the same
+ * shapes, or `{ pre, post }`, each holding an `order` value.
+ */
+function shiftOrderFixed(
+  fixed: NonNullable<DataTablesSettings['orderFixed']>,
+  offset: number,
+): NonNullable<DataTablesSettings['orderFixed']> {
+  if (!Array.isArray(fixed) && ('pre' in fixed || 'post' in fixed)) {
+    return {
+      ...fixed,
+      ...(fixed.pre !== undefined && { pre: shiftOrder(fixed.pre, offset) as OrderValue }),
+      ...(fixed.post !== undefined && { post: shiftOrder(fixed.post, offset) as OrderValue }),
+    };
+  }
+
+  return shiftOrder(fixed as OrderValue, offset) as OrderValue;
 }
 
 /** Moves one entry of `order` past the checkbox and ▸ columns. */
