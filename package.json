@@ -94,8 +94,13 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.26.0",
+      "version": ">=12.26",
       "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18",
+      "onFail": "error"
     }
   },
   "exports": {
