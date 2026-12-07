@@ -53,7 +53,7 @@ The website is made with [Starlight](https://starlight.astro.build) and the [Ion
 
 Link guides to each other with their file name, like `[Editing](editing.md#dates)`, so the links work on GitHub too. The website turns them into its own links.
 
-`pnpm run docs` needs `run`: `pnpm docs` alone is a pnpm command that opens a package's website. TypeDoc runs with TypeScript 6 on purpose, because it can't read TypeScript 7 yet. It downloads by itself the first time, so there's nothing to install.
+`pnpm run docs` needs `run`: `pnpm docs` alone is a pnpm command that opens a package's website. TypeDoc runs with TypeScript 6 on purpose, because it can't read TypeScript 7 yet. It lives in its own small package, `tools/typedoc/`, so the rest of the repository keeps TypeScript 7. `pnpm install` installs it, and the lockfile fixes its versions.
 
 A live demo goes under an example with `<div data-demo="name"></div>`, for the file `docs/src/demos/name.ts`. It's a plain div, so GitHub shows nothing. If you change an example, change its demo too.
 
@@ -82,6 +82,7 @@ docs/           the website
   src/components/    what puts the demos in the pages
   src/icons/         the sidebar icons, from Lucide (ISC license)
 typedoc.json    settings for the API pages
+tools/typedoc/  TypeDoc and TypeScript 6, only for the API pages
 ```
 
 Code is grouped by feature. A new feature gets its own folder. If you add one, add it to this list too.

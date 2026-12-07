@@ -30,7 +30,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "docs:api": "pnpm dlx --package typedoc@0.28.20 --package typedoc-plugin-markdown@4.14.1 --package typescript@6.0.x typedoc",
+    "docs:api": "pnpm --dir tools/typedoc exec typedoc --options ../../typedoc.json",
     "docs:dev": "pnpm run docs:api && astro dev --root docs",
     "docs": "pnpm run docs:api && astro build --root docs",
     "dev": "vite",
