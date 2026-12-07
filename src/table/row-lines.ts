@@ -57,13 +57,15 @@ export class RowLines<Row extends object> {
    * Opens a row's detail. "Loading…" shows until `detail` returns. Does
    * nothing without `detail`, if it's open already, or if the row isn't in
    * the table.
+   *
+   * @returns Whether it opened.
    */
-  public open(id: string | number): void {
+  public open(id: string | number): boolean {
     const detail = this.parts.detail;
     const row = this.findRow(id);
 
     if (detail === undefined || row === undefined || this.isOpen(id)) {
-      return;
+      return false;
     }
 
     const cell = document.createElement('div');
@@ -77,28 +79,36 @@ export class RowLines<Row extends object> {
     this.render(id);
 
     void this.load(detail, { ...row.data() }, cell, controller);
+
+    return true;
   }
 
-  /** Closes a row's detail, and stops its load if it's still running. */
-  public close(id: string | number): void {
+  /**
+   * Closes a row's detail, and stops its load if it's still running.
+   *
+   * @returns Whether it closed. `false` if it wasn't open.
+   */
+  public close(id: string | number): boolean {
     const open = this.details.get(id);
 
     if (open === undefined) {
-      return;
+      return false;
     }
 
     open.controller.abort();
     this.details.delete(id);
     this.render(id);
+
+    return true;
   }
 
-  /** Opens a closed detail, closes an open one. */
-  public toggle(id: string | number): void {
-    if (this.isOpen(id)) {
-      this.close(id);
-    } else {
-      this.open(id);
-    }
+  /**
+   * Opens a closed detail, closes an open one.
+   *
+   * @returns Whether it opened or closed.
+   */
+  public toggle(id: string | number): boolean {
+    return this.isOpen(id) ? this.close(id) : this.open(id);
   }
 
   /** Runs an open detail's `detail` again, after a save. Leaves a closed one closed. */
