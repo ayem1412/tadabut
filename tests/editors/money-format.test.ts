@@ -164,6 +164,10 @@ describe('the cursor helpers', () => {
 
   it('do not count what formatting drops', () => {
     expect(countKept('1-2', 2, plain)).toBe(1);
+    expect(countKept('.', 1, plain)).toBe(2);
+    expect(countKept('-.', 2, plain)).toBe(3);
+    expect(countKept(',', 1, plain)).toBe(2);
+    expect(countKept('.', 1, { ...plain, decimals: 0 })).toBe(0);
     expect(countKept(' -12', 3, plain)).toBe(2);
     expect(countKept('1.5.', 4, plain)).toBe(3);
     expect(countKept('1..5', 3, plain)).toBe(2);

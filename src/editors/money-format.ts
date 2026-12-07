@@ -75,7 +75,6 @@ export function formatTyping(text: string, format: MoneyFormat): string {
   const before = hasMark ? trimmed.slice(0, markAt) : trimmed;
   const after = hasMark ? trimmed.slice(markAt + 1) : '';
 
-  // Keeps a lone 0.
   let whole = before.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
   const decimals = after.replace(/\D/g, '').slice(0, format.decimals);
   const hasPoint = hasMark && format.decimals > 0;
@@ -117,13 +116,15 @@ export function ungroup(text: string, format: MoneyFormat): string {
  * the first decimal mark, a minus at the start, and no more decimals than
  * `decimals`. Formatting adds and removes characters, which would move the
  * cursor. Counting only what stays, before and after, puts it back in the
- * same place.
+ * same place. A point with no digit before it counts one more, for the `0`
+ * that `formatTyping` adds in front.
  */
 export function countKept(text: string, end: number, format: MoneyFormat): number {
   const marks = decimalMarks(format);
   const chars = [...text];
   const signAt = chars.findIndex((char) => !/\s/.test(char));
   const markAt = chars.findIndex((char) => marks.includes(char));
+  const addsZero = markAt !== -1 && !chars.slice(0, markAt).some((char) => /\d/.test(char));
   let kept = 0;
   let decimals = 0;
 
@@ -135,7 +136,7 @@ export function countKept(text: string, end: number, format: MoneyFormat): numbe
     } else if (char === '-' && index === signAt) {
       kept += 1;
     } else if (index === markAt && format.decimals > 0) {
-      kept += 1;
+      kept += addsZero ? 2 : 1;
     }
   }
 
@@ -178,6 +179,5 @@ function decimalMarks(format: MoneyFormat): string[] {
 
 /** `'12500'` → `'12 500'`. */
 function groupThousands(digits: string, separator: string): string {
-  // A spot inside the number with a multiple of 3 digits after it.
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 }
