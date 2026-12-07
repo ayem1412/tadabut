@@ -15,6 +15,7 @@ export default defineConfig({
 
   outputOptions: {
     comments: { legal: true, annotation: true, jsdoc: false },
+    banner: (chunk) => (chunk.name === 'react' ? "'use client';" : ''),
   },
 
   exports: true,
