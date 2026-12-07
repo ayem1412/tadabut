@@ -19,8 +19,11 @@ export default defineConfig({
 
   exports: true,
 
-  publint: true,
+  publint: {
+    enabled: 'ci-only',
+  },
   attw: {
+    enabled: 'ci-only',
     profile: 'esm-only',
     level: 'error',
   },

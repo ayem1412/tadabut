@@ -136,7 +136,17 @@ Use the `#detail` slot. It gets the row, and anything works inside, your own com
 </Tadabut>
 ```
 
-`OrderLines` loads its own data, the usual Vue way. The slot is drawn again after the row is saved. Whether there's a `#detail` slot is read once, when the table is built.
+`OrderLines` loads its own data, the usual Vue way. The slot is drawn again after the row is saved.
+
+The slot also gets the `signal` of the detail. It's aborted when the detail closes, when its row goes away, or when the table is destroyed. Pass it to `fetch`, so a closed detail stops its request:
+
+```vue
+<template #detail="{ row, signal }">
+  <OrderLines :order-id="row.id" :signal="signal" />
+</template>
+```
+
+Adding or removing the slot rebuilds the table, so the ▸ column comes and goes, like the `detail` prop in React. So `<template v-if="isAdmin" #detail>` works when `isAdmin` changes later. A rebuild closes open rows and details and clears the ticks and the highlight, like changing `columns` does.
 
 ## Shared settings
 
