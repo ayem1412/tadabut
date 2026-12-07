@@ -638,13 +638,52 @@ export class Tadabut<Row extends object> {
   }
 
   /**
+   * Answers a refused Edit in `'single'` mode: goes to the row that is open,
+   * on its page if needed, and puts the cursor in its first field.
+   */
+  private showOpenRow(): void {
+    const [id, session] = this.sessions.entries().next().value ?? [];
+
+    if (id === undefined || session === undefined) {
+      this.newRow?.focus();
+      return;
+    }
+
+    const row = this.findRow(id);
+    const first = this.columns.find(
+      (column) => column.editor !== undefined && !column.editor.readOnly,
+    );
+
+    if (row === undefined || first === undefined) {
+      return;
+    }
+
+    if (row.node()?.isConnected !== true && this.server === undefined) {
+      const position = this.dataTable
+        .rows({ order: 'applied', search: 'applied' })
+        .indexes()
+        .toArray()
+        .indexOf(row.index());
+      const length = this.dataTable.page.len();
+
+      if (position >= 0 && length > 0) {
+        this.dataTable.page(Math.floor(position / length)).draw(false);
+      }
+    }
+
+    session.focus(first.prop);
+  }
+
+  /**
    * Opens a row for editing.
    *
    * @param id The value of the row's `rowId` field.
    * @returns `false` if editing is off, the row doesn't exist, is already
    *   open, another row or the new row from `add()` is open in `'single'`
    *   mode, nothing is editable, the row is being deleted, it's on a page that
-   *   hasn't been displayed yet, or `onEditStart` returned `false`.
+   *   hasn't been displayed yet, or `onEditStart` returned `false`. When
+   *   `'single'` mode refuses because a row is open, the cursor goes to that
+   *   row, on its page if needed.
    */
   public edit(id: string | number): boolean {
     if (this.destroyed) {
@@ -657,14 +696,27 @@ export class Tadabut<Row extends object> {
       this.newRowIsAuto &&
       this.newRow?.saving === false;
 
+    const otherRowIsOpen =
+      this.editing.mode === 'single' &&
+      (this.sessions.size > 0 || (this.newRow !== undefined && !autoMakesWay));
+
     if (
       !this.editable ||
       !this.hasEditor ||
       this.sessions.has(id) ||
-      (this.editing.mode === 'single' &&
-        (this.sessions.size > 0 || (this.newRow !== undefined && !autoMakesWay))) ||
+      otherRowIsOpen ||
       this.deleting.has(id)
     ) {
+      if (
+        otherRowIsOpen &&
+        this.editable &&
+        this.hasEditor &&
+        !this.sessions.has(id) &&
+        !this.deleting.has(id)
+      ) {
+        this.showOpenRow();
+      }
+
       return false;
     }
 

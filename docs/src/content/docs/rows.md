@@ -156,6 +156,8 @@ See [Reading and changing rows](#reading-and-changing-rows) for `getData`, `inse
 
 `edit` returns `true` if editing started. It returns `false` when the row doesn't exist, it's already open, another row is open in `'single'` mode, no column has an editor, `onEditStart` returned `false`, or the row is on a page that hasn't been shown yet. DataTables only builds a row's cells once it's shown, so go to that page first.
 
+When `'single'` mode is the reason, the table shows where the open row is: it goes to that row's page and puts the cursor in its first field. The click still returns `false` and nothing else changes.
+
 `save` returns a promise of `true` if the row was saved and closed, `false` if it wasn't: a field is invalid (its error is already shown), `onSave` failed (its message is shown under the row), the row isn't being edited, it's already saving, or it was closed while `onSave` ran. `false` doesn't say which of these it was.
 
 `cancel` does nothing if the row isn't being edited, or while it's saving.
