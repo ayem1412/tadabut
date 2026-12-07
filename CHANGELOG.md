@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.0](https://github.com/ayem1412/tadabut/compare/v1.1.8...v1.2.0) (2026-12-07)
+
+
+### Features
+
+* let select and deselect take one id, and say if a detail opened or closed ([#183](https://github.com/ayem1412/tadabut/issues/183)) ([8ce00cc](https://github.com/ayem1412/tadabut/commit/8ce00cce85da8a48724e2d1aab5392dacb555cc9))
+* **vue:** give the detail slot the abort signal and let it come and go ([#180](https://github.com/ayem1412/tadabut/issues/180)) ([6cc7c08](https://github.com/ayem1412/tadabut/commit/6cc7c0850404291a8773280762be5c27a54d583b))
+
+
+### Bug Fixes
+
+* take the user back to the open row when Edit is refused ([#187](https://github.com/ayem1412/tadabut/issues/187)) ([b7ced04](https://github.com/ayem1412/tadabut/commit/b7ced040863756b995d999fb34f7006b8352758c))
+* tell screen readers which fields are required && show the text when an icon is empty ([#185](https://github.com/ayem1412/tadabut/issues/185)) ([6f44e8e](https://github.com/ayem1412/tadabut/commit/6f44e8e097d3331d1de68da22ee64206950f515d))
+* throw in updateRow and removeRow when the table has no rowId ([#182](https://github.com/ayem1412/tadabut/issues/182)) ([d96faef](https://github.com/ayem1412/tadabut/commit/d96faefb499a8b3d801a8af13da9cbfed19637de))
+
 ## [1.1.8](https://github.com/ayem1412/tadabut/compare/v1.1.7...v1.1.8) (2026-12-04)
 
 
