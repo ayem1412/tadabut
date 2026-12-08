@@ -1,0 +1,89 @@
+name: Bug report
+description: Something in Tadabut doesn't work as the docs say.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A small example that shows the bug is the fastest way to a fix.
+        You can start from the [StackBlitz example](https://stackblitz.com/github/ayem1412/tadabut/tree/master/examples/vite).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        1. Open a row with a money column.
+        2. Type "." then "5".
+        Expected 0.50, got 5.00.
+    validations:
+      required: true
+
+  - type: input
+    id: reproduction
+    attributes:
+      label: Example
+      description: A link to a StackBlitz, CodeSandbox or a small repository that shows the bug.
+      placeholder: https://stackblitz.com/…
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The options you pass to Tadabut, if you have no link. Remove anything private.
+      render: ts
+
+  - type: input
+    id: tadabut-version
+    attributes:
+      label: Tadabut version
+      placeholder: "1.2.0"
+    validations:
+      required: true
+
+  - type: input
+    id: datatables-version
+    attributes:
+      label: DataTables version and styling package
+      placeholder: "datatables.net 3.1.6, datatables.net-bs5 3.1.6"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: framework
+    attributes:
+      label: How you use it
+      options:
+        - TypeScript or JavaScript (no framework)
+        - React (tadabut/react)
+        - Vue (tadabut/vue)
+        - Without a bundler (import map or CDN)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: "Firefox 140, Windows 11"
+    validations:
+      required: true
+
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors in the console
+      description: Paste any error that starts with "Tadabut:", or any other error you see.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: It still happens with the latest version of Tadabut.
+          required: true

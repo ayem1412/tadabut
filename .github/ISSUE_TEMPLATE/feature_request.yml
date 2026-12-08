@@ -1,0 +1,39 @@
+name: Feature request
+description: Something Tadabut could do that it doesn't do yet.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [roadmap](https://ayem1412.github.io/tadabut/roadmap/) first: it may already be planned.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what stops you today?
+      placeholder: My users can't clear an optional select once they picked a value.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you'd like
+      description: How it could work, with an example of the options or code you'd write.
+      render: ts
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+      description: A workaround, a custom editor, another library…
+
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to make it?
+      options:
+        - No
+        - Yes, with some help
+        - Yes, I can open a pull request
