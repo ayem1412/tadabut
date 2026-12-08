@@ -210,6 +210,32 @@ describe('validateValue', () => {
       expect(validateValue(config, '2031-01-01', row)).toBe('Must be on or before 2030-12-31.');
       expect(validateValue(config, '2030-12-31', row)).toBeUndefined();
     });
+
+    it('refuses a year past 9999, with or without max', () => {
+      expect(validateValue({ type: 'date' }, '275760-09-13', row)).toBe(
+        'Must be on or before 9999-12-31.',
+      );
+      expect(validateValue({ type: 'date', max: '2030-12-31' }, '10000-01-01', row)).toBe(
+        'Must be on or before 9999-12-31.',
+      );
+    });
+
+    it('shows the 9999 limit in the format of display', () => {
+      const config = { type: 'date', format: 'dd/mm/yyyy', display: 'dd.mm.yyyy' } as const;
+
+      expect(validateValue(config, '13/09/275760', row)).toBe('Must be on or before 31.12.9999.');
+    });
+
+    it('refuses a year past 9999 in French too', () => {
+      expect(validateValue({ type: 'date' }, '10000-01-01', row, fr)).toBe(
+        fr.tooLate('9999-12-31'),
+      );
+    });
+
+    it('accepts the year 9999, and still lets text that is no date through', () => {
+      expect(validateValue({ type: 'date' }, '9999-12-31', row)).toBeUndefined();
+      expect(validateValue({ type: 'date' }, 'garbage', row)).toBeUndefined();
+    });
   });
 
   describe.each<[string, 'time' | 'datetime', string, string]>([

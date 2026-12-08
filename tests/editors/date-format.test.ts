@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { hasLongYear } from '../../src/editors/date-format';
 import { type DateFormat, defaultDateFormat, formatDate, parseDate } from '../../src/index';
 
 describe('parseDate', () => {
@@ -89,5 +90,21 @@ describe('DateFormat', () => {
     const short: DateFormat = 'd/m/yyyy';
 
     expect([mixed, short]).toHaveLength(2);
+  });
+});
+
+describe('hasLongYear', () => {
+  it('is true for a year of five digits or more, in any format', () => {
+    expect(hasLongYear('275760-09-13', 'yyyy-mm-dd')).toBe(true);
+    expect(hasLongYear('13/09/10000', 'dd/mm/yyyy')).toBe(true);
+    expect(hasLongYear('09-275760-13', 'mm-yyyy-dd')).toBe(true);
+  });
+
+  it('is false for a normal year, and for text that is no date', () => {
+    expect(hasLongYear('9999-12-31', 'yyyy-mm-dd')).toBe(false);
+    expect(hasLongYear('0001-01-01', 'yyyy-mm-dd')).toBe(false);
+    expect(hasLongYear('garbage', 'yyyy-mm-dd')).toBe(false);
+    expect(hasLongYear('2024-01', 'yyyy-mm-dd')).toBe(false);
+    expect(hasLongYear('', 'yyyy-mm-dd')).toBe(false);
   });
 });
