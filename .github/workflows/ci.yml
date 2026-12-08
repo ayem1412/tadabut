@@ -21,7 +21,10 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/setup
       - run: pnpm exec biome ci .
-      - run: pnpm exec prettier --check "docs/src/content/**/*.{md,mdx}"
+      - run: pnpm exec prettier --check "docs/src/content/**/*.{md,mdx}" .
+      - run: pipx run zizmor==1.33.1 --format github .
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   types:
     runs-on: ubuntu-latest
