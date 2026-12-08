@@ -52,6 +52,11 @@ describe('formatMoney', () => {
 });
 
 describe('parseMoney', () => {
+  it('reads text the way JavaScript reads a number, so 1e3 and 0x1A are numbers', () => {
+    expect(parseMoney('1e3', plain)).toBe(1000);
+    expect(parseMoney('0x1A', plain)).toBe(26);
+  });
+
   it('reads separators and either decimal point', () => {
     expect(parseMoney('1 234 567.50', plain)).toBe(1234567.5);
     expect(parseMoney('1 234,5', plain)).toBe(1234.5);
