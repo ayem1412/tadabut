@@ -72,7 +72,7 @@ jobs:
         with: { name: package, path: pack }
       - working-directory: examples/vite
         run: |
-          npm install
+          npm pkg delete dependencies.tadabut
           npm install ../../pack/*.tgz
           npm run typecheck
           npm run build
