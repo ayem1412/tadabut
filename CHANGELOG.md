@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.1](https://github.com/ayem1412/tadabut/compare/v1.2.0...v1.2.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* go back a page when the last page of a server table empties ([#190](https://github.com/ayem1412/tadabut/issues/190)) ([3dc962f](https://github.com/ayem1412/tadabut/commit/3dc962fb9c346388246c76204362d84f0d815de0))
+* keep checking pattern on browsers without the v flag ([#216](https://github.com/ayem1412/tadabut/issues/216)) ([84dae92](https://github.com/ayem1412/tadabut/commit/84dae92c8692199e19481ac7860ad47f3ee8c35f))
+* keep the cursor after the point when a money input start with "." ([#188](https://github.com/ayem1412/tadabut/issues/188)) ([2b87a1a](https://github.com/ayem1412/tadabut/commit/2b87a1a89e394e6f5ca9c2c5e75a78442a1c152b))
+* keep the footer working when a totals render throws ([#214](https://github.com/ayem1412/tadabut/issues/214)) ([c512d4e](https://github.com/ayem1412/tadabut/commit/c512d4ed4816d963514090742fe72c6dcad372b7))
+* load the rows once when Vue rebuilds the table ([#213](https://github.com/ayem1412/tadabut/issues/213)) ([d8419b7](https://github.com/ayem1412/tadabut/commit/d8419b7e1090fcb99a7238d84a926d9c7bd062a1))
+* mark the React component as a client component ([#193](https://github.com/ayem1412/tadabut/issues/193)) ([eafa744](https://github.com/ayem1412/tadabut/commit/eafa74453b312bd9ef363ead1873723d4ded5c86))
+* refuse dates past the year 9999 ([#212](https://github.com/ayem1412/tadabut/issues/212)) ([4d861b7](https://github.com/ayem1412/tadabut/commit/4d861b779e49fc0262ee46adea81a598459d8ad3))
+* report errors from Save, Add and Delete buttons ([#211](https://github.com/ayem1412/tadabut/issues/211)) ([8bcfdf0](https://github.com/ayem1412/tadabut/commit/8bcfdf0596592a652ebca60db2301c0c356494a5))
+* shift searchCols past the checkbox and detail columns ([#191](https://github.com/ayem1412/tadabut/issues/191)) ([ffae850](https://github.com/ayem1412/tadabut/commit/ffae85041a9a0a6b8d574a7852f73b8d4eb46f7b))
+* shift searchCols past the checkbox and detail columns ([#192](https://github.com/ayem1412/tadabut/issues/192)) ([bbad3a0](https://github.com/ayem1412/tadabut/commit/bbad3a0711bca5e20846e9c57718fdbd6e4cc27e))
+
 ## [1.2.0](https://github.com/ayem1412/tadabut/compare/v1.1.8...v1.2.0) (2026-12-07)
 
 
