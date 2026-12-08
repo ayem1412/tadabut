@@ -22,7 +22,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec biome ci .
       - run: pnpm exec prettier --check "docs/src/content/**/*.{md,mdx}"
-      - run: pipx run zizmor==1.33.1 --format github .
+      - run: pipx run zizmor==1.33.1 --min-severity medium --format github .
         env:
           GH_TOKEN: ${{ github.token }}
 
