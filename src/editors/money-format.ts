@@ -40,7 +40,11 @@ export function formatMoney(value: number | null, format: MoneyFormat): string {
   return format.decimals > 0 ? grouped + format.point + decimals : grouped;
 }
 
-/** `'12 500,5'` → `12500.5`, rounded to `decimals`. Empty or not a number → `null`. */
+/**
+ * `'12 500,5'` → `12500.5`, rounded to `decimals`. Empty or not a number →
+ * `null`. What is left after cleaning is read by `Number`, so `'1e3'` is 1000
+ * and `'0x1A'` is 26. Typed text never gets that far: it is cleaned to digits first.
+ */
 export function parseMoney(text: string, format: MoneyFormat): number | null {
   let cleaned = ungroup(text, format).replaceAll(format.separator, '').replace(/\s/g, '');
 

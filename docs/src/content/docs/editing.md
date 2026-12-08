@@ -110,7 +110,7 @@ const columns: Column<Employee>[] = [
 - Pasted text can hold group marks: `1,234.56` and `1.234,56` both give `1 234.56`. With two different marks, the last one is the point. The same mark more than once (`1,234,567`) is only group marks, and so is any mark when `decimals` is `0`. A single mark stays the point, so a pasted `1,234` gives `1.23`.
 - The saved number is rounded to `decimals`, so `12.345` saves as `12.35`, never `12.345000001`. A half goes away from zero, so `-12.345` saves as `-12.35`.
 - Empty gives `null`. `min`, `max` and `required` work like on `number`.
-- A row with no value opens empty. A number sent as text, like `'12500.50'`, opens as that number, and saving turns it into a real number. Anything else opens empty.
+- A row with no value opens empty. A number sent as text, like `'12500.50'`, opens as that number, and saving turns it into a real number. Anything else opens empty. Text is read the way JavaScript reads a number, so `'1e3'` opens as `1 000.00` and `'0x1A'` as `26.00`. Send plain numbers, like `'12500.50'`.
 - The format is yours: `decimals` (default `2`), `separator` (default a space) and `point` (default `.`). For `12.500,00`, use `{ separator: '.', point: ',' }`. The separator and the point can't be the same, and `decimals` must be a whole number from 0 to 20: Tadabut throws an error otherwise.
 - The cells use the same format, without `render`. A `render` you write still wins, for a currency like `12 500.00 MAD`. A negative that rounds to zero shows `0.00`, never `-0.00`, and `NaN`, `Infinity` or a number too big for decimals (`1e21`) show as they are.
 
