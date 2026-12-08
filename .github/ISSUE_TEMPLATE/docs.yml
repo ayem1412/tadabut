@@ -1,0 +1,20 @@
+name: Docs problem
+description: Something on the website or in the README is wrong, missing or unclear.
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The link to the page, with the section if you can.
+      placeholder: https://ayem1412.github.io/tadabut/editing/#money
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong
+      description: What it says, and what you expected it to say or show.
+    validations:
+      required: true

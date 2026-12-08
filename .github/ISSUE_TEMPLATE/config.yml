@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guides and API reference
+    url: https://ayem1412.github.io/tadabut/
+    about: Most questions are answered in the guides.
+  - name: Report a security problem
+    url: https://github.com/ayem1412/tadabut/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
