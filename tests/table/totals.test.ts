@@ -30,7 +30,6 @@ function setup(columns: Column<Row>[], options: Partial<TadabutOptions<Row>> = {
     data: rows(),
     rowId: 'id',
     columns,
-    // Keep the rows in data order.
     dataTables: { order: [] },
     ...options,
   });
@@ -114,7 +113,6 @@ describe('the footer', () => {
     const { container, footer } = setup([{ title: 'Name', prop: 'name' }, salarySum]);
 
     expect(container.querySelector('tfoot')?.classList.contains('tdb-totals')).toBe(true);
-    // The last one is under the Edit button.
     expect(footer()).toEqual(['Total', '325 000.00', '']);
   });
 
@@ -217,7 +215,6 @@ describe('the kinds of totals', () => {
       { title: 'Avg', prop: 'age', total: 'avg' },
     ]);
 
-    // An average of 30.333…
     table.setData([30, 30, 31].map((age, i) => ({ ...rows()[i], age }) as Row));
 
     expect(footer()[1]).toBe('30.33');
@@ -293,6 +290,39 @@ describe('the kinds of totals', () => {
     expect(footer()[1]).toBe('325000 MAD');
   });
 
+  describe('with a render that throws on the empty row', () => {
+    const readsRow = (_value: number | null, row: Row) => row.name.toUpperCase();
+
+    const columnsWith = (): Column<Row>[] => [
+      { title: 'Name', prop: 'name' },
+      { title: 'Age', prop: 'age', total: 'avg', render: readsRow as never },
+      { title: 'Salary', prop: 'salary', total: 'sum' },
+    ];
+
+    it('leaves that cell empty and sends the error to reportError', () => {
+      const reportError = vi.fn();
+      vi.stubGlobal('reportError', reportError);
+
+      const { footer } = setup(columnsWith());
+
+      expect(footer()).toEqual(['Total', '', '325000']);
+      expect(reportError).toHaveBeenCalledWith(expect.any(TypeError));
+    });
+
+    it('keeps drawing: the other totals follow a search and a page change', () => {
+      vi.stubGlobal('reportError', vi.fn());
+
+      const { footer, search } = setup(columnsWith());
+      search('N0');
+
+      expect(footer()).toEqual(['Total', '', '55000']);
+
+      search('');
+
+      expect(footer()).toEqual(['Total', '', '325000']);
+    });
+  });
+
   it('uses the money format of the column', () => {
     const { footer } = setup([
       { title: 'Name', prop: 'name' },
@@ -309,7 +339,6 @@ describe('which rows count', () => {
   it('counts the rows that match the search, on every page, by default', () => {
     const { footer, search } = setup(columns, { dataTables: { order: [], pageLength: 5 } });
 
-    // N00 to N09: salaries 1 000 to 10 000, on 2 pages of 5.
     search('N0');
 
     expect(footer()[1]).toBe('55 000.00');
@@ -330,7 +359,6 @@ describe('which rows count', () => {
 
     goToPage(2);
 
-    // Rows 21 to 25.
     expect(footer()[1]).toBe('115 000.00');
   });
 });
@@ -364,7 +392,6 @@ describe('counting the ticked rows', () => {
   it('follows each tick, without a redraw', () => {
     const { footer, tick } = ticked();
 
-    // Rows 1 and 3.
     tick(0);
     tick(2);
 
