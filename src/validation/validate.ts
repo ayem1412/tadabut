@@ -256,15 +256,37 @@ function toMinute(time: string | null, seconds: boolean): string | null {
   return time === null || seconds ? time : `${time.slice(0, -2)}00`;
 }
 
+/** Whether a `pattern` has already been checked with the `u` flag, and said so. */
+let warnedAboutVFlag = false;
+
+/** Whether this browser knows the regex `v` flag: Chrome 112, Firefox 116, Safari 17. */
+function hasVFlag(): boolean {
+  try {
+    // biome-ignore lint/complexity/useRegexLiterals: a literal with the v flag fails to parse on a browser without it, which would break the whole file.
+    return new RegExp('', 'v') instanceof RegExp;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Same rules as the HTML `pattern` attribute: whole value, `v` flag, and an
  * invalid pattern is ignored. The group stops `a|b` from becoming `^a|b$`.
+ * A browser without the `v` flag reads the pattern with `u` instead, and warns
+ * once in the console.
  */
 function matchesWhole(pattern: string, value: string): boolean {
+  const flag = hasVFlag() ? 'v' : 'u';
+
+  if (flag === 'u' && !warnedAboutVFlag) {
+    warnedAboutVFlag = true;
+    console.warn('Tadabut: this browser has no regex "v" flag, so pattern uses the "u" flag.');
+  }
+
   let regex: RegExp;
 
   try {
-    regex = new RegExp(`^(?:${pattern})$`, 'v');
+    regex = new RegExp(`^(?:${pattern})$`, flag);
   } catch {
     return true;
   }
