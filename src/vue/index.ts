@@ -265,8 +265,17 @@ function setup<Row extends object>(
   /** Whether the table was built with the slot. Checked again before each render. */
   let hasDetail = slots.detail !== undefined;
 
+  /** The rows the table was last given, to skip a `setData` that would only give them again. */
+  let givenRows: readonly Row[] | undefined;
+
   /** The rows without Vue's proxies, which DataTables doesn't need. */
   const plainRows = (rows: readonly Row[]): Row[] => toRaw(rows).map((row) => toRaw(row));
+
+  /** Whether `rows` holds the very same rows, in the same order, as the table was last given. */
+  const isGiven = (rows: readonly Row[]): boolean =>
+    givenRows !== undefined &&
+    givenRows.length === rows.length &&
+    rows.every((row, index) => row === givenRows?.[index]);
 
   /** Destroys the table, if any, and builds it again from the current props. */
   const build = (): void => {
@@ -280,9 +289,10 @@ function setup<Row extends object>(
 
     const { confirmDelete } = props;
     const hasServer = props.server !== undefined;
+    givenRows = hasServer || props.data === undefined ? undefined : plainRows(props.data);
 
     table = new Table.value(container.value, {
-      data: hasServer || props.data === undefined ? undefined : plainRows(props.data),
+      data: givenRows,
       server: hasServer
         ? (request, context) => (props.server as ServerFunction<Row>)(request, context)
         : undefined,
@@ -383,14 +393,23 @@ function setup<Row extends object>(
     build,
   );
 
+  // After the rebuild watcher, whatever order the props changed in,
+  // so rows the rebuild already used aren't loaded again.
   watch(
     () => props.data,
     (rows) => {
-      if (rows !== undefined && props.server === undefined) {
-        table?.setData(plainRows(rows));
+      if (rows === undefined || props.server !== undefined) {
+        return;
+      }
+
+      const plain = plainRows(rows);
+
+      if (!isGiven(plain)) {
+        givenRows = plain;
+        table?.setData(plain);
       }
     },
-    { deep: 1 },
+    { deep: 1, flush: 'post' },
   );
 
   watch(
