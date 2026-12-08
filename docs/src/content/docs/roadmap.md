@@ -58,6 +58,7 @@ Next, roughly in this order:
 - [ ] Using Tadabut without a bundler: a guide with an import map and a CDN
 - [ ] Next major version: `tooSmall` and `tooLarge` get only the limit as text, written like the input shows it, instead of the number and the text
 - [ ] Next major version: `save` and `saveNew` tell why they didn't save, with a result like `'saved'`, `'invalid'`, `'failed'` or `'closed'`, instead of one `false`. Today a caller can't tell "show a toast, the server failed" from "the fields are invalid, and already shown".
+- [ ] Next major version: a column option like `renderTotal`, to show a total in its own way. It gets only the total, with no row, since a total isn't a row. Today a totals `render` gets an empty object as its row.
 - [ ] Next major version: check a number's `step` even when it isn't set, with `1` as the default, like the browser. Today only a `step` you set is checked.
 
 Later: popup editing, changing many rows in one go, a jQuery adapter, Solid.js and Svelte adapters, and writing a row's name for screen readers yourself (`rowLabel: (row) => string`).

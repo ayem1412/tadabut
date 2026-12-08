@@ -5,12 +5,15 @@ import type { NumberTotal, TotalFunction } from '../columns/total';
 import type { AnyEditor } from '../editors/editor';
 import { moneyFormat } from '../editors/money';
 import { formatMoney } from '../editors/money-format';
+import { report } from '../report';
 import { roundHalfAway } from '../round';
 import type { RowScope } from './scope';
 
 /**
  * What the footer shows for a total: text and counts as they are, numbers
- * formatted like the cells, or what `render` returns, element or text.
+ * formatted like the cells, or what `render` returns, element or text. A
+ * `render` that throws is reported, and its cell stays empty, so the other
+ * totals and later draws keep working.
  */
 export function formatTotal<Row extends object>(
   column: Column<Row>,
@@ -18,7 +21,6 @@ export function formatTotal<Row extends object>(
 ): string | Node {
   const { total, render, editor } = column as LooseColumn<Row>;
 
-  // A count is never money, and never goes through render.
   if (typeof value === 'string' || total === 'count') {
     return String(value);
   }
@@ -27,8 +29,17 @@ export function formatTotal<Row extends object>(
     return formatMoney(value, moneyFormat(editor));
   }
 
-  // A total isn't a row, so render gets an empty one.
-  return render === undefined ? String(value) : render(value, {} as Row);
+  if (render === undefined) {
+    return String(value);
+  }
+
+  try {
+    return render(value, {} as Row);
+  } catch (error) {
+    report(error);
+
+    return '';
+  }
 }
 
 /**
@@ -109,7 +120,6 @@ export function totalValue<Row extends object>(
     return undefined;
   }
 
-  // So an average is 31.67, not 31.666666666666668, and 0.1 + 0.2 is 0.3.
   return roundHalfAway(result, editor?.type === 'money' ? moneyFormat(editor).decimals : 2);
 }
 
