@@ -548,6 +548,8 @@ confirmDelete: async (row) => {
 },
 ```
 
+If `confirmDelete` throws or rejects, nothing is deleted and the error is shown under the row, like an `onDelete` error: its message, or `deleteFailed` when it has none.
+
 Leave it out for the question in the row. To only change its words, use `texts` (`deleteQuestion`, `confirm`, `keep`). To style it, use `classNames` (`delete`, `confirm`, `keep`).
 
 ## Editing options

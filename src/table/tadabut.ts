@@ -5,6 +5,7 @@ import { type EditableCell, EditSession } from '../editing/session';
 import { addClasses, splitClasses } from '../editors/classes';
 import type { SelectOption } from '../editors/select';
 import { errorText } from '../error-text';
+import { report } from '../report';
 import { en } from '../texts/en';
 import type { Texts } from '../texts/texts';
 import { checkOptions, checkUniqueIds } from './check-options';
@@ -1545,7 +1546,17 @@ export class Tadabut<Row extends object> {
     }
 
     if (this.confirmDelete !== undefined) {
-      if (await this.confirmDelete({ ...row.data() })) {
+      let confirmed: boolean;
+
+      try {
+        confirmed = await this.confirmDelete({ ...row.data() });
+      } catch (error) {
+        this.rowLines.showError(id, errorText(error, this.texts.deleteFailed));
+
+        return;
+      }
+
+      if (confirmed) {
         await this.delete(id);
       }
 
@@ -1680,7 +1691,7 @@ export class Tadabut<Row extends object> {
 
     if (this.isInNewRow(button)) {
       if (action === 'save') {
-        void this.saveNew();
+        this.saveNew().catch(report);
       } else if (action === 'cancel') {
         this.cancelNew();
       }
@@ -1699,13 +1710,13 @@ export class Tadabut<Row extends object> {
         this.edit(id);
         break;
       case 'save':
-        void this.save(id);
+        this.save(id).catch(report);
         break;
       case 'cancel':
         this.cancel(id);
         break;
       case 'delete':
-        void this.askDelete(id);
+        this.askDelete(id).catch(report);
         break;
       case 'keep':
         this.answerNo(id);
@@ -1752,7 +1763,7 @@ export class Tadabut<Row extends object> {
         event.preventDefault();
 
         if (!event.repeat) {
-          void this.saveNew();
+          this.saveNew().catch(report);
         }
       } else if (event.key === 'Escape') {
         event.preventDefault();
@@ -1782,7 +1793,7 @@ export class Tadabut<Row extends object> {
         event.preventDefault();
 
         if (!event.repeat) {
-          void this.save(id);
+          this.save(id).catch(report);
         }
         break;
       case 'Escape':
