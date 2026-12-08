@@ -108,6 +108,73 @@ describe('validateValue', () => {
     });
   });
 
+  describe('pattern on a browser without the v flag', () => {
+    const config = { type: 'text', pattern: '[0-9]{4}' } as const;
+
+    /** Makes `new RegExp(…, 'v')` throw, as it does in Chrome before 112. */
+    function withoutVFlag(): void {
+      vi.stubGlobal(
+        'RegExp',
+        new Proxy(RegExp, {
+          construct(target, args, newTarget) {
+            if (args[1] === 'v') {
+              throw new SyntaxError("Invalid flags supplied to RegExp constructor 'v'");
+            }
+
+            return Reflect.construct(target, args, newTarget);
+          },
+        }),
+      );
+    }
+
+    /** A fresh copy of `validateValue`, so its one-time warning can happen again. */
+    async function freshValidate() {
+      vi.resetModules();
+
+      return (await import('../../src/validation/validate')).validateValue;
+    }
+
+    it('still checks the pattern, with the u flag', async () => {
+      withoutVFlag();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const validate = await freshValidate();
+
+      expect(validate(config, '2024', row)).toBeUndefined();
+      expect(validate(config, 'x2024', row)).toBe('Wrong format.');
+      expect(validate(config, '20245', row)).toBe('Wrong format.');
+    });
+
+    it('warns once in the console', async () => {
+      withoutVFlag();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const validate = await freshValidate();
+
+      validate(config, '2024', row);
+      validate(config, 'x2024', row);
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain('pattern');
+    });
+
+    it('still ignores an invalid pattern', async () => {
+      withoutVFlag();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const validate = await freshValidate();
+
+      expect(validate({ type: 'text', pattern: '(' }, 'anything', row)).toBeUndefined();
+    });
+
+    it("doesn't warn when the browser has the v flag", async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const validate = await freshValidate();
+
+      validate(config, '2024', row);
+      validate({ type: 'text', pattern: '(' }, 'anything', row);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+  });
+
   describe('number', () => {
     it('checks min at its edge', () => {
       const config = { type: 'number', min: 18 } as const;

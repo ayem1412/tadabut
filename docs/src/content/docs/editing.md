@@ -313,7 +313,7 @@ The checks run in this order, and the first error wins:
 
 If your `validate` throws, the field is invalid with the `validateFailed` text ("Could not check this value."), and the error is reported in the console like an uncaught one. Save answers `false`, the row stays open, and nothing is saved.
 
-`pattern` has to match the whole value, like the HTML attribute. `step` is only checked when you set it, and the steps count from `min` (or 0): with `min: 1, step: 2`, 1, 3 and 5 are fine. A checkbox is never empty, so `required` does nothing on it, even on a box nobody clicked, whose value is still `null`.
+`pattern` has to match the whole value, like the HTML attribute. It reads the pattern with the regex `v` flag, like the browser does, which needs Chrome 112, Firefox 116 or Safari 17. On an older browser it uses the `u` flag instead and warns once in the console. An invalid pattern is ignored. `step` is only checked when you set it, and the steps count from `min` (or 0): with `min: 1, step: 2`, 1, 3 and 5 are fine. A checkbox is never empty, so `required` does nothing on it, even on a box nobody clicked, whose value is still `null`.
 
 Errors show under their input when the user saves, and a row can't be saved until every field is valid. To change the messages, see [Texts and translations](styling.md#texts-and-translations).
 
