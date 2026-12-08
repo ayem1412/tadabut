@@ -2,7 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, vShow, withDirectives } from 'vue';
 
-import { type Column, fr, type ServerResponse } from '../../src/index';
+import { type Column, Tadabut as Core, fr, type ServerResponse } from '../../src/index';
 import {
   Tadabut,
   TadabutDefaults,
@@ -165,7 +165,6 @@ describe('Vue Tadabut', () => {
         editing: { mode: 'multiple' },
         classNames: { button: 'btn' },
         icons: { edit: 'fa fa-pencil' },
-        // Read so the parent renders again when it changes.
         key: 'table',
         'data-tick': tick.value,
       } as never),
@@ -454,7 +453,6 @@ type DetailSlot = NonNullable<TadabutSlots<Row>['detail']>;
 
 describe('Vue Tadabut types', () => {
   it('knows the row type, in props and events', () => {
-    // Never run: only type-checked.
     const check = () => {
       // @ts-expect-error "nope" isn't a field of Row.
       h(Tadabut<Row>, { data: rows, columns: [{ title: 'X', prop: 'nope' }], rowId: 'id' });
@@ -483,5 +481,73 @@ describe('Vue Tadabut types', () => {
     };
 
     expect(check).toBeTypeOf('function');
+  });
+});
+
+describe('Vue Tadabut: data and a rebuild in the same tick', () => {
+  function setup(data: ReturnType<typeof ref<Row[]>>) {
+    const totalRows = ref<'all' | 'page'>('all');
+    const wrapper = mountWith(() =>
+      h(Tadabut<Row>, {
+        data: data.value,
+        columns,
+        rowId: 'id',
+        totalRows: totalRows.value,
+      }),
+    );
+
+    return { wrapper, totalRows };
+  }
+
+  it('loads a new array once, not twice', async () => {
+    const data = ref<Row[]>([...rows]);
+    const { wrapper, totalRows } = setup(data);
+    const setData = vi.spyOn(Core.prototype, 'setData');
+    const table = wrapper.find('table').element;
+
+    totalRows.value = 'page';
+    data.value = [rows[2] as Row];
+    await nextTick();
+
+    expect(wrapper.find('table').element).not.toBe(table);
+    expect(namesShown(wrapper)).toEqual(['Salma']);
+    expect(setData).not.toHaveBeenCalled();
+  });
+
+  it('loads a push once, not twice', async () => {
+    const data = ref<Row[]>([...rows]);
+    const { wrapper, totalRows } = setup(data);
+    const setData = vi.spyOn(Core.prototype, 'setData');
+
+    totalRows.value = 'page';
+    data.value.push({ id: 4, name: 'Nadia', city: 'Fès' });
+    await nextTick();
+
+    expect(namesShown(wrapper)).toContain('Nadia');
+    expect(setData).not.toHaveBeenCalled();
+  });
+
+  it('still follows the next change of the same array after a rebuild', async () => {
+    const data = ref<Row[]>([...rows]);
+    const { wrapper, totalRows } = setup(data);
+
+    totalRows.value = 'page';
+    await nextTick();
+    data.value.push({ id: 4, name: 'Nadia', city: 'Fès' });
+    await nextTick();
+
+    expect(namesShown(wrapper)).toContain('Nadia');
+  });
+
+  it('shows the rows again when a push is undone', async () => {
+    const data = ref<Row[]>([...rows]);
+    const { wrapper } = setup(data);
+
+    data.value.push({ id: 4, name: 'Nadia', city: 'Fès' });
+    await nextTick();
+    data.value.pop();
+    await nextTick();
+
+    expect(namesShown(wrapper)).toEqual(['Amina', 'Youness', 'Salma']);
   });
 });

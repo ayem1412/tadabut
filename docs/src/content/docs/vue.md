@@ -97,6 +97,8 @@ Other attributes, like `class`, `id` or `style`, go on the `<div>` around the ta
 
 Changing `columns`, `row-id`, `data-tables`, `texts`, `total-rows`, `selection`, `current-row` or the values in `auto-add` rebuilds the table: open rows and details close, and the ticks and the highlight are lost. So keep those in constants, outside `ref()`.
 
+If `data` changes in the same tick as a rebuild, the table is built with the new rows, and they are loaded once, not twice.
+
 These don't rebuild:
 
 - **`data`:** a new array, `push`, `splice` and replacing an item all update the rows in place. Changing a field inside a row (`row.name = 'x'`) isn't seen, so big tables stay fast: use `updateRow` for that.
