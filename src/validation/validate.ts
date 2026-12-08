@@ -1,4 +1,4 @@
-import { defaultDateFormat, formatDate, parseDate } from '../editors/date-format';
+import { defaultDateFormat, formatDate, hasLongYear, parseDate } from '../editors/date-format';
 import { formatDateTime, parseDateTime } from '../editors/datetime-format';
 import type { AnyEditor } from '../editors/editor';
 import { moneyFormat } from '../editors/money';
@@ -20,7 +20,6 @@ export function validateValue(
   texts: Texts = en,
 ): string | undefined {
   if (value === null || value === undefined || value === '') {
-    // An untouched checkbox is `null`, but it looks unticked, which is an answer too.
     return config.required && config.type !== 'checkbox' ? texts.required : undefined;
   }
 
@@ -152,7 +151,8 @@ function isOnStep(value: number, step: number, base: number): boolean {
 /**
  * `min` and `max` for dates. Compared as `'yyyy-mm-dd'`, since `'15/03/1999'`
  * comes after `'01/01/2000'` as text. The message shows the limit as the
- * cells show dates.
+ * cells show dates. A year past 9999, which a browser may let the user type,
+ * is refused as later than `9999-12-31`.
  */
 function dateError(
   config: Extract<AnyEditor, { type: 'date' }>,
@@ -164,10 +164,11 @@ function dateError(
   const date = parseDate(value, format);
 
   if (date === null) {
-    return undefined;
+    return hasLongYear(value, format)
+      ? texts.tooLate(formatDate('9999-12-31', display))
+      : undefined;
   }
 
-  // checkOptions already threw if min or max aren't real dates.
   const min = config.min === undefined ? null : parseDate(config.min, format);
   const max = config.max === undefined ? null : parseDate(config.max, format);
 
@@ -198,7 +199,6 @@ function timeError(
     return undefined;
   }
 
-  // checkOptions already threw if min or max aren't real times.
   const min = toMinute(config.min === undefined ? null : parseTime(config.min), seconds);
   const max = toMinute(config.max === undefined ? null : parseTime(config.max), seconds);
 
@@ -231,7 +231,6 @@ function dateTimeError(
     return undefined;
   }
 
-  // checkOptions already threw if min or max aren't real.
   const min = toMinute(
     config.min === undefined ? null : parseDateTime(config.min, format),
     seconds,

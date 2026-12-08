@@ -24,7 +24,6 @@ function setup(column: Column<Row> = hired, options: Partial<TadabutOptions<Row>
     data: rows,
     rowId: 'id',
     columns: [{ title: 'Name', prop: 'name' }, column],
-    // Keep the rows in data order.
     dataTables: { order: [] },
     ...options,
   });
@@ -216,7 +215,6 @@ describe('validating dates', () => {
   }
 
   it('compares real dates, not text, with min', async () => {
-    // As text, "15/03/1999" comes after "01/01/2000".
     const { onSave, error } = await saveWith(
       { ...hired, editor: { type: 'date', format: 'dd/mm/yyyy', min: '01/01/2000' } },
       '1999-03-15',
@@ -237,6 +235,13 @@ describe('validating dates', () => {
 
     expect(onSave).not.toHaveBeenCalled();
     expect(error).toBe('Must be on or before 31.12.2024.');
+  });
+
+  it('refuses a year past 9999 that a browser lets the user type', async () => {
+    const { onSave, error } = await saveWith(hired, '275760-09-13');
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(error).toBe('Must be on or before 31/12/9999.');
   });
 
   it('accepts a date between the limits', async () => {

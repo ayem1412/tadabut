@@ -49,8 +49,6 @@ export function parseDate(value: string, format: DateFormat): string | null {
   const month = Number(mm);
   const day = Number(dd);
 
-  // JavaScript quietly turns 31 February into 2 March, so the numbers come back different.
-  // setUTCFullYear, since Date.UTC moves the years 0 to 99 into the 1900s.
   const check = new Date(0);
   check.setUTCFullYear(year, month - 1, day);
 
@@ -63,6 +61,22 @@ export function parseDate(value: string, format: DateFormat): string | null {
   }
 
   return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+}
+
+/**
+ * Whether `value` is a date written in `format` with a year of five digits or
+ * more, which some browsers let people type in `<input type="date">`.
+ * `parseDate` refuses it, since it reads four digits.
+ *
+ * @example
+ * hasLongYear('13/09/275760', 'dd/mm/yyyy'); // true
+ */
+export function hasLongYear(value: string, format: DateFormat): boolean {
+  const { separator, order } = partsOf(format);
+  const [date = ''] = value.trim().split(/[T ]/);
+  const pieces = date.split(separator);
+
+  return pieces.length === 3 && /^\d{5,}$/.test(pieces[order.indexOf('yyyy')] ?? '');
 }
 
 /**
