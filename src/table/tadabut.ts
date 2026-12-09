@@ -346,8 +346,11 @@ export class Tadabut<Row extends object> {
       this.nameRows();
     }
 
+    if (this.hasTotals || options.selection) {
+      this.dataTable.on('search', this.rowsMayHaveChanged);
+    }
+
     if (this.hasTotals) {
-      this.dataTable.on('search', this.markTotals);
       this.dataTable.on('draw', this.updateTotals);
       this.dataTable.on('column-visibility', () => {
         this.totalsStale = true;
@@ -401,7 +404,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.assertClientMode('setData');
-    this.totalsStale = true;
+    this.rowsMayHaveChanged();
 
     if (this.rowId !== undefined) {
       checkUniqueIds(rows, this.rowId, 'setData');
@@ -638,7 +641,7 @@ export class Tadabut<Row extends object> {
       seen.add(id);
     }
 
-    this.totalsStale = true;
+    this.rowsMayHaveChanged();
     this.rememberRows(this.dataTable.rows.add(list.map((row) => ({ ...row }))), rowId).draw(false);
   }
 
@@ -693,7 +696,7 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
-    this.totalsStale = true;
+    this.rowsMayHaveChanged();
     found.remove().draw(false);
     this.forgetRow(id);
 
@@ -1169,7 +1172,7 @@ export class Tadabut<Row extends object> {
       return true;
     }
 
-    this.totalsStale = true;
+    this.rowsMayHaveChanged();
 
     const added = this.dataTable.row.add({ ...saved });
     this.rowFinder.remember(id, added.index());
@@ -1386,7 +1389,7 @@ export class Tadabut<Row extends object> {
       return true;
     }
 
-    this.totalsStale = true;
+    this.rowsMayHaveChanged();
     this.findRow(id)?.remove().draw(false);
     this.forgetRow(id);
 
@@ -1554,7 +1557,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.autoMadeWay = this.autoMadeWay && this.sessions.size > 0;
-    this.totalsStale = true;
+    this.rowsMayHaveChanged();
     this.rowLines.destroy();
     this.rowFinder.clear();
   }
@@ -1573,7 +1576,7 @@ export class Tadabut<Row extends object> {
     if (data === undefined) {
       row.invalidate('data');
     } else {
-      this.totalsStale = true;
+      this.rowsMayHaveChanged();
       row.data({ ...data });
       this.selection?.update(data);
     }
@@ -1937,9 +1940,14 @@ export class Tadabut<Row extends object> {
     }
   };
 
-  /** Says the rows the totals count may have changed, so the next redraw counts them again. An arrow function, so it can be passed as is. */
-  private readonly markTotals = (): void => {
+  /**
+   * Says the rows, or which of them the search shows, may have changed, so the
+   * next redraw counts the totals and the header's checkbox again. An arrow
+   * function, so it can be passed as is.
+   */
+  private readonly rowsMayHaveChanged = (): void => {
     this.totalsStale = true;
+    this.selection?.markHeader();
   };
 
   /**
