@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0](https://github.com/ayem1412/tadabut/compare/v1.2.1...v1.3.0) (2026-12-09)
+
+
+### Features
+
+* keep open rows when setData changes only other rows ([#217](https://github.com/ayem1412/tadabut/issues/217)) ([c73579d](https://github.com/ayem1412/tadabut/commit/c73579d80156946dcc8ab4c26dcd5863c2cfb329))
+* pass className, style and id to the React wrapper ([#219](https://github.com/ayem1412/tadabut/issues/219)) ([cae400f](https://github.com/ayem1412/tadabut/commit/cae400fc8c7636e65302665a9946aa11dc048c94))
+
+
+### Performance Improvements
+
+* build the regex of a pattern once ([#225](https://github.com/ayem1412/tadabut/issues/225)) ([b840f7c](https://github.com/ayem1412/tadabut/commit/b840f7ca813abaef416842601a3b1ddc863a5302))
+* count the footer totals again only when the rows change ([#222](https://github.com/ayem1412/tadabut/issues/222)) ([e105108](https://github.com/ayem1412/tadabut/commit/e105108f7c2503eada02e41cee0971f58876bbe9))
+* count the header checkbox again only when the ticks or the rows change ([#223](https://github.com/ayem1412/tadabut/issues/223)) ([fef0e7e](https://github.com/ayem1412/tadabut/commit/fef0e7e43c87435778ccfe66ace8d1f9618797f5))
+* find rows by id from one map instead of scanning the table ([#221](https://github.com/ayem1412/tadabut/issues/221)) ([33d3475](https://github.com/ayem1412/tadabut/commit/33d3475c1018b616b237569def39c156d2371fbc))
+* find the first visible column once when naming the rows ([#224](https://github.com/ayem1412/tadabut/issues/224)) ([a4a6821](https://github.com/ayem1412/tadabut/commit/a4a682127d90b4b45121d781bf6d3be199261da2))
+
 ## [1.2.1](https://github.com/ayem1412/tadabut/compare/v1.2.0...v1.2.1) (2026-12-08)
 
 
