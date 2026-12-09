@@ -31,6 +31,8 @@ export class Selection<Row extends object> {
   private readonly rows = new Map<string | number, Row>();
   /** What the selection needs from the table. */
   private readonly parts: SelectionParts<Row>;
+  /** Whether the header's checkbox may be wrong, because the ticks, the search or the rows changed. */
+  private headerStale = true;
 
   /**
    * Starts listening to the checkboxes. On the wrapper, because a scrolling
@@ -45,7 +47,8 @@ export class Selection<Row extends object> {
    * Ticks the checkboxes on the page to match the selection, and sets the
    * header's checkbox to all, none or some. With `server`, also refreshes the
    * copies of the ticked rows on the page. The ticks don't change, so
-   * `onSelect` isn't called.
+   * `onSelect` isn't called. The header's checkbox is only counted again if
+   * something it depends on changed, or if it counts the page.
    */
   public sync(): void {
     const rows = this.parts.dataTable.rows({ page: 'current' });
@@ -82,9 +85,11 @@ export class Selection<Row extends object> {
       .header()
       .querySelector<HTMLInputElement>('.tdb-select-all');
 
-    if (all === null) {
+    if (all === null || (!this.headerStale && this.parts.scope !== 'page')) {
       return;
     }
+
+    this.headerStale = false;
 
     const scope = this.scopeRows();
     const count = scope.filter((row) => this.rows.has(this.idFor(row))).length;
@@ -141,6 +146,7 @@ export class Selection<Row extends object> {
 
     // Only adds or only removes, so the same size means nothing changed.
     if (this.rows.size !== before) {
+      this.markHeader();
       this.sync();
       this.changed();
     }
@@ -153,6 +159,7 @@ export class Selection<Row extends object> {
     }
 
     this.rows.clear();
+    this.markHeader();
     this.sync();
     this.changed();
   }
@@ -178,6 +185,7 @@ export class Selection<Row extends object> {
     }
 
     if (this.rows.size !== before) {
+      this.markHeader();
       this.sync();
       this.changed();
     }
@@ -186,6 +194,7 @@ export class Selection<Row extends object> {
   /** Unselects a deleted row. */
   public forget(id: string | number): void {
     if (this.rows.delete(id)) {
+      this.markHeader();
       this.sync();
       this.changed();
     }
@@ -201,6 +210,11 @@ export class Selection<Row extends object> {
     if (this.rows.has(id)) {
       this.rows.set(id, { ...row });
     }
+  }
+
+  /** Says the search or the rows changed, so the header's checkbox is counted again at the next `sync`. */
+  public markHeader(): void {
+    this.headerStale = true;
   }
 
   /** Stops listening to the checkboxes. */
@@ -277,6 +291,7 @@ export class Selection<Row extends object> {
       return;
     }
 
+    this.markHeader();
     this.sync();
     this.changed();
   };
