@@ -1709,19 +1709,24 @@ export class Tadabut<Row extends object> {
 
   /** Names the controls of every shown row after the row. See `nameRow`. */
   private readonly nameRows = (): void => {
+    const column = this.firstVisibleColumn();
+
     for (const index of this.dataTable.rows({ page: 'current' }).indexes().toArray()) {
-      this.nameRow(index);
+      this.nameRow(index, column);
     }
   };
 
+  /** The position among your columns of the first one that is visible, or `-1` if none is. */
+  private firstVisibleColumn(): number {
+    return this.columns.findIndex((_, i) => this.dataTable.column(this.dtIndex(i)).visible());
+  }
+
   /**
    * Names a row's checkbox and buttons after its first visible column, for
-   * screen readers. Does nothing when no column of yours is visible.
+   * screen readers. Does nothing when no column of yours is visible. A
+   * caller naming many rows passes the column, so it is found once.
    */
-  private nameRow(index: number): void {
-    const column = this.columns.findIndex((_, i) =>
-      this.dataTable.column(this.dtIndex(i)).visible(),
-    );
+  private nameRow(index: number, column = this.firstVisibleColumn()): void {
     const row = this.dataTable.row(index).node();
 
     if (column === -1 || row === null) {
@@ -1966,9 +1971,7 @@ export class Tadabut<Row extends object> {
 
     const fromServer = this.server !== undefined && this.totalRows !== 'selected';
     const rows = fromServer ? [] : this.countedRows();
-    const labelIndex = this.columns.findIndex((_column, index) =>
-      this.dataTable.column(this.dtIndex(index)).visible(),
-    );
+    const labelIndex = this.firstVisibleColumn();
 
     this.columns.forEach((column, index) => {
       const cell = this.dataTable.column(this.dtIndex(index)).footer();
