@@ -109,7 +109,7 @@ const table = new Tadabut(container, {
 - **The row is being edited:** it stays open.
 - **The row is saved:** `detail` runs again, so it shows the new values.
 - **A save or delete fails:** the error shows under the detail. Neither one replaces the other.
-- **The row is deleted, `setData` runs, or the table is destroyed:** it closes, and a load still running is stopped.
+- **The row is deleted, `setData` gives the row other values or leaves it out, or the table is destroyed:** it closes, and a load still running is stopped. A row `setData` gives with the same values keeps its detail open.
 
 **Open it on a row click** instead of, or as well as, the button:
 
@@ -148,7 +148,7 @@ table.toggleDetail(1); // open it if closed, close it if open, true if either ha
 table.isDetailOpen(1); // true while it's open, or loading
 
 table.setEditable(false); // turn editing off, see Turning editing off
-table.setData(newEmployees); // replace all rows, keeps sorting and search
+table.setData(newEmployees); // replace the rows, keeps sorting and search
 table.destroy(); // remove everything Tadabut created
 ```
 
@@ -172,7 +172,16 @@ When `'single'` mode is the reason, the table shows where the open row is: it go
 
 `setCurrent` never removes the highlight from the row you give it, unlike a click. It returns `false` if no row has that id, or without `currentRow`. `onCurrentChange` is only called when the highlight really moved. `getCurrent` gives a copy.
 
-`setData` and `destroy` cancel any row being edited, and the new row, first. Unsaved changes are lost.
+`destroy` cancels any row being edited, and the new row, first. Unsaved changes are lost.
+
+`setData` matches the rows you give with the rows in the table by `rowId`:
+
+- A row with the same values (compared one field at a time) is left alone. If it is open, it stays open with what was typed, and the new row stays open too.
+- A row with other values is updated, and if it was open, it closes and its changes are lost.
+- A row that is new is added, and a row that is missing is removed, with its detail, tick and highlight.
+- If the rows would not end up in the order you gave (the same rows in another order, or a new row that is not at the end), `setData` replaces everything and every open row closes. So an unsorted table shows your order.
+
+This way, `setData(rows.map(...))` after one save does not close the other rows being edited.
 
 After `destroy`, the methods that change the table do nothing, and the ones that answer with a boolean, like `edit`, `delete` and `updateRow`, give `false`. A delete question answered after `destroy` doesn't call `onDelete`. The methods that only read, like `getData` and `getRow`, keep answering.
 

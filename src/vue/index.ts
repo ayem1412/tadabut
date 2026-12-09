@@ -462,7 +462,8 @@ function setup<Row extends object>(
 
 /**
  * New `data` updates the table in place, and so do `push`, `splice` and
- * replacing an item, since the array is watched one level deep. Changing a
+ * replacing an item, since the array is watched one level deep. Rows are
+ * matched by `rowId`, so an open row whose values did not change stays open. Changing a
  * field inside a row isn't seen: use `updateRow`. With `server`, call
  * `reload()` on the ref when something it reads changes.
  *

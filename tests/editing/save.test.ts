@@ -216,7 +216,7 @@ describe('saving a row', () => {
     table.edit(1);
 
     const saving = table.save(1);
-    table.setData(rows());
+    table.setData(rows().map((row) => (row.id === 1 ? { ...row, name: 'Changed' } : row)));
     reject(new Error('Too late'));
 
     expect(await saving).toBe(false);

@@ -181,7 +181,7 @@ describe('editing a row', () => {
     const { table } = setup([{ title: 'ID', prop: 'id' }, column]);
     table.edit(1);
 
-    table.setData(rows);
+    table.setData(rows.map((row) => (row.id === 1 ? { ...row, name: 'Changed' } : row)));
 
     expect(destroy).toHaveBeenCalledOnce();
     expect(table.isEditing(1)).toBe(false);
@@ -285,7 +285,7 @@ describe("editing in 'multiple' mode", () => {
     table.edit(1);
     table.edit(2);
 
-    table.setData(rows);
+    table.setData(rows.map((row) => ({ ...row, name: 'Changed' })));
 
     expect(table.isEditing(1)).toBe(false);
     expect(table.isEditing(2)).toBe(false);

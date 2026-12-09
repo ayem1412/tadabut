@@ -373,8 +373,15 @@ export class Tadabut<Row extends object> {
    * Replaces all rows. Sorting, search and the page are kept. The table
    * keeps copies of the rows, so changing them later changes nothing.
    *
-   * Open rows, and the new row, are closed first, and their unsaved changes
-   * are lost. Open details close too.
+   * Without `rowId`, open rows, and the new row, are closed first, and their
+   * unsaved changes are lost. Open details close too.
+   *
+   * With `rowId`, rows are matched by id. A row that has the same values is
+   * left alone, so an open row, its unsaved changes and its detail stay. A row
+   * with other values is updated, and an open row with other values closes.
+   * Rows that are new are added, and rows that are missing are removed. If
+   * the rows would not end up in the order you gave, everything is replaced
+   * as without `rowId`.
    *
    * @throws With `server`: use `reload()`.
    * @throws If two rows have the same `rowId` value. Nothing changes then.
@@ -390,17 +397,114 @@ export class Tadabut<Row extends object> {
       checkUniqueIds(rows, this.rowId, 'setData');
     }
 
-    this.forgetRows();
+    if (this.rowId === undefined || !this.mergeRows(rows, this.rowId)) {
+      this.forgetRows();
 
-    this.dataTable
-      .clear()
-      .rows.add(rows.map((row) => ({ ...row })))
-      .draw(false);
+      this.dataTable
+        .clear()
+        .rows.add(rows.map((row) => ({ ...row })))
+        .draw(false);
+    }
 
     this.selection?.prune();
     this.currentRow?.prune();
 
     this.autoOpen();
+  }
+
+  /**
+   * Gives `setData` the new rows by changing only what is different, so open
+   * rows and details of rows that did not change stay.
+   *
+   * @returns `false`, having changed nothing, if some row has no id, or if
+   *   the rows would not end up in the order given.
+   */
+  private mergeRows(rows: readonly Row[], rowId: keyof Row & string): boolean {
+    const current = this.dataTable.rows().data().toArray();
+    const next = new Map<unknown, Row>();
+
+    for (const row of rows) {
+      next.set(row[rowId], row);
+    }
+
+    const kept = current.map((row) => row[rowId]).filter((id) => next.has(id));
+    const keptIds = new Set(kept);
+    const added = rows.filter((row) => !keptIds.has(row[rowId]));
+    const order = [...kept, ...added.map((row) => row[rowId])];
+
+    const usable = (id: unknown) => typeof id === 'string' || typeof id === 'number';
+
+    if (
+      !current.every((row) => usable(row[rowId])) ||
+      !order.every(usable) ||
+      order.some((id, index) => id !== rows[index]?.[rowId])
+    ) {
+      return false;
+    }
+
+    const same = (a: Row, b: Row) => {
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+
+      return [...keys].every((key) =>
+        Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+      );
+    };
+
+    let changed = false;
+
+    for (const old of current) {
+      const id = old[rowId] as string | number;
+      const fresh = next.get(id);
+
+      if (fresh !== undefined && same(old, fresh)) {
+        continue;
+      }
+
+      changed = true;
+      this.closeSession(id);
+      this.rowLines.close(id);
+      this.deleting.delete(id);
+
+      const found = this.findRow(id);
+
+      if (fresh === undefined) {
+        found?.remove();
+        this.forgetRow(id);
+        continue;
+      }
+
+      found?.data({ ...fresh });
+      this.selection?.update(fresh);
+    }
+
+    if (added.length > 0) {
+      changed = true;
+      this.dataTable.rows.add(added.map((row) => ({ ...row })));
+    }
+
+    if (changed) {
+      this.autoMadeWay = this.autoMadeWay && this.sessions.size > 0;
+      this.dataTable.draw(false);
+    }
+
+    return true;
+  }
+
+  /**
+   * Closes a row's session without restoring its cells, for when its row is
+   * about to get new data or go away. Does nothing if the row isn't open.
+   */
+  private closeSession(id: string | number): void {
+    const session = this.sessions.get(id);
+
+    if (session === undefined) {
+      return;
+    }
+
+    session.destroy();
+    this.sessions.delete(id);
+    this.findRow(id)?.node()?.classList.remove('tdb-row-editing');
+    this.setSaving(id, false);
   }
 
   /**

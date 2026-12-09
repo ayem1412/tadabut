@@ -424,6 +424,10 @@ describe('delete()', () => {
 });
 
 describe('delete() after setData, on the same row', () => {
+  /** The rows with row 1 changed, so `setData` takes the row 1 that was being deleted away. */
+  const changedFirst = () =>
+    rows().map((row) => (row.id === 1 ? { ...row, name: 'Changed' } : row));
+
   /** An `onDelete` whose calls each wait until the test settles them, in order. */
   function deletes() {
     const calls: { resolve: () => void; reject: (error: Error) => void }[] = [];
@@ -442,7 +446,7 @@ describe('delete() after setData, on the same row', () => {
     const { table, firstRow, rowError } = setup({ onDelete });
 
     const first = table.delete(1);
-    table.setData(rows());
+    table.setData(changedFirst());
     void table.delete(1);
     calls[0]?.reject(new Error('first failed'));
 
@@ -459,7 +463,7 @@ describe('delete() after setData, on the same row', () => {
     const { table, ids, rowError } = setup({ onDelete, onDeleted });
 
     const first = table.delete(1);
-    table.setData(rows());
+    table.setData(changedFirst());
     const second = table.delete(1);
     calls[0]?.resolve();
 

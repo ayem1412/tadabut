@@ -531,12 +531,12 @@ describe('when the table changes', () => {
     expect(load.signal().aborted).toBe(true);
   });
 
-  it('closes every detail on setData, and stops loads', async () => {
+  it('closes the detail of a row that changed on setData, and stops loads', async () => {
     const load = slowDetail();
     const { table, button, lines } = setup({ detail: load.detail });
 
     table.openDetail(1);
-    table.setData(rows());
+    table.setData(rows().map((row) => (row.id === 1 ? { ...row, name: 'Other' } : row)));
 
     expect(load.signal().aborted).toBe(true);
     expect(table.isDetailOpen(1)).toBe(false);

@@ -90,6 +90,31 @@ describe('React Tadabut', () => {
     expect(namesShown()).toEqual(['Karim']);
   });
 
+  it('keeps an open row open when the data only changes another row', async () => {
+    const editable: Column<Row>[] = [
+      { title: 'ID', prop: 'id' },
+      { title: 'Name', prop: 'name', editor: { type: 'text' } },
+    ];
+    const handle = createRef<TadabutHandle<Row>>();
+    const show = async (data: readonly Row[]) => {
+      await act(async () => {
+        root.render(<Tadabut ref={handle} data={data} columns={editable} rowId='id' />);
+      });
+    };
+
+    await show(rows);
+    await act(async () => {
+      handle.current?.edit(1);
+    });
+    type(container.querySelector('tbody tr input') as HTMLInputElement, 'Typed');
+
+    await show(rows.map((row) => (row.id === 2 ? { ...row, name: 'Nadia' } : row)));
+
+    expect(handle.current?.isEditing(1)).toBe(true);
+    expect((container.querySelector('tbody tr input') as HTMLInputElement).value).toBe('Typed');
+    expect(namesShown()[1]).toBe('Nadia');
+  });
+
   it('does not load the rows again right after the first build', async () => {
     const setData = vi.spyOn(Core.prototype, 'setData');
 
@@ -934,7 +959,7 @@ describe('React Tadabut details', () => {
     expect(button()).toBeNull();
   });
 
-  it('closes the details when data changes', async () => {
+  it('closes the detail of a row that changed in the data', async () => {
     const ref = createRef<TadabutHandle<Row>>();
     await renderWith({ ref, detail: (row) => <b className='open'>{row.name}</b> });
 
@@ -945,11 +970,29 @@ describe('React Tadabut details', () => {
     await renderWith({
       ref,
       detail: (row) => <b className='open'>{row.name}</b>,
-      data: rows.slice(0, 2),
+      data: rows.map((row) => (row.id === 1 ? { ...row, name: 'Other' } : row)),
     });
 
     expect(ref.current?.isDetailOpen(1)).toBe(false);
     expect(container.querySelector('.open')).toBeNull();
+  });
+
+  it('keeps the detail of a row that did not change in the data', async () => {
+    const ref = createRef<TadabutHandle<Row>>();
+    await renderWith({ ref, detail: (row) => <b className='open'>{row.name}</b> });
+
+    act(() => {
+      ref.current?.openDetail(1);
+    });
+    await settled();
+    await renderWith({
+      ref,
+      detail: (row) => <b className='open'>{row.name}</b>,
+      data: rows.map((row) => (row.id === 2 ? { ...row, name: 'Other' } : row)),
+    });
+
+    expect(ref.current?.isDetailOpen(1)).toBe(true);
+    expect(container.querySelector('.open')).not.toBeNull();
   });
 });
 

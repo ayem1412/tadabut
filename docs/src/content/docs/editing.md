@@ -366,7 +366,7 @@ How it works:
 - If a select's value isn't in the list its function returns (say the region was removed), it becomes `null`, and everything below it is cleared and loads again, as if the user had changed it.
 - A cleared field is `null`, and the functions below it still run. That's why the example checks `row.countryId === null`. Returning `[]` right away costs nothing.
 - If the user changes the country again before the cities come back, the old request is cancelled through `signal`. Pass it to `fetch` so the request really stops. Even if you don't, a late answer is thrown away.
-- Cancelling or saving the row, `setData` and `destroy` cancel every request still running.
+- Cancelling or saving the row, `setData` when it changes or removes the row (or replaces every row), and `destroy` cancel every request still running.
 - In a new row (see [Adding](#adding)), nothing is picked yet, so the functions first run with an empty parent. Another reason to return `[]` for `null`.
 
 If `options` throws, the select stays empty and "Could not load the options." shows under it. The row can't be saved while that message is there. Changing the field it depends on tries again, or the user can cancel the row.
@@ -479,7 +479,7 @@ To start a field with what's typed in the search box: `table.add({ name: table.g
 
 - One new row at a time. `add()` returns `false` if one is already open.
 - In `'single'` mode, the new row counts as the open row: you can't add while a row is edited, and you can't edit while the new row is open. In `'multiple'` mode, both work together.
-- `setData` and `destroy` throw the new row away, like any open row.
+- `destroy` throws the new row away, like any open row. `setData` keeps it, unless it replaces every row (see [Rows](rows.md)).
 
 ### A new row that's always open: `autoAdd`
 

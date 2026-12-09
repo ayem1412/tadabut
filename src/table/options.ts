@@ -197,7 +197,7 @@ export type TadabutOptions<Row extends object> = {
    * `data`, and `setData`, `insertRow` and `removeRow` throw with it: use
    * `reload()`.
    *
-   * Changing page, sorting or searching closes open rows, like `setData`.
+   * Changing page, sorting or searching closes open rows.
    * Totals come from the server, except with `totalRows: 'selected'`.
    *
    * @example

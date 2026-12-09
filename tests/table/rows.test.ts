@@ -283,6 +283,110 @@ describe('ids that repeat', () => {
   });
 });
 
+describe('setData with a rowId', () => {
+  const input = (container: HTMLElement, id: number) =>
+    container.querySelector<HTMLInputElement>(`tbody tr:nth-child(${id}) input`);
+
+  it('keeps an open row and what was typed when only another row changed', () => {
+    const { table, container, names } = setup();
+    table.edit(1);
+    type(input(container, 1) as HTMLInputElement, 'Typed');
+
+    table.setData(rows().map((row) => (row.id === 2 ? { ...row, name: 'Nadia' } : row)));
+
+    expect(table.isEditing(1)).toBe(true);
+    expect(input(container, 1)?.value).toBe('Typed');
+    expect(names()[1]).toBe('Nadia');
+  });
+
+  it('closes an open row that changed', () => {
+    const { table, names } = setup();
+    table.edit(1);
+
+    table.setData(rows().map((row) => (row.id === 1 ? { ...row, name: 'Nadia' } : row)));
+
+    expect(table.isEditing(1)).toBe(false);
+    expect(names()[0]).toBe('Nadia');
+  });
+
+  it('closes an open row that is gone', () => {
+    const { table, names } = setup();
+    table.edit(1);
+
+    table.setData(rows().slice(1));
+
+    expect(table.isEditing(1)).toBe(false);
+    expect(table.getRow(1)).toBeUndefined();
+    expect(names()[0]).toBe('N11');
+  });
+
+  it('keeps an open detail, and closes it when its row changed', () => {
+    const detail = vi.fn(() => 'More');
+    const { table } = setup({ detail });
+    table.openDetail(1);
+    table.openDetail(2);
+
+    table.setData(rows().map((row) => (row.id === 2 ? { ...row, name: 'Nadia' } : row)));
+
+    expect(table.isDetailOpen(1)).toBe(true);
+    expect(table.isDetailOpen(2)).toBe(false);
+    expect(detail).toHaveBeenCalledTimes(2);
+  });
+
+  it('adds new rows and removes missing ones, with the totals right', () => {
+    const { table, names } = setup();
+    table.edit(3);
+
+    table.setData([...rows().slice(1), like({ id: 50, name: 'New', salary: 1 })]);
+
+    expect(table.getData().map((row) => row.id)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 50]);
+    expect(table.isEditing(3)).toBe(true);
+    expect(names()[0]).toBe('N11');
+    expect(table.getTotals().salary).toBe(77001);
+  });
+
+  it('keeps the selection of rows that stay, and drops the others', () => {
+    const { table } = setup({ selection: true });
+    table.select([1, 2]);
+
+    table.setData(rows().slice(1));
+
+    expect(table.getSelected().map((row) => row.id)).toEqual([2]);
+  });
+
+  it('replaces everything when the rows would be in another order', () => {
+    const { table, names } = setup();
+    table.edit(1);
+
+    table.setData([...rows()].reverse());
+
+    expect(table.isEditing(1)).toBe(false);
+    expect(names()[0]).toBe('N01');
+  });
+
+  it('replaces everything when a new row is not at the end', () => {
+    const { table, names } = setup();
+    table.edit(1);
+
+    table.setData([like({ id: 50, name: 'New' }), ...rows()]);
+
+    expect(table.isEditing(1)).toBe(false);
+    expect(names()[0]).toBe('New');
+  });
+
+  it('replaces the rows without a rowId, like before', () => {
+    const { table, names } = setup({
+      rowId: undefined,
+      columns: [{ title: 'Name', prop: 'name' }],
+    });
+
+    table.setData(rows().slice(1));
+
+    expect(names()[0]).toBe('N11');
+    expect(table.getData()).toHaveLength(11);
+  });
+});
+
 describe('updateRow', () => {
   it('replaces the row with the same id, and updates the cells and totals', () => {
     const { table, names, footer } = setup();
