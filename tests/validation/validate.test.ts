@@ -106,6 +106,55 @@ describe('validateValue', () => {
     it('ignores an invalid pattern, like browsers do', () => {
       expect(validateValue({ type: 'text', pattern: '(' }, 'anything', row)).toBeUndefined();
     });
+
+    it('builds the regex of a pattern once, however many values it checks', () => {
+      const config = { type: 'text', pattern: '[a-z]{7}x' } as const;
+      let built = 0;
+
+      vi.stubGlobal(
+        'RegExp',
+        new Proxy(RegExp, {
+          construct(target, args, newTarget) {
+            if (String(args[0]).includes('[a-z]{7}x')) {
+              built++;
+            }
+
+            return Reflect.construct(target, args, newTarget);
+          },
+        }),
+      );
+
+      for (let i = 0; i < 50; i++) {
+        expect(validateValue(config, 'abcdefgx', row)).toBeUndefined();
+        expect(validateValue(config, 'abc', row)).toBe('Wrong format.');
+      }
+
+      expect(built).toBe(1);
+    });
+
+    it('builds the regex of an invalid pattern once too, and still ignores it', () => {
+      const config = { type: 'text', pattern: '(unclosed' } as const;
+      let built = 0;
+
+      vi.stubGlobal(
+        'RegExp',
+        new Proxy(RegExp, {
+          construct(target, args, newTarget) {
+            if (String(args[0]).includes('(unclosed')) {
+              built++;
+            }
+
+            return Reflect.construct(target, args, newTarget);
+          },
+        }),
+      );
+
+      for (let i = 0; i < 50; i++) {
+        expect(validateValue(config, 'anything', row)).toBeUndefined();
+      }
+
+      expect(built).toBe(1);
+    });
   });
 
   describe('pattern on a browser without the v flag', () => {

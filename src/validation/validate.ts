@@ -269,13 +269,28 @@ function hasVFlag(): boolean {
   }
 }
 
+/** The regex of each `pattern` seen so far, or `null` for one that is not valid. */
+const wholePatterns = new Map<string, RegExp | null>();
+
 /**
  * Same rules as the HTML `pattern` attribute: whole value, `v` flag, and an
  * invalid pattern is ignored. The group stops `a|b` from becoming `^a|b$`.
  * A browser without the `v` flag reads the pattern with `u` instead, and warns
- * once in the console.
+ * once in the console. Each pattern is turned into a regex once.
  */
 function matchesWhole(pattern: string, value: string): boolean {
+  let regex = wholePatterns.get(pattern);
+
+  if (regex === undefined) {
+    regex = wholeRegex(pattern);
+    wholePatterns.set(pattern, regex);
+  }
+
+  return regex === null || regex.test(value);
+}
+
+/** The regex for `matchesWhole`, or `null` if the pattern is not valid. */
+function wholeRegex(pattern: string): RegExp | null {
   const flag = hasVFlag() ? 'v' : 'u';
 
   if (flag === 'u' && !warnedAboutVFlag) {
@@ -283,13 +298,9 @@ function matchesWhole(pattern: string, value: string): boolean {
     console.warn('Tadabut: this browser has no regex "v" flag, so pattern uses the "u" flag.');
   }
 
-  let regex: RegExp;
-
   try {
-    regex = new RegExp(`^(?:${pattern})$`, flag);
+    return new RegExp(`^(?:${pattern})$`, flag);
   } catch {
-    return true;
+    return null;
   }
-
-  return regex.test(value);
 }
