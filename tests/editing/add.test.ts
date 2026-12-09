@@ -436,12 +436,15 @@ describe('saveNew()', () => {
     typeName('Zed');
 
     const done = table.saveNew();
-    table.setData([{ id: 1, name: 'Amina', age: 30, team: 'A', note: '' }]);
+    table.setData([
+      { id: 50, name: 'First', age: 20, team: 'B', note: '' },
+      { id: 1, name: 'Amina', age: 30, team: 'A', note: '' },
+    ]);
     resolve({ id: 99, name: 'Zed', age: null, team: '', note: '' });
 
     expect(await done).toBe(false);
     expect(table.isAdding()).toBe(false);
-    expect(info()).toContain('of 1 ');
+    expect(info()).toContain('of 2 ');
   });
 
   it('does not throw when the table is destroyed while onAdd waits', async () => {
@@ -485,10 +488,19 @@ describe('the new row and edited rows', () => {
     const { container, table } = setup();
     table.add();
 
-    table.setData(rows());
+    table.setData(rows().reverse());
 
     expect(table.isAdding()).toBe(false);
     expect(container.querySelector('.tdb-new-rows')).toBeNull();
+  });
+
+  it('is kept by setData when the rows only change or grow', () => {
+    const { table } = setup();
+    table.add();
+
+    table.setData(rows());
+
+    expect(table.isAdding()).toBe(true);
   });
 });
 

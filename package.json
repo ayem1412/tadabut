@@ -87,13 +87,13 @@
     "react-dom": "^19.3.1",
     "rolldown": "^1.4.0",
     "starlight-ion-theme": "^2.4.1",
-    "tsdown": "^0.23.8",
+    "tsdown": "^0.23.9",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "vue": "^3.5.47"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

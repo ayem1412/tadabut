@@ -74,6 +74,27 @@ describe('Vue Tadabut', () => {
     expect(wrapper.find('table').element).toBe(table);
   });
 
+  it('keeps an open row open when a splice or a new array only changes another row', async () => {
+    const data = ref<Row[]>(rows.map((row) => ({ ...row })));
+    const wrapper = mountWith(() => h(Tadabut<Row>, { data: data.value, columns, rowId: 'id' }));
+    const handle = wrapper.findComponent(Tadabut<Row>).vm as unknown as TadabutHandle<Row>;
+    handle.edit(1);
+    type(wrapper.find('tbody tr input').element as HTMLInputElement, 'Typed');
+
+    data.value.push({ id: 4, name: 'Nadia', city: 'Fès' });
+    await nextTick();
+
+    expect(handle.isEditing(1)).toBe(true);
+    expect((wrapper.find('tbody tr input').element as HTMLInputElement).value).toBe('Typed');
+    expect(namesShown(wrapper)).toContain('Nadia');
+
+    data.value = data.value.map((row) => (row.id === 2 ? { ...row, name: 'Karim' } : row));
+    await nextTick();
+
+    expect(handle.isEditing(1)).toBe(true);
+    expect(namesShown(wrapper)[1]).toBe('Karim');
+  });
+
   it("doesn't see a field changed inside a row: that's updateRow's job", async () => {
     const data = ref<Row[]>(rows.map((row) => ({ ...row })));
     const wrapper = mountWith(() => h(Tadabut<Row>, { data: data.value, columns, rowId: 'id' }));

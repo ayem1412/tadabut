@@ -142,14 +142,24 @@ describe('when it opens again', () => {
     expect(newInputs()[0]?.value).toBe('Nadia');
   });
 
-  it('opens again after setData, and drops what was typed', () => {
+  it('opens again after setData that replaces everything, and drops what was typed', () => {
+    const { table, newInputs } = setup();
+    type(newInputs()[0] as HTMLInputElement, 'Typed');
+
+    table.setData(rows().reverse());
+
+    expect(table.isAdding()).toBe(true);
+    expect(newInputs()[0]?.value).toBe('');
+  });
+
+  it('keeps what was typed after setData with a rowId', () => {
     const { table, newInputs } = setup();
     type(newInputs()[0] as HTMLInputElement, 'Typed');
 
     table.setData(rows());
 
     expect(table.isAdding()).toBe(true);
-    expect(newInputs()[0]?.value).toBe('');
+    expect(newInputs()[0]?.value).toBe('Typed');
   });
 
   it('stays closed after Cancel, until the next setData', () => {

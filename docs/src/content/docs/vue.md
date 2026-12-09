@@ -101,7 +101,7 @@ If `data` changes in the same tick as a rebuild, the table is built with the new
 
 These don't rebuild:
 
-- **`data`:** a new array, `push`, `splice` and replacing an item all update the rows in place. Changing a field inside a row (`row.name = 'x'`) isn't seen, so big tables stay fast: use `updateRow` for that.
+- **`data`:** a new array, `push`, `splice` and replacing an item all update the rows in place. Rows are matched by `row-id`: a row with the same values is left alone, so a row being edited stays open with what was typed, and an open detail stays too. Only a row whose values changed, or that was removed, closes. If the rows would end up in a different order than you gave, the table replaces them all and every open row closes. Changing a field inside a row (`row.name = 'x'`) isn't seen, so big tables stay fast: use `updateRow` for that.
 - **`editable`:** turns editing off and on in place.
 - **`editing`, `class-names` and `icons`:** they can be written inline, like `:editing="{ mode: 'multiple' }"`. They're compared by value.
 - **The callbacks:** the latest one is always called.
