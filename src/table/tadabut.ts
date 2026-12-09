@@ -1,4 +1,4 @@
-import DataTable, { type Api, type ApiRowMethods } from 'datatables.net';
+import DataTable, { type Api, type ApiRowMethods, type ApiRowsMethods } from 'datatables.net';
 import type { Column } from '../columns/column';
 import { toDataTables } from '../columns/to-datatables';
 import { type EditableCell, EditSession } from '../editing/session';
@@ -302,6 +302,7 @@ export class Tadabut<Row extends object> {
     if (options.selection) {
       this.selection = new Selection({
         dataTable: this.dataTable,
+        rowFinder: this.rowFinder,
         rowId: this.rowId as keyof Row & string,
         server: this.server !== undefined,
         scope:
@@ -328,6 +329,7 @@ export class Tadabut<Row extends object> {
     if (options.currentRow) {
       this.currentRow = new CurrentRow({
         dataTable: this.dataTable,
+        rowFinder: this.rowFinder,
         rowId: this.rowId as keyof Row & string,
         classes: splitClasses(this.classNames.current),
         onChange: (row) => this.listeners.emit('currentChange', row === null ? null : { ...row }),
@@ -479,7 +481,7 @@ export class Tadabut<Row extends object> {
 
     if (added.length > 0) {
       changed = true;
-      this.dataTable.rows.add(added.map((row) => ({ ...row })));
+      this.rememberRows(this.dataTable.rows.add(added.map((row) => ({ ...row }))), rowId);
     }
 
     if (changed) {
@@ -628,7 +630,7 @@ export class Tadabut<Row extends object> {
       seen.add(id);
     }
 
-    this.dataTable.rows.add(list.map((row) => ({ ...row }))).draw(false);
+    this.rememberRows(this.dataTable.rows.add(list.map((row) => ({ ...row }))), rowId).draw(false);
   }
 
   /**
@@ -1158,6 +1160,7 @@ export class Tadabut<Row extends object> {
     }
 
     const added = this.dataTable.row.add({ ...saved });
+    this.rowFinder.remember(id, added.index());
     this.dataTable.draw(false);
 
     const position = this.dataTable
@@ -1481,6 +1484,22 @@ export class Tadabut<Row extends object> {
     return this.rowId;
   }
 
+  /** Tells the finder where rows that were just added are, and gives the rows back. */
+  private rememberRows(added: ApiRowsMethods<Row>, rowId: keyof Row & string): ApiRowsMethods<Row> {
+    const indexes = added.indexes().toArray();
+
+    added.data().each((row, position) => {
+      const id = row[rowId];
+      const index = indexes[position];
+
+      if ((typeof id === 'string' || typeof id === 'number') && index !== undefined) {
+        this.rowFinder.remember(id, index);
+      }
+    });
+
+    return added;
+  }
+
   /** The row with this id, or `undefined`. */
   private findRow(id: string | number): ApiRowMethods<Row> | undefined {
     return this.rowFinder.find(id);
@@ -1500,6 +1519,7 @@ export class Tadabut<Row extends object> {
 
   /** Forgets what was tied to one row that left the table: its detail, error, tick and highlight. */
   private forgetRow(id: string | number): void {
+    this.rowFinder.forget(id);
     this.rowLines.forget(id);
     this.selection?.forget(id);
     this.currentRow?.forget(id);

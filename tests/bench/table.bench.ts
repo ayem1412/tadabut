@@ -92,6 +92,34 @@ describe('getRow in a loop', () => {
   });
 });
 
+describe('one row at a time', () => {
+  it('select and unselect, 10 000 rows', async ({ bench }) => {
+    const { table } = build(10_000);
+
+    await bench('select and unselect one row, 10 000 rows', () => {
+      table.select(5000);
+      table.deselect(5000);
+    }).run();
+  });
+
+  it('setCurrent, 10 000 rows', async ({ bench }) => {
+    const container = mountPoint();
+    const table = new Tadabut(container, {
+      data: rows(10_000),
+      rowId: 'id',
+      columns,
+      currentRow: true,
+      dataTables: { order: [] },
+    });
+    let id = 5000;
+
+    await bench('setCurrent, 10 000 rows', () => {
+      id = id === 5000 ? 5001 : 5000;
+      table.setCurrent(id);
+    }).run();
+  });
+});
+
 describe('opening the editor', () => {
   it('10 000 rows', async ({ bench }) => {
     const { table } = build(10_000);
