@@ -14,6 +14,7 @@
 
 import type { Api } from 'datatables.net';
 import {
+  type CSSProperties,
   createContext,
   type ReactElement,
   type ReactNode,
@@ -127,6 +128,15 @@ export type TadabutProps<Row extends object> = Omit<TadabutOptions<Row>, 'detail
    * `getOptions` and `reload`.
    */
   readonly ref?: Ref<TadabutHandle<Row>>;
+  /**
+   * A class for the `<div>` around the table. Not `classNames`, which sets
+   * the classes inside the table. Changing it doesn't rebuild the table.
+   */
+  readonly className?: string;
+  /** A style for the `<div>` around the table. Changing it doesn't rebuild the table. */
+  readonly style?: CSSProperties;
+  /** An `id` for the `<div>` around the table. Changing it doesn't rebuild the table. */
+  readonly id?: string;
 };
 
 /** An open detail: where it goes, and what React draws there. */
@@ -184,6 +194,9 @@ export function Tadabut<Row extends object>({
   onRowDoubleClick,
   detail,
   ref,
+  className,
+  style,
+  id,
 }: TadabutProps<Row>): ReactElement {
   const defaults = useContext(DefaultsContext);
   const Table = useMemo(() => Core.extend(defaults), [defaults]);
@@ -424,7 +437,7 @@ export function Tadabut<Row extends object>({
 
   return (
     <>
-      <div ref={containerRef} />
+      <div ref={containerRef} className={className} style={style} id={id} />
       {[...details].map(([key, { element, content }]) => createPortal(content, element, key))}
     </>
   );

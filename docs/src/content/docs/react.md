@@ -103,6 +103,7 @@ export default function Employees() {
 }
 ```
 
+- `className`, `style` and `id` go to the `<div>` around the table, like attributes do on the Vue component: `<Tadabut className='mt-4' style={{ maxWidth: '60rem' }} id='employees' ... />`. Changing them doesn't rebuild the table. They are not `classNames`, which sets classes inside the table.
 - When `employees` changes, the table updates in place. It doesn't get rebuilt. Rows are matched by `rowId`: a row with the same values is left alone, so a row being edited stays open with what was typed, and an open detail stays too. Only a row whose values changed, or that was removed, closes. If the rows would end up in a different order than you gave, the table replaces them all and every open row closes.
 - The rows are only loaded again when `data` is a different array than the one the table was built with. So a mount, or a rebuild, loads them once, not twice. Keep `data` in state (or in `useMemo`) instead of building a new array on every render: a new array means a full reload of every row.
 - `onSave`, `onAdd`, `onDelete`, `confirmDelete`, `onSelect`, `onCurrentChange` and the [events](events.md) can be new functions on every render. The table always calls the latest ones.
