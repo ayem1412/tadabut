@@ -1,9 +1,12 @@
 import type { Api } from 'datatables.net';
+import type { RowFinder } from './row-finder';
 
 /** What the current row needs from its table. */
 export type CurrentRowParts<Row extends object> = {
   /** The table. */
   readonly dataTable: Api<Row>;
+  /** Finds a row by its id. */
+  readonly rowFinder: RowFinder<Row>;
   /** The field that identifies a row. Never missing here: `checkOptions` throws without it. */
   readonly rowId: keyof Row & string;
   /** The user's classes for the highlighted row, already split. */
@@ -134,13 +137,8 @@ export class CurrentRow<Row extends object> {
     return row[this.parts.rowId] as string | number;
   }
 
-  /**
-   * The row with this id, or `undefined`. DataTables looks at one row at a
-   * time and stops copying, so the table isn't turned into an array.
-   */
+  /** The row with this id, or `undefined`. */
   private find(id: string | number): Row | undefined {
-    const row = this.parts.dataTable.row((_index, data) => this.idFor(data) === id);
-
-    return row.any() ? row.data() : undefined;
+    return this.parts.rowFinder.find(id)?.data();
   }
 }

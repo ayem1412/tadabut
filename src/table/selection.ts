@@ -1,4 +1,5 @@
 import type { Api } from 'datatables.net';
+import type { RowFinder } from './row-finder';
 import type { RowScope } from './scope';
 import { rowsFor } from './totals';
 
@@ -6,6 +7,8 @@ import { rowsFor } from './totals';
 export type SelectionParts<Row extends object> = {
   /** The table. */
   readonly dataTable: Api<Row>;
+  /** Finds a row by its id. */
+  readonly rowFinder: RowFinder<Row>;
   /** The field that identifies a row. Never missing here: `checkOptions` throws without it. */
   readonly rowId: keyof Row & string;
   /** Which rows "check all" takes. */
@@ -100,11 +103,10 @@ export class Selection<Row extends object> {
       return [...this.rows.values()];
     }
 
-    return this.parts.dataTable
-      .rows()
-      .data()
-      .toArray()
-      .filter((row) => this.rows.has(this.idFor(row)));
+    return this.parts.rowFinder
+      .findMany([...this.rows.keys()])
+      .sort((a, b) => a.index - b.index)
+      .map((row) => row.data);
   }
 
   /** Whether the row with this id is selected. */
@@ -120,10 +122,12 @@ export class Selection<Row extends object> {
     const before = this.rows.size;
 
     if (selected) {
-      const loaded = this.loadedRows();
+      const found = new Map(
+        this.parts.rowFinder.findMany(ids).map(({ data }) => [this.idFor(data), data]),
+      );
 
       for (const id of ids) {
-        const row = loaded.get(id);
+        const row = found.get(id);
 
         if (row !== undefined) {
           this.rows.set(id, { ...row });
@@ -162,8 +166,10 @@ export class Selection<Row extends object> {
       return;
     }
 
-    const loaded = this.loadedRows();
     const before = this.rows.size;
+    const loaded = new Set(
+      this.parts.rowFinder.findMany([...this.rows.keys()]).map(({ data }) => this.idFor(data)),
+    );
 
     for (const id of [...this.rows.keys()]) {
       if (!loaded.has(id)) {
@@ -210,13 +216,6 @@ export class Selection<Row extends object> {
   /** The id of a row. */
   private idFor(row: Row): string | number {
     return row[this.parts.rowId] as string | number;
-  }
-
-  /** Every row DataTables has, by id. With `server`, only the page. */
-  private loadedRows(): Map<string | number, Row> {
-    const rows = this.parts.dataTable.rows().data().toArray();
-
-    return new Map(rows.map((row) => [this.idFor(row), row]));
   }
 
   /** The row an element is in, or `undefined` outside DataTables' rows. */

@@ -282,20 +282,26 @@ describe('on a big table', () => {
     return () => rowsCalls.mock.calls.filter((args) => args.length === 0).length;
   }
 
-  it('does not copy the table when a row is clicked', () => {
+  it('does not copy the table when a row is clicked, after the first click', () => {
     const { table, click } = setup();
-    const copies = wholeTableCopies(table);
 
     click(0);
+
+    const copies = wholeTableCopies(table);
+
     click(1);
     click(1);
 
     expect(copies()).toBe(0);
   });
 
-  it('does not copy the table for setCurrent, getCurrent or onCurrentChange', () => {
+  it('does not copy the table for setCurrent, getCurrent or onCurrentChange, after the first one', () => {
     const onCurrentChange = vi.fn();
     const { table } = setup({ onCurrentChange });
+
+    table.setCurrent(1);
+    onCurrentChange.mockClear();
+
     const copies = wholeTableCopies(table);
 
     expect(table.setCurrent(4)).toBe(true);

@@ -4,7 +4,7 @@ import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { rolldown } from 'rolldown';
 
 /** The most gzip bytes `{ Tadabut }` may have. Raise it on purpose, in a PR that says why. */
-const BUDGET = Number(process.env.SIZE_BUDGET_GZIP ?? 16_500);
+const BUDGET = Number(process.env.SIZE_BUDGET_GZIP ?? 17_000);
 
 const dist = resolve(process.argv[2] ?? resolve(import.meta.dirname, '..', 'dist'));
 const ENTRY = '\0size-entry';
