@@ -1,7 +1,7 @@
 import type { Api, ApiRowMethods } from 'datatables.net';
 
 /** Asking for at least 1 row in this many counts as many, see `findMany`. */
-const BULK = 20;
+const BULK = 100;
 
 /**
  * Finds a row by its id. The first lookup reads the table once and remembers
@@ -48,58 +48,31 @@ export class RowFinder<Row extends object> {
 
   /**
    * Several rows at once, with where each is, skipping ids that aren't in the
-   * table, in no set order. For a few rows it asks DataTables for just those.
-   * For many, one pass over the table is cheaper than asking row by row.
-   * `retry` is for itself: it reads the table again once if a place was wrong.
+   * table, in no set order. For a few rows it looks each one up. For many, one
+   * pass over the table is cheaper.
    */
-  public findMany(ids: readonly (string | number)[], retry = true): { index: number; data: Row }[] {
+  public findMany(ids: readonly (string | number)[]): { index: number; data: Row }[] {
     const rowId = this.rowId;
 
     if (rowId === undefined) {
       return [];
     }
 
-    let all = this.upToDate() ? undefined : this.build(rowId);
+    const all = this.upToDate() ? undefined : this.build(rowId);
 
-    const wanted = ids.flatMap((id) => {
-      const index = this.indexes.get(id);
+    if (ids.length * BULK < this.indexes.size) {
+      return ids.flatMap((id) => {
+        const row = this.find(id);
 
-      return index === undefined ? [] : [{ id, index }];
-    });
-
-    if (wanted.length === 0) {
-      return [];
+        return row === undefined ? [] : [{ index: row.index(), data: row.data() }];
+      });
     }
 
-    if (wanted.length * BULK >= this.indexes.size) {
-      all ??= this.build(rowId);
-      const asked = new Set(ids);
+    const asked = new Set(ids);
 
-      return all.filter(({ data }) => asked.has(data[rowId] as string | number));
-    }
-
-    const byId = new Map<unknown, Row>();
-
-    for (const data of this.dataTable
-      .rows(wanted.map((row) => row.index))
-      .data()
-      .toArray()) {
-      byId.set(data[rowId], data);
-    }
-
-    const found = wanted.flatMap(({ id, index }) => {
-      const data = byId.get(id);
-
-      return data === undefined ? [] : [{ index, data }];
-    });
-
-    if (found.length !== wanted.length && retry) {
-      this.built = false;
-
-      return this.findMany(ids, false);
-    }
-
-    return found;
+    return (all ?? this.build(rowId)).filter(({ data }) =>
+      asked.has(data[rowId] as string | number),
+    );
   }
 
   /** Remembers where a row that was just added is. */
@@ -167,18 +140,10 @@ export class RowFinder<Row extends object> {
       .data()
       .toArray()
       .forEach((data, position) => {
-        const id = data[rowId];
-        const index = indexes[position];
-
-        if (index === undefined) {
-          return;
-        }
+        const index = indexes[position] as number;
 
         all.push({ index, data });
-
-        if (typeof id === 'string' || typeof id === 'number') {
-          this.indexes.set(id, index);
-        }
+        this.indexes.set(data[rowId] as string | number, index);
       });
 
     this.built = true;

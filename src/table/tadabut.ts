@@ -1489,12 +1489,7 @@ export class Tadabut<Row extends object> {
     const indexes = added.indexes().toArray();
 
     added.data().each((row, position) => {
-      const id = row[rowId];
-      const index = indexes[position];
-
-      if ((typeof id === 'string' || typeof id === 'number') && index !== undefined) {
-        this.rowFinder.remember(id, index);
-      }
+      this.rowFinder.remember(row[rowId] as string | number, indexes[position] as number);
     });
 
     return added;

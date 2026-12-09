@@ -104,16 +104,16 @@ describe('RowFinder', () => {
     expect(finder.find(4)?.data().name).toBe('Karim');
   });
 
-  it('finds a few rows with one ask to DataTables, skipping ids that are not there', () => {
+  it('finds a few rows one by one, skipping ids that are not there', () => {
     const element = document.createElement('table');
     document.body.append(element);
     const dataTable = new DataTable<Row>(element, {
-      data: Array.from({ length: 100 }, (_, i) => ({ id: i + 1, name: `N${i + 1}` })),
+      data: Array.from({ length: 1000 }, (_, i) => ({ id: i + 1, name: `N${i + 1}` })),
       columns: [{ data: 'id' }, { data: 'name' }],
     });
     const finder = new RowFinder(dataTable, 'id');
 
-    const found = finder.findMany([50, 7, 999]);
+    const found = finder.findMany([50, 7, 5000]);
 
     expect(found.map(({ data }) => data.id)).toEqual([50, 7]);
     expect(found.map(({ index }) => index)).toEqual([49, 6]);
@@ -229,7 +229,7 @@ describe('Tadabut looking rows up', () => {
   it('does not read the table for the selection, the current row, or the rows it adds', () => {
     const container = mountPoint();
     const table = new Tadabut(container, {
-      data: Array.from({ length: 100 }, (_, i) => ({ id: i + 1, name: `N${i}` })),
+      data: Array.from({ length: 1000 }, (_, i) => ({ id: i + 1, name: `N${i}` })),
       rowId: 'id',
       columns,
       selection: true,
@@ -245,15 +245,15 @@ describe('Tadabut looking rows up', () => {
 
     table.select(2);
     table.setCurrent(3);
-    table.insertRow({ id: 101, name: 'Karim' });
-    table.updateRow({ id: 101, name: 'Karima' });
+    table.insertRow({ id: 1001, name: 'Karim' });
+    table.updateRow({ id: 1001, name: 'Karima' });
 
     const scans = row.mock.calls.filter(([selector]) => typeof selector === 'function');
     const reads = read.mock.calls.filter(([selector]) => selector === undefined);
 
     expect(scans).toHaveLength(0);
     expect(reads).toHaveLength(0);
-    expect(table.getRow(101)?.name).toBe('Karima');
+    expect(table.getRow(1001)?.name).toBe('Karima');
     expect(table.getSelected().map((r) => r.id)).toEqual([2]);
     expect(table.getCurrent()?.id).toBe(3);
   });
