@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type Column, Tadabut, type TadabutOptions } from '../../src/index';
 import { goToPage, mountPoint, settle } from '../helpers';
@@ -187,5 +187,23 @@ describe('each row names its controls after itself', () => {
     table.cancel(1);
 
     expect(all('[data-tdb-action="edit"]').map(nameOf)).toEqual(['Edit Amina', 'Edit Karim']);
+  });
+});
+
+describe('naming the rows of a page', () => {
+  it('looks for the first visible column once, not once per row', () => {
+    const { container, table, all } = setup({
+      data: Array.from({ length: 25 }, (_, i) => ({ id: i + 1, name: `P${i}`, city: 'Rabat' })),
+      selection: true,
+    });
+    const column = vi.spyOn(table.getApi(), 'column');
+
+    goToPage(container, 1);
+
+    expect(all('tbody tr').length).toBe(10);
+    expect(column.mock.calls.length).toBeLessThan(5);
+    expect(all('.tdb-select-row').map((box) => box.getAttribute('aria-labelledby'))).toHaveLength(
+      10,
+    );
   });
 });
