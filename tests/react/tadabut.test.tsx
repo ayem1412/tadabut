@@ -115,6 +115,57 @@ describe('React Tadabut', () => {
     expect(namesShown()[1]).toBe('Nadia');
   });
 
+  it('passes className, style and id to the wrapper', async () => {
+    await act(async () => {
+      root.render(
+        <Tadabut
+          data={rows}
+          columns={columns}
+          rowId='id'
+          className='grid'
+          style={{ maxWidth: '40rem' }}
+          id='people'
+        />,
+      );
+    });
+
+    const wrapper = container.querySelector('#people') as HTMLElement;
+
+    expect(wrapper.parentElement).toBe(container);
+    expect(wrapper.className).toBe('grid');
+    expect(wrapper.style.maxWidth).toBe('40rem');
+    expect(wrapper.querySelector('table')).not.toBeNull();
+  });
+
+  it('does not rebuild the table when className, style or id change', async () => {
+    const show = async (className: string, maxWidth: string, id: string) => {
+      await act(async () => {
+        root.render(
+          <Tadabut
+            data={rows}
+            columns={columns}
+            rowId='id'
+            className={className}
+            style={{ maxWidth }}
+            id={id}
+          />,
+        );
+      });
+    };
+
+    await show('a', '10rem', 'one');
+    const table = container.querySelector('table');
+    const wrapper = container.firstElementChild;
+
+    await show('b', '20rem', 'two');
+
+    expect(container.querySelector('table')).toBe(table);
+    expect(container.firstElementChild).toBe(wrapper);
+    expect(wrapper?.className).toBe('b');
+    expect((wrapper as HTMLElement).style.maxWidth).toBe('20rem');
+    expect(wrapper?.id).toBe('two');
+  });
+
   it('does not load the rows again right after the first build', async () => {
     const setData = vi.spyOn(Core.prototype, 'setData');
 
