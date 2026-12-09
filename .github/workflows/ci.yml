@@ -89,6 +89,19 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run docs
 
+  bench:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/setup
+      - run: |
+          pnpm bench | tee bench.txt
+          { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
   ci-ok:
     if: always()
     needs: [lint, types, test, build, example, docs]

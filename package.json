@@ -36,6 +36,7 @@
     "dev": "vite",
     "build": "tsdown",
     "test": "vitest",
+    "bench": "vitest bench --run --reporter=verbose",
     "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.docs.json",
     "lint": "biome check .",
     "knip": "knip",
