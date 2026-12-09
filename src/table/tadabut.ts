@@ -109,6 +109,8 @@ export class Tadabut<Row extends object> {
   private newRow?: NewRow<Row>;
   /** Whether any column has a `total`, so the table has a footer. */
   private readonly hasTotals: boolean;
+  /** Whether the rows the totals count may have changed since they were last counted. */
+  private totalsStale = true;
   /** Which rows the totals count, with its default filled in. */
   private readonly totalRows: TotalScope;
   /** How many columns Tadabut adds before yours: the checkboxes and the ▸ button. */
@@ -313,6 +315,7 @@ export class Tadabut<Row extends object> {
               : 'searched',
         onSelect: (rows) => {
           if (this.hasTotals && this.totalRows === 'selected') {
+            this.totalsStale = true;
             this.updateTotals();
           }
 
@@ -344,8 +347,12 @@ export class Tadabut<Row extends object> {
     }
 
     if (this.hasTotals) {
+      this.dataTable.on('search', this.markTotals);
       this.dataTable.on('draw', this.updateTotals);
-      this.dataTable.on('column-visibility', this.updateTotals);
+      this.dataTable.on('column-visibility', () => {
+        this.totalsStale = true;
+        this.updateTotals();
+      });
 
       if (this.server === undefined) {
         this.updateTotals();
@@ -394,6 +401,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.assertClientMode('setData');
+    this.totalsStale = true;
 
     if (this.rowId !== undefined) {
       checkUniqueIds(rows, this.rowId, 'setData');
@@ -630,6 +638,7 @@ export class Tadabut<Row extends object> {
       seen.add(id);
     }
 
+    this.totalsStale = true;
     this.rememberRows(this.dataTable.rows.add(list.map((row) => ({ ...row }))), rowId).draw(false);
   }
 
@@ -684,6 +693,7 @@ export class Tadabut<Row extends object> {
       return false;
     }
 
+    this.totalsStale = true;
     found.remove().draw(false);
     this.forgetRow(id);
 
@@ -1159,6 +1169,8 @@ export class Tadabut<Row extends object> {
       return true;
     }
 
+    this.totalsStale = true;
+
     const added = this.dataTable.row.add({ ...saved });
     this.rowFinder.remember(id, added.index());
     this.dataTable.draw(false);
@@ -1374,6 +1386,7 @@ export class Tadabut<Row extends object> {
       return true;
     }
 
+    this.totalsStale = true;
     this.findRow(id)?.remove().draw(false);
     this.forgetRow(id);
 
@@ -1541,6 +1554,7 @@ export class Tadabut<Row extends object> {
     }
 
     this.autoMadeWay = this.autoMadeWay && this.sessions.size > 0;
+    this.totalsStale = true;
     this.rowLines.destroy();
     this.rowFinder.clear();
   }
@@ -1559,6 +1573,7 @@ export class Tadabut<Row extends object> {
     if (data === undefined) {
       row.invalidate('data');
     } else {
+      this.totalsStale = true;
       row.data({ ...data });
       this.selection?.update(data);
     }
@@ -1922,13 +1937,25 @@ export class Tadabut<Row extends object> {
     }
   };
 
+  /** Says the rows the totals count may have changed, so the next redraw counts them again. An arrow function, so it can be passed as is. */
+  private readonly markTotals = (): void => {
+    this.totalsStale = true;
+  };
+
   /**
-   * Writes every total. Runs after each redraw: search, paging, save, add,
-   * delete and `setData` all redraw. With `'selected'`, also after each tick.
-   * With `server`, the totals come from its last reply. Also runs when a
+   * Writes every total. Runs after each redraw, but counts the rows again
+   * only if they may have changed: a search, a save, an add, a delete,
+   * `setData`, a server reply or, with `'selected'`, a tick. A page or a sort
+   * leaves them alone, except with `totalRows: 'page'`. Also runs when a
    * column is hidden or shown, since `Total` goes in the first column shown.
    */
   private readonly updateTotals = (): void => {
+    if (!this.totalsStale && this.totalRows !== 'page') {
+      return;
+    }
+
+    this.totalsStale = false;
+
     const fromServer = this.server !== undefined && this.totalRows !== 'selected';
     const rows = fromServer ? [] : this.countedRows();
     const labelIndex = this.columns.findIndex((_column, index) =>
